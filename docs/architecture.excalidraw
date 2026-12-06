@@ -1,242 +1,508 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "finops-ai-router",
+  "source": "https://excalidraw.com",
   "elements": [
     {
-      "id": "in",
-      "type": "rectangle",
-      "x": 36,
-      "y": 115,
-      "width": 236,
-      "height": 116,
-      "strokeColor": "#0284C7",
-      "backgroundColor": "#E0F2FE",
+      "id": "0b48c59a-3002-4856-90a2-003067c0d2f4",
+      "type": "text",
+      "x": 30,
+      "y": 16,
+      "width": 760,
+      "height": 30,
+      "text": "FinOps AI Router \u2014 System & Data-Flow Architecture",
+      "fontSize": 22,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
       "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "n1",
+      "type": "rectangle",
+      "x": 32,
+      "y": 108,
+      "width": 245,
+      "height": 132,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
       "roundness": {
         "type": 3
       },
-      "seed": 5000
+      "opacity": 100
     },
     {
-      "id": "in_t",
+      "id": "n1_txt",
       "type": "text",
-      "x": 48,
-      "y": 127,
-      "width": 212,
-      "height": 96,
-      "text": "Use-Case Intake API\nFastAPI + Lambda URL\n50 enterprise workflow tasks\n5 complexity strata\nPer-workflow USD budget cap",
-      "fontSize": 14,
+      "x": 44,
+      "y": 118,
+      "width": 221,
+      "height": 112,
+      "text": "1. Enterprise Clients & Intake\n\u2022 Advisory, Tax & Ops apps\n\u2022 POST /v1/run (JSON Schema)\n\u2022 POST /api/intake (ROI & PII)\n\u2022 Workflow ID + USD Cap",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "cls",
+      "id": "n2",
       "type": "rectangle",
-      "x": 36,
-      "y": 262,
-      "width": 236,
-      "height": 95,
+      "x": 32,
+      "y": 284,
+      "width": 245,
+      "height": 126,
       "strokeColor": "#0D9488",
       "backgroundColor": "#CCFBF1",
-      "fillStyle": "solid",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
       "roundness": {
         "type": 3
       },
-      "seed": 5001
+      "opacity": 100
     },
     {
-      "id": "cls_t",
+      "id": "n2_txt",
       "type": "text",
-      "x": 48,
-      "y": 274,
-      "width": 212,
-      "height": 75,
-      "text": "Step Complexity Classifier\nExtract / Classify -> Light tier\nSQL / Synthesis -> Mid tier\nMulti-step Reason -> Frontier",
-      "fontSize": 14,
+      "x": 44,
+      "y": 294,
+      "width": 221,
+      "height": 106,
+      "text": "2. Task Tier Classifier\n\u2022 extract / classify / triage\n  \u2192 Fast Tier (Nova Lite)\n\u2022 contract_review / analyze\n  \u2192 Flagship (Claude Sonnet)",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
-    },
-    {
-      "id": "rtr",
-      "type": "rectangle",
-      "x": 340,
-      "y": 115,
-      "width": 264,
-      "height": 116,
-      "strokeColor": "#1D4ED8",
-      "backgroundColor": "#DBEAFE",
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
       "fillStyle": "solid",
-      "strokeWidth": 2,
+      "strokeWidth": 1,
       "roughness": 1,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 5002
+      "opacity": 100
     },
     {
-      "id": "rtr_t",
-      "type": "text",
-      "x": 352,
-      "y": 127,
-      "width": 240,
-      "height": 96,
-      "text": "Tiered FinOps Router\nHard token & USD cap guard\n429/529 circuit breaker\nExponential backoff failover\n50/50 burst requests recovered",
-      "fontSize": 14,
-      "fontFamily": 1,
-      "strokeColor": "#141413"
-    },
-    {
-      "id": "par",
+      "id": "n3",
       "type": "rectangle",
-      "x": 340,
-      "y": 262,
-      "width": 264,
-      "height": 95,
+      "x": 336,
+      "y": 108,
+      "width": 275,
+      "height": 132,
       "strokeColor": "#B45309",
       "backgroundColor": "#FEF3C7",
-      "fillStyle": "solid",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
       "roundness": {
         "type": 3
       },
-      "seed": 5003
+      "opacity": 100
     },
     {
-      "id": "par_t",
+      "id": "n3_txt",
       "type": "text",
-      "x": 352,
-      "y": 274,
-      "width": 240,
-      "height": 75,
-      "text": "Pareto Benchmark Runner\nAll-Frontier vs Tiered vs Light\nCost / Quality / p95 curves\n$61.6k/mo modeled savings",
-      "fontSize": 14,
+      "x": 348,
+      "y": 118,
+      "width": 251,
+      "height": 112,
+      "text": "3. Atomic PostgreSQL Budget\n\u2022 Table: workflow_budgets\n\u2022 Conditional UPDATE pre-call\n\u2022 0 rows \u2192 HTTP 402 Abort\n\u2022 Reconcile actual spend post-call",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "bed",
+      "id": "n4",
       "type": "rectangle",
-      "x": 674,
-      "y": 115,
-      "width": 266,
-      "height": 116,
-      "strokeColor": "#4338CA",
-      "backgroundColor": "#E0E7FF",
-      "fillStyle": "solid",
+      "x": 336,
+      "y": 284,
+      "width": 275,
+      "height": 126,
+      "strokeColor": "#DC2626",
+      "backgroundColor": "#FEE2E2",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
       "roundness": {
         "type": 3
       },
-      "seed": 5004
+      "opacity": 100
     },
     {
-      "id": "bed_t",
+      "id": "n4_txt",
       "type": "text",
-      "x": 686,
-      "y": 127,
-      "width": 242,
-      "height": 96,
-      "text": "AWS Bedrock & Vertex AI\nClaude 3.5 Sonnet / Nova Lite\nGemini 2.5 Pro / 2.5 Flash\nUnified Converse schema\n-52.8% to -71.7% provider cost",
-      "fontSize": 14,
+      "x": 348,
+      "y": 294,
+      "width": 251,
+      "height": 106,
+      "text": "4. 60s Sliding-Window Breaker\n\u2022 Rolling 60s call outcome deque\n\u2022 Trips OPEN: \u226510 calls & >20% err\n\u2022 30s cooldown \u2192 HALF_OPEN\n\u2022 Bedrock \u2192 Vertex AI \u2192 OpenAI",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "oai",
+      "id": "n5",
       "type": "rectangle",
-      "x": 674,
-      "y": 262,
-      "width": 266,
-      "height": 95,
-      "strokeColor": "#BE185D",
-      "backgroundColor": "#FCE7F3",
-      "fillStyle": "solid",
+      "x": 670,
+      "y": 108,
+      "width": 265,
+      "height": 132,
+      "strokeColor": "#4F46E5",
+      "backgroundColor": "#EEF2FF",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
       "roundness": {
         "type": 3
       },
-      "seed": 5005
+      "opacity": 100
     },
     {
-      "id": "oai_t",
+      "id": "n5_txt",
       "type": "text",
-      "x": 686,
-      "y": 274,
-      "width": 242,
-      "height": 75,
-      "text": "OpenAI & Open-Weight\nGPT-4.1 / GPT-4.1 Mini\nQwen3-32B / Llama-3.3-70B\nAutomatic cross-cloud fallback",
-      "fontSize": 14,
+      "x": 682,
+      "y": 118,
+      "width": 241,
+      "height": 112,
+      "text": "5. Unified Cloud Adapters\n\u2022 AWS Bedrock (boto3 Converse)\n\u2022 Google Vertex AI (google-genai)\n\u2022 OpenAI (structured JSON API)\n\u2022 Normalized token + latency telemetry",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "ui",
+      "id": "n6",
       "type": "rectangle",
-      "x": 1010,
-      "y": 115,
-      "width": 252,
-      "height": 116,
-      "strokeColor": "#0284C7",
-      "backgroundColor": "#E0F2FE",
-      "fillStyle": "solid",
+      "x": 670,
+      "y": 284,
+      "width": 265,
+      "height": 126,
+      "strokeColor": "#059669",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
       "roundness": {
         "type": 3
       },
-      "seed": 5006
+      "opacity": 100
     },
     {
-      "id": "ui_t",
+      "id": "n6_txt",
       "type": "text",
-      "x": 1022,
-      "y": 127,
-      "width": 228,
-      "height": 96,
-      "text": "Create UI Pro (Ocean)\nPareto Scatter & KPI Sparklines\nLive Router + 429 Chaos Lab\n50-Task Intake Workbench\nOTel / LangFuse span traces",
-      "fontSize": 14,
+      "x": 682,
+      "y": 294,
+      "width": 241,
+      "height": 106,
+      "text": "6. jsonschema Guard & Escalate\n\u2022 Validates every JSON response\n\u2022 Fast-tier failure \u2192 1\u00d7 auto\n  escalation to Flagship tier\n\u2022 100% schema pass (50/50 live)",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
     },
     {
-      "id": "iac",
+      "id": "n7",
       "type": "rectangle",
-      "x": 1010,
-      "y": 262,
-      "width": 252,
-      "height": 95,
-      "strokeColor": "#18181B",
-      "backgroundColor": "#F1F5F9",
-      "fillStyle": "solid",
+      "x": 994,
+      "y": 108,
+      "width": 268,
+      "height": 132,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#F3E8FF",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
       "roughness": 1,
       "roundness": {
         "type": 3
       },
-      "seed": 5007
+      "opacity": 100
     },
     {
-      "id": "iac_t",
+      "id": "n7_txt",
       "type": "text",
-      "x": 1022,
-      "y": 274,
-      "width": 228,
-      "height": 75,
-      "text": "Terraform + AWS Deploy\nS3 OAC + CloudFront + Lambda\nDynamoDB budget guard table\n12/12 Pytest + GitHub CI",
-      "fontSize": 14,
+      "x": 1006,
+      "y": 118,
+      "width": 244,
+      "height": 112,
+      "text": "7. Langfuse v3 & OpenTelemetry\n\u2022 Generation spans + gen_ai.* attrs\n\u2022 Cost, tokens, tier & escalation\n\u2022 50-task Pareto CSV/JSON output\n\u2022 Per-workflow chargeback audit",
+      "fontSize": 13,
       "fontFamily": 1,
-      "strokeColor": "#141413"
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "n8",
+      "type": "rectangle",
+      "x": 994,
+      "y": 284,
+      "width": 268,
+      "height": 126,
+      "strokeColor": "#334155",
+      "backgroundColor": "#E2E8F0",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "n8_txt",
+      "type": "text",
+      "x": 1006,
+      "y": 294,
+      "width": 244,
+      "height": 106,
+      "text": "8. Turnkey Handoff & IaC\n\u2022 Dockerfile + FastAPI ASGI\n\u2022 Terraform (infra/main.tf)\n\u2022 CloudFront OAC + S3 + Lambda\n\u2022 21/21 offline Pytest CI gate",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "edge_0",
+      "type": "arrow",
+      "x": 154,
+      "y": 240,
+      "width": 0,
+      "height": 42,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          42
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_1",
+      "type": "arrow",
+      "x": 277,
+      "y": 174,
+      "width": 57,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          57,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_2",
+      "type": "arrow",
+      "x": 277,
+      "y": 347,
+      "width": 57,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          57,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_3",
+      "type": "arrow",
+      "x": 473,
+      "y": 240,
+      "width": 0,
+      "height": 42,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          42
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_4",
+      "type": "arrow",
+      "x": 611,
+      "y": 174,
+      "width": 57,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          57,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_5",
+      "type": "arrow",
+      "x": 611,
+      "y": 347,
+      "width": 57,
+      "height": 151,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          57,
+          -151
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_6",
+      "type": "arrow",
+      "x": 802,
+      "y": 240,
+      "width": 0,
+      "height": 42,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          42
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_7",
+      "type": "arrow",
+      "x": 935,
+      "y": 174,
+      "width": 57,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          57,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_8",
+      "type": "arrow",
+      "x": 935,
+      "y": 347,
+      "width": 57,
+      "height": 129,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          57,
+          -129
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
     }
   ],
   "appState": {
-    "viewBackgroundColor": "#F8FAFC"
-  }
+    "viewBackgroundColor": "#FFFDF7",
+    "gridSize": 20
+  },
+  "files": {}
 }

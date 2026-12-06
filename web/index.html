@@ -380,17 +380,18 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">FastAPI · Bedrock Converse · Vertex AI · OpenAI · PostgreSQL HTTP 402 · 60s Circuit Breaker · Langfuse v3</span>
+        <span class="eyebrow">Applied AI Engineering · Use-Case Intake · Multi-Cloud FinOps · IaC &amp; Architecture Handoff</span>
         <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Connecting to /v1/health...</span>
       </div>
-      <h1>Cut blended LLM spend by 40.4% — and 98.3% on structured extraction &amp; triage — measured live on AWS Bedrock.</h1>
+      <h1>From enterprise AI intake to a cost-governed, multi-cloud production gateway — benchmarked live on AWS Bedrock.</h1>
       <p class="hero-sub">
-        A production multi-provider FinOps gateway normalizing structured JSON execution across <strong>AWS Bedrock Converse</strong> (<span class="mono" style="font-size:0.82rem;">us.amazon.nova-lite-v1:0</span>, <span class="mono" style="font-size:0.82rem;">us.anthropic.claude-sonnet-4-6</span>, <span class="mono" style="font-size:0.82rem;">us.anthropic.claude-haiku-4-5-20251001-v1:0</span>), <strong>Google Vertex AI</strong> (<span class="mono" style="font-size:0.82rem;">google-genai</span>), and <strong>OpenAI</strong>. Enforces strict <strong><span class="mono" style="font-size:0.82rem;">jsonschema</span></strong> 1× escalation, atomic PostgreSQL <strong><span class="mono" style="font-size:0.82rem;">workflow_budgets</span></strong> ceilings (<strong>HTTP 402</strong>), 60-second sliding-window failover, and <strong>Langfuse v3 / OpenTelemetry</strong> cost telemetry.
+        Enterprise AI teams routinely overpay 30–50× by sending every extraction, classification, and formatting step to a flagship reasoning model, then get caught off guard by runaway retry loops, vendor rate limits, and undocumented handoffs. <strong>FinOps AI Router</strong> is a full engineering control plane covering <strong>use-case feasibility intake</strong>, <strong>multi-provider normalization</strong> (AWS Bedrock, Google Vertex AI, OpenAI), <strong>tiered routing with automatic JSON Schema escalation</strong>, <strong>atomic PostgreSQL spend ceilings (HTTP 402)</strong>, <strong>60-second sliding-window failover</strong>, and <strong>Langfuse v3 / Terraform handoff artifacts</strong>.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#workbench">Test /v1/run &amp; HTTP 402 Budget Gate</a>
-        <a class="btn btn-blue" href="#intake-lab">Score Use-Case Feasibility</a>
-        <a class="btn btn-secondary" href="#benchmarks">Inspect 50-Task Live Bedrock Run</a>
+        <a class="btn btn-blue" href="#intake-lab">Run Use-Case Feasibility Intake</a>
+        <a class="btn btn-secondary" href="#architecture">Inspect 3 Excalidraw Diagrams</a>
+        <a class="btn btn-secondary" href="#benchmarks">View 50-Task Live Bedrock Run</a>
       </div>
 
       <div class="kpi-strip">
@@ -407,7 +408,7 @@
         <div class="card kpi-card" style="border-top-color:var(--pass);">
           <div class="kpi-val" id="kpi-quality">92.60%</div>
           <div class="kpi-label">Live Tiered Field Accuracy</div>
-          <div class="kpi-sub" id="kpi-quality-sub">vs 94.10% Flagship · 100% jsonschema valid (50/50)</div>
+          <div class="kpi-sub" id="kpi-quality-sub">vs 94.10% Flagship · 100% schema valid (50/50)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--warn-bar);">
           <div class="kpi-val" id="kpi-failover">100.0%</div>
@@ -417,112 +418,131 @@
       </div>
 
       <div class="pipeline-bar">
-        <div class="pipe-step"><span class="pipe-num">01</span>Use-Case Intake &amp; Tier Classifier</div>
+        <div class="pipe-step"><span class="pipe-num">01</span>Feasibility Intake &amp; Model Selection</div>
         <span class="pipe-arrow">→</span>
         <div class="pipe-step"><span class="pipe-num">02</span>Atomic PostgreSQL Reserve (HTTP 402)</div>
         <span class="pipe-arrow">→</span>
         <div class="pipe-step"><span class="pipe-num">03</span>60s Breaker: Bedrock → Vertex → OpenAI</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">04</span>jsonschema Validate + 1× Flagship Escalation</div>
+        <div class="pipe-step"><span class="pipe-num">04</span>JSON Schema Guard + 1× Flagship Escalation</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">05</span>Langfuse v3 + OTel Cost Reconcile</div>
+        <div class="pipe-step"><span class="pipe-num">05</span>Langfuse v3 Telemetry &amp; Terraform Handoff</div>
       </div>
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail);">
-          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without FinOps AI Router</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Every extraction &amp; triage step hits a $15/1M flagship model</h3>
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Real Enterprise Failure Mode (Before)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Single-model pilots burn budget and stall before production handoff</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Production teams commonly hardcode a single flagship endpoint (<span class="mono" style="font-size:0.76rem;">us.anthropic.claude-sonnet-4-6</span>) across invoices, tickets, metadata formatting, and contract reviews alike. Post-hoc billing alerts detect runaway retry loops hours too late, and single-provider <strong>HTTP 429</strong> throttling stalls downstream workflows.
+            Consider a consulting Operations &amp; Finance platform processing <strong>250,000 monthly tasks</strong>: AP invoice parsing, support ticket routing, report formatting, and multi-clause MSA contract review. When teams hardcode a single flagship model across every step, 60% of traffic overpays 50× for simple extraction, unbounded agent loops blow past monthly budgets before billing alerts fire, a regional <strong>HTTP 429</strong> spike halts the entire pipeline, and downstream SRE teams inherit an undocumented prototype with no IaC or cost attribution.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With FinOps AI Router</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Tiered routing, atomic HTTP 402 ceilings &amp; automated schema escalation</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Production Control Plane (After)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Qualified intake, tiered multi-cloud routing &amp; fail-closed spend ceilings</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            <strong>FinOps AI Router</strong> qualifies workloads upfront via intake scoring, routes <span class="mono" style="font-size:0.75rem;">extract/classify/triage/format</span> to <span class="mono" style="font-size:0.75rem;">us.amazon.nova-lite-v1:0</span> (matching flagship accuracy with <strong>0.0% loss</strong> on extract/classify/format at <strong>-98.27% cost</strong>), escalates once to <span class="mono" style="font-size:0.75rem;">us.anthropic.claude-sonnet-4-6</span> on any <span class="mono" style="font-size:0.75rem;">jsonschema</span> violation, and enforces pre-call PostgreSQL spend ceilings.
+            <strong>FinOps AI Router</strong> qualifies each workload before build (scoring volume, latency SLA, PII controls, and eval coverage), routes commodity extraction/triage steps to a fast low-cost tier (<strong>Nova Lite</strong>) while keeping complex contract synthesis on the flagship tier (<strong>Claude Sonnet</strong>), escalates once automatically if a fast-tier response violates JSON Schema, reserves spend atomically in PostgreSQL before calling any provider, and ships with Docker, Terraform IaC, Langfuse v3 traces, and Excalidraw handoff diagrams.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- §01 ENTERPRISE SCOPE & PROBLEM -->
+    <!-- §01 ENTERPRISE USE CASE & PROBLEM -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Enterprise Scope &amp; Problem</div>
-      <h2>Engineering controls required to move enterprise GenAI from pilot to production</h2>
+      <div class="section-kicker">01 · Enterprise Use Case &amp; Engineering Scope</div>
+      <h2>What breaks between a GenAI prototype and a client-ready production platform</h2>
       <p class="section-intro">
-        Scaling an enterprise AI platform across Advisory, Tax, Audit, and Operations requires four disciplined controls: upfront use-case feasibility intake, multi-provider cloud normalization, FinOps spend ceilings that fail closed, and resilient cross-cloud failover.
+        In enterprise applied AI engagements, building a working prompt takes an afternoon — passing architecture review, FinOps governance, multi-cloud resilience, and clean engineering handoff is where projects stall. This system directly implements the five core capabilities required for production Applied AI delivery:
       </p>
       <div class="problem-grid">
         <div class="problem-card">
           <div>
-            <span class="tag tag-fail">Control 01 · Cost-Aware Tiered Routing</span>
-            <h3>50× Over-Provisioning on Commodity Steps</h3>
-            <p>On our 50-task live AWS Bedrock Converse evaluation, routing 30 structured <span class="mono">extract</span>, <span class="mono">classify</span>, <span class="mono">triage</span>, and <span class="mono">format</span> tasks to <span class="mono">us.amazon.nova-lite-v1:0</span> cut fast-tier token cost by <strong>98.27%</strong> while preserving <strong>100%</strong> JSON Schema compliance and keeping <span class="mono">contract_review</span>/<span class="mono">analyze</span>/<span class="mono">synthesize</span> pinned to <span class="mono">us.anthropic.claude-sonnet-4-6</span>.</p>
+            <span class="tag tag-accent">01 · Use-Case Intake &amp; Solution Design</span>
+            <h3>Feasibility Qualification Before Writing Code</h3>
+            <p>Business units often request GenAI automation without defining latency SLAs, PII residency, or ground-truth evals. The <span class="mono">/api/intake</span> engine evaluates monthly volume, token profile, compliance posture, and dataset readiness to select the optimal fast/flagship model mix, project monthly ROI, and flag governance blockers upfront.</p>
           </div>
-          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Live Bedrock Measured: -40.41% blended · -98.27% fast-tier spend</div>
+          <div class="problem-stat" style="background:var(--accent-soft);color:var(--accent);">Output: Readiness Score · Wave 1/2/3 Plan · Monthly ROI Model</div>
+        </div>
+        <div class="problem-card" style="border-top-color:var(--pass);">
+          <div>
+            <span class="tag tag-pass">02 · FinOps Routing &amp; Schema Safety</span>
+            <h3>Right-Sizing Models Without Silent JSON Corruption</h3>
+            <p>Routing <span class="mono">extract</span>, <span class="mono">classify</span>, <span class="mono">triage</span>, and <span class="mono">format</span> steps to a fast tier cuts spend dramatically, but cheaper models occasionally drift from strict output schemas. Every response is validated with <span class="mono">jsonschema</span>; any fast-tier validation failure automatically escalates once to the flagship tier so downstream parsers never crash.</p>
+          </div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Live AWS Bedrock: -40.41% blended cost · -98.27% on fast tasks · 100% schema valid</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn-bar);">
           <div>
-            <span class="tag tag-warn">Control 02 · Atomic Pre-Call Spend Ceilings</span>
-            <h3>Post-Hoc Billing Alarms Cannot Stop Runaway Loops</h3>
-            <p>Unbounded agent retries burn budgets before CloudWatch billing metrics aggregate. Before every upstream call, <span class="mono">backend/app/budget_store.py</span> runs an atomic conditional <span class="mono">UPDATE workflow_budgets</span> reserving estimated USD cost; 0 updated rows immediately returns <strong>HTTP 402 Payment Required</strong>, followed by post-call token reconciliation.</p>
+            <span class="tag tag-warn">03 · Atomic Pre-Call Spend Ceilings</span>
+            <h3>Stopping Runaway Loops Before Spend Happens</h3>
+            <p>Cloud billing dashboards lag by hours — useless when a buggy agent retries in a tight loop. Before calling any LLM, <span class="mono">budget_store.py</span> executes a single atomic conditional PostgreSQL <span class="mono">UPDATE workflow_budgets</span> reserving estimated spend. If the cap would be breached, zero rows update and the gateway aborts with <strong>HTTP 402</strong> before any token is billed.</p>
           </div>
-          <div class="problem-stat">Verified Under 20-Thread Contention: $0.00 budget overrun</div>
+          <div class="problem-stat">Verified Under 20-Thread Concurrency: Exact 5/20 grants · $0.00 overrun</div>
         </div>
-        <div class="problem-card" style="border-top-color:var(--blue);">
-          <div>
-            <span class="tag tag-blue">Control 03 · Multi-Cloud Failover &amp; Intake</span>
-            <h3>60s Sliding-Window Circuit Breakers + Intake Governance</h3>
-            <p>Single-provider RPM/TPM quotas trigger cascading 429 outages during batch peaks. Each provider tracks a rolling <strong>60-second</strong> outcome window (<span class="mono">min_calls=10</span>, <span class="mono">error_threshold=20%</span>, <span class="mono">cooldown=30s</span>), failing over automatically across <strong>Bedrock → Vertex AI → OpenAI</strong> while <span class="mono">/api/intake</span> qualifies PII, SLA, and ROI upfront.</p>
-          </div>
-          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Controlled 429 Burst Test: 100.0% recovery (50/50 workflows)</div>
+      </div>
+      <div class="story-grid" style="margin-top:1.25rem;">
+        <div class="card" style="border-top:5px solid var(--blue);">
+          <span class="tag tag-blue" style="margin-bottom:0.45rem;">04 · Multi-Cloud Failover (Bedrock · Vertex · OpenAI)</span>
+          <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:0.45rem;">Eliminating Single-Vendor Rate-Limit Outages</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);line-height:1.6;">
+            Enterprise clients operate across AWS, GCP, and OpenAI accounts and hit regional RPM/TPM quotas during month-end batch spikes. Our unified adapter normalizes structured JSON requests across <strong>AWS Bedrock</strong>, <strong>Google Vertex AI</strong>, and <strong>OpenAI</strong> behind a <strong>60-second sliding-window circuit breaker</strong> (<span class="mono">min_calls=10</span>, <span class="mono">&gt;20%</span> error rate trips a 30s <span class="mono">OPEN</span> circuit) that shifts traffic automatically across clouds without changing caller code.
+          </p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--violet);">
+          <span class="tag tag-violet" style="margin-bottom:0.45rem;">05 · Observability, IaC &amp; Clean Engineering Handoff</span>
+          <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:0.45rem;">Built to Hand Off to Client SRE &amp; Platform Teams</h3>
+          <p style="font-size:0.9rem;color:var(--ink-muted);line-height:1.6;">
+            Every request emits structured <strong>Langfuse v3</strong> generation traces and <strong>OpenTelemetry</strong> <span class="mono">gen_ai.*</span> attributes (workflow ID, provider, tier, token counts, latency, escalation flag, and exact reconciled USD cost). The repository packages the FastAPI gateway with a multi-stage <span class="mono">Dockerfile</span>, application-level <strong>Terraform IaC</strong> (<span class="mono">infra/main.tf</span>), an automated 21-test GitHub Actions CI suite, and Excalidraw Business Context, Data-Flow, and Sequence diagrams.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- §02 ARCHITECTURE -->
+    <!-- §02 ARCHITECTURE (EXCALIDRAW DIAGRAMS) -->
     <section class="section" id="architecture">
-      <div class="section-kicker">02 · Architecture</div>
-      <h2>Multi-Provider Control Plane, Atomic Budget Ledger &amp; Edge Deployment</h2>
+      <div class="section-kicker">02 · Excalidraw Architecture &amp; Handoff Diagrams</div>
+      <h2>Business Context, System Data-Flow &amp; Failover Sequence Diagrams</h2>
       <p class="section-intro">
-        Amazon CloudFront with SigV4 Origin Access Control (OAC) serves the static console from private S3 and forwards <span class="mono">/v1/*</span> and <span class="mono">/api/*</span> to the serverless API origin (<span class="mono">finops-router-api-origin</span>), backed by the same FastAPI domain modules packaged in <span class="mono">Dockerfile</span> and provisioned via Terraform (<span class="mono">infra/main.tf</span>, <span class="mono">infra/terraform/main.tf</span>). Complete Business Context, Sequence, and Data-Flow Mermaid diagrams live in <span class="mono">ARCHITECTURE.md</span>.
+        Enterprise architecture handoffs require three distinct views: <strong>Business Context</strong> (stakeholder intake to SRE handoff), <strong>System &amp; Data-Flow</strong> (gateway, PostgreSQL budget ledger, sliding-window breaker, cloud adapters, and telemetry), and <strong>Execution Sequence</strong> (exact message flow across HTTP 402 aborts, schema escalation, and 429 failover). Switch views below or download the editable <span class="mono">.excalidraw</span> / <span class="mono">.svg</span> artifacts.
       </p>
       <div class="arch-toolbar">
-        <span class="mono" style="font-size:0.74rem;font-weight:700;">Engineering Blueprint · System &amp; Sequence Architecture</span>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-primary btn-sm" id="diag-tab-arch" onclick="setArchDiagram('arch')">1. System &amp; Data-Flow</button>
+          <button class="btn btn-secondary btn-sm" id="diag-tab-biz" onclick="setArchDiagram('biz')">2. Business Context</button>
+          <button class="btn btn-secondary btn-sm" id="diag-tab-seq" onclick="setArchDiagram('seq')">3. Escalation &amp; Failover Sequence</button>
+        </div>
         <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
           <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.0)">100%</button>
           <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.25)">125%</button>
           <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.5)">150%</button>
-          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">Reset</button>
           <span class="tag tag-accent" id="arch-pct">100%</span>
-          <a class="btn btn-primary btn-sm" href="./architecture.svg" download="finops-ai-router-architecture.svg">Download SVG</a>
-          <a class="btn btn-secondary btn-sm" href="https://github.com/ritwikareddykancharla/finops-ai-router/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md ↗</a>
+          <a class="btn btn-secondary btn-sm" id="arch-dl-svg" href="./architecture.svg" download="finops-system-architecture.svg">Download SVG</a>
+          <a class="btn btn-secondary btn-sm" id="arch-gh-ex" href="https://github.com/ritwikareddykancharla/finops-ai-router/blob/main/docs/architecture.excalidraw" target="_blank" rel="noopener noreferrer">.excalidraw ↗</a>
         </div>
       </div>
       <div class="arch-viewport">
-        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="FinOps AI Router Architecture Diagram" />
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="FinOps AI Router Excalidraw Architecture Diagram" />
       </div>
     </section>
 
     <!-- §03 IMPLEMENTATION -->
     <section class="section" id="implementation">
       <div class="section-kicker">03 · Implementation</div>
-      <h2>Five Production Subsystems: FastAPI, PostgreSQL, Bedrock Converse, Langfuse v3 &amp; Terraform</h2>
+      <h2>Five Production Subsystems: FastAPI, PostgreSQL, Multi-Cloud Adapters, Langfuse v3 &amp; Terraform</h2>
       <p class="section-intro">
-        Every control-plane component is implemented as a cleanly testable Python module shared across the FastAPI ASGI service (<span class="mono">backend/app/main.py</span>), Docker image, and AWS Lambda API adapter (<span class="mono">backend/lambda_handler.py</span>).
+        Every control-plane component is implemented as a cleanly testable Python module shared across the Dockerized FastAPI ASGI service (<span class="mono">backend/app/main.py</span>) and the AWS Lambda edge origin (<span class="mono">backend/lambda_handler.py</span>).
       </p>
 
       <div class="subsys-grid">
         <div class="subsys-card">
           <span class="tag tag-accent">A · FastAPI Gateway</span>
           <h4>/v1/run &amp; /api/intake</h4>
-          <p>Pydantic-validated structured JSON proxy normalizing <strong>AWS Bedrock Converse</strong> (<span class="mono">boto3</span>), <strong>Google Vertex AI</strong> (<span class="mono">google-genai</span>), and <strong>OpenAI</strong> (<span class="mono">openai</span>) plus enterprise intake feasibility scoring.</p>
+          <p>Pydantic-validated structured JSON proxy normalizing <strong>AWS Bedrock</strong> (Converse), <strong>Google Vertex AI</strong> (<span class="mono">google-genai</span>), and <strong>OpenAI</strong> plus upfront enterprise use-case feasibility scoring.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
           <span class="tag tag-blue">B · Tiered + jsonschema</span>
           <h4>1× Flagship Escalation</h4>
-          <p>Routes <span class="mono">extract/classify/triage/format</span> to <span class="mono">us.amazon.nova-lite-v1:0</span> and complex reasoning to <span class="mono">us.anthropic.claude-sonnet-4-6</span>, escalating fast-tier <span class="mono">jsonschema</span> failures once automatically.</p>
+          <p>Routes <span class="mono">extract</span>, <span class="mono">classify</span>, <span class="mono">triage</span>, and <span class="mono">format</span> to the fast tier (Nova Lite) and complex analysis to the flagship tier (Claude Sonnet), escalating any fast-tier schema violation once automatically.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--violet);">
           <span class="tag tag-violet">C · workflow_budgets</span>
@@ -532,12 +552,12 @@
         <div class="subsys-card" style="border-top-color:var(--warn-bar);">
           <span class="tag tag-warn">D · Sliding-Window CB</span>
           <h4>60s Window · 20% Err</h4>
-          <p>Tracks rolling 60-second outcome <span class="mono">deque</span> per provider (<span class="mono">min_calls=10</span>, <span class="mono">cooldown=30s</span>), tripping <span class="mono">CLOSED → OPEN → HALF_OPEN</span> across <span class="mono">bedrock → vertex → openai</span>.</p>
+          <p>Tracks rolling 60-second outcome <span class="mono">deque</span> per provider (<span class="mono">min_calls=10</span>, <span class="mono">cooldown=30s</span>), tripping <span class="mono">CLOSED → OPEN → HALF_OPEN</span> across <strong>Bedrock → Vertex AI → OpenAI</strong>.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--pass);">
           <span class="tag tag-pass">E · Langfuse v3 &amp; IaC</span>
           <h4>OTel + Docker + Terraform</h4>
-          <p>Emits <span class="mono">langfuse.Langfuse</span> v3 generation observations &amp; OTel <span class="mono">gen_ai.*</span> spans; packaged in <span class="mono">Dockerfile</span> with Terraform (<span class="mono">infra/main.tf</span>) managing CloudFront OAC, S3, Lambda, and Bedrock IAM.</p>
+          <p>Emits <strong>Langfuse v3</strong> generation spans &amp; OpenTelemetry <span class="mono">gen_ai.*</span> telemetry; packaged in <span class="mono">Dockerfile</span> with <strong>Terraform</strong> (<span class="mono">infra/main.tf</span>) managing CloudFront OAC, S3, Lambda, and Bedrock IAM.</p>
         </div>
       </div>
 
@@ -654,7 +674,7 @@
       <div class="callout-guide">
         <strong>Interactive Experiments to Run Live:</strong>
         <ul>
-          <li><strong>1. Structured Gateway (<span class="mono">POST /v1/run</span>):</strong> Test fast-tier <span class="mono">extract</span> (<span class="mono">us.amazon.nova-lite-v1:0</span>) vs. flagship <span class="mono">contract_review</span> (<span class="mono">us.anthropic.claude-sonnet-4-6</span>), then click <strong>Trigger HTTP 402 Budget Abort</strong> to see the atomic <span class="mono">workflow_budgets</span> ceiling reject an exhausted workflow before upstream invocation.</li>
+          <li><strong>1. Structured Gateway (<span class="mono">POST /v1/run</span>):</strong> Test fast-tier <span class="mono">extract</span> (Nova Lite) vs. flagship <span class="mono">contract_review</span> (Claude Sonnet), then click <strong>Trigger HTTP 402 Budget Abort</strong> to see the atomic <span class="mono">workflow_budgets</span> ceiling reject an exhausted workflow before upstream invocation.</li>
           <li><strong>2. Controlled 429 Burst Chaos Lab (<span class="mono">POST /api/failover-test</span>):</strong> Inject a controlled 429 storm into an isolated 60-second sliding-window router instance and inspect provider traffic redistribution and breaker states.</li>
           <li><strong>3. Enterprise Use-Case Intake Scorer (<span class="mono">POST /api/intake</span>):</strong> Model monthly savings, SLA compliance, PII zero-retention controls, and implementation wave before committing engineering budget.</li>
         </ul>
@@ -873,7 +893,7 @@
       <div class="section-kicker">06 · Live AWS Bedrock Converse Evaluation</div>
       <h2>Real 50-Task AWS Bedrock Converse Results (`us-west-2`) &amp; Separate Fault-Injection Tests</h2>
       <p class="section-intro">
-        Every LLM accuracy, latency, token count, and cost figure below comes directly from <strong>100 live AWS Bedrock Converse API calls</strong> (<span class="mono">us.amazon.nova-lite-v1:0</span> + <span class="mono">us.anthropic.claude-sonnet-4-6</span>) stored in <span class="mono">benchmarks/live_bedrock_run.jsonl</span> and served by <span class="mono">GET /api/benchmark</span>.
+        Every LLM accuracy, latency, token count, and cost figure below comes directly from <strong>100 live AWS Bedrock Converse API calls</strong> (Nova Lite fast tier + Claude Sonnet flagship tier; exact model IDs logged per request in <span class="mono">benchmarks/live_bedrock_run.jsonl</span>) and served by <span class="mono">GET /api/benchmark</span>.
       </p>
 
       <div class="callout-guide" id="live-audit-banner">
@@ -1087,6 +1107,42 @@
       if (STATE.benchmark) renderParetoSvg();
     }
 
+    const ARCH_DIAGRAMS = {
+      arch: {
+        svg: "./architecture.svg",
+        dl: "finops-system-architecture.svg",
+        gh: "https://github.com/ritwikareddykancharla/finops-ai-router/blob/main/docs/architecture.excalidraw",
+        alt: "FinOps AI Router — System & Data-Flow Excalidraw Diagram"
+      },
+      biz: {
+        svg: "./business_context.svg",
+        dl: "finops-business-context.svg",
+        gh: "https://github.com/ritwikareddykancharla/finops-ai-router/blob/main/docs/business_context.excalidraw",
+        alt: "FinOps AI Router — Business Context & Intake Excalidraw Diagram"
+      },
+      seq: {
+        svg: "./sequence_diagram.svg",
+        dl: "finops-sequence-diagram.svg",
+        gh: "https://github.com/ritwikareddykancharla/finops-ai-router/blob/main/docs/sequence_diagram.excalidraw",
+        alt: "FinOps AI Router — Request, Escalation & 429 Failover Sequence Excalidraw Diagram"
+      }
+    };
+
+    function setArchDiagram(key) {
+      const cfg = ARCH_DIAGRAMS[key] || ARCH_DIAGRAMS.arch;
+      const img = document.getElementById("arch-img");
+      img.src = cfg.svg;
+      img.alt = cfg.alt;
+      document.getElementById("arch-dl-svg").href = cfg.svg;
+      document.getElementById("arch-dl-svg").setAttribute("download", cfg.dl);
+      document.getElementById("arch-gh-ex").href = cfg.gh;
+      ["arch", "biz", "seq"].forEach(k => {
+        const b = document.getElementById("diag-tab-" + k);
+        if (b) b.className = (k === key ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm");
+      });
+      setArchZoom(1.0);
+    }
+
     function setArchZoom(scale) {
       STATE.archZoom = scale;
       document.getElementById("arch-img").style.transform = "scale(" + scale + ")";
@@ -1108,10 +1164,8 @@
       try {
         const h = await api("/v1/health");
         STATE.health = h;
-        const fast = (h.bedrock_models && h.bedrock_models.fast) || "us.amazon.nova-lite-v1:0";
-        const flag = (h.bedrock_models && h.bedrock_models.flagship) || "us.anthropic.claude-sonnet-4-6";
         document.getElementById("runtime-pill").innerHTML =
-          '<span class="pulse-dot"></span>Live /v1/health (' + esc(h.version || "2.0.0") + ") · " + esc(h.aws_region || "us-west-2") + " · " + esc(fast) + " + " + esc(flag);
+          '<span class="pulse-dot"></span>Live API Online (' + esc(h.version || "2.0.0") + ") · AWS Bedrock + Vertex + OpenAI";
       } catch (e) {
         document.getElementById("runtime-pill").innerHTML =
           '<span class="pulse-dot" style="background:var(--warn-bar);"></span>API Check: ' + esc(e.message);

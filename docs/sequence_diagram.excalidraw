@@ -1,0 +1,417 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "2539bb2c-a64b-4f72-ae3e-fc29d41d2fc7",
+      "type": "text",
+      "x": 30,
+      "y": 16,
+      "width": 760,
+      "height": 30,
+      "text": "Execution Sequence \u2014 Atomic HTTP 402, Schema Escalation & 429 Failover",
+      "fontSize": 22,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "s0",
+      "type": "rectangle",
+      "x": 40,
+      "y": 86,
+      "width": 150,
+      "height": 42,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "s0_txt",
+      "type": "text",
+      "x": 52,
+      "y": 96,
+      "width": 126,
+      "height": 22,
+      "text": "Client App\n",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "s1",
+      "type": "rectangle",
+      "x": 265,
+      "y": 86,
+      "width": 150,
+      "height": 42,
+      "strokeColor": "#0D9488",
+      "backgroundColor": "#CCFBF1",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "s1_txt",
+      "type": "text",
+      "x": 277,
+      "y": 96,
+      "width": 126,
+      "height": 22,
+      "text": "FastAPI /v1/run\n",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "s2",
+      "type": "rectangle",
+      "x": 500,
+      "y": 86,
+      "width": 150,
+      "height": 42,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "s2_txt",
+      "type": "text",
+      "x": 512,
+      "y": 96,
+      "width": 126,
+      "height": 22,
+      "text": "Postgres Budgets\n",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "s3",
+      "type": "rectangle",
+      "x": 735,
+      "y": 86,
+      "width": 150,
+      "height": 42,
+      "strokeColor": "#4F46E5",
+      "backgroundColor": "#EEF2FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "s3_txt",
+      "type": "text",
+      "x": 747,
+      "y": 96,
+      "width": 126,
+      "height": 22,
+      "text": "Bedrock (Primary)\n",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "s4",
+      "type": "rectangle",
+      "x": 970,
+      "y": 86,
+      "width": 150,
+      "height": 42,
+      "strokeColor": "#DC2626",
+      "backgroundColor": "#FEE2E2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "s4_txt",
+      "type": "text",
+      "x": 982,
+      "y": 96,
+      "width": 126,
+      "height": 22,
+      "text": "Vertex / OpenAI\n",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "s5",
+      "type": "rectangle",
+      "x": 1130,
+      "y": 86,
+      "width": 150,
+      "height": 42,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#F3E8FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "s5_txt",
+      "type": "text",
+      "x": 1142,
+      "y": 96,
+      "width": 126,
+      "height": 22,
+      "text": "Langfuse v3\n",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "edge_0",
+      "type": "arrow",
+      "x": 115,
+      "y": 158,
+      "width": 225,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          225,
+          0
+        ]
+      ],
+      "strokeColor": "#0f172a",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_1",
+      "type": "arrow",
+      "x": 340,
+      "y": 194,
+      "width": 235,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          235,
+          0
+        ]
+      ],
+      "strokeColor": "#B45309",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_2",
+      "type": "arrow",
+      "x": 575,
+      "y": 224,
+      "width": 235,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -235,
+          0
+        ]
+      ],
+      "strokeColor": "#DC2626",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_3",
+      "type": "arrow",
+      "x": 340,
+      "y": 260,
+      "width": 470,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          470,
+          0
+        ]
+      ],
+      "strokeColor": "#0369A1",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_4",
+      "type": "arrow",
+      "x": 810,
+      "y": 292,
+      "width": 470,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -470,
+          0
+        ]
+      ],
+      "strokeColor": "#4F46E5",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_5",
+      "type": "arrow",
+      "x": 340,
+      "y": 328,
+      "width": 705,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          705,
+          0
+        ]
+      ],
+      "strokeColor": "#DC2626",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_6",
+      "type": "arrow",
+      "x": 340,
+      "y": 364,
+      "width": 235,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          235,
+          0
+        ]
+      ],
+      "strokeColor": "#059669",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_7",
+      "type": "arrow",
+      "x": 340,
+      "y": 396,
+      "width": 865,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          865,
+          0
+        ]
+      ],
+      "strokeColor": "#7C3AED",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#FFFDF7",
+    "gridSize": 20
+  },
+  "files": {}
+}

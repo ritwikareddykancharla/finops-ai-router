@@ -1,0 +1,314 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "ac6dc4e2-c338-46e2-a338-4da8f60eefb9",
+      "type": "text",
+      "x": 30,
+      "y": 16,
+      "width": 760,
+      "height": 30,
+      "text": "Business Context \u2014 Enterprise AI Intake to Production Handoff",
+      "fontSize": 22,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "b1",
+      "type": "rectangle",
+      "x": 36,
+      "y": 124,
+      "width": 260,
+      "height": 150,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "b1_txt",
+      "type": "text",
+      "x": 48,
+      "y": 134,
+      "width": 236,
+      "height": 130,
+      "text": "Business Stakeholders\n\u2022 Advisory, Tax & Audit Leads\n\u2022 Operations & Risk Teams\n\u2022 Submits new AI use cases:\n  volume, latency SLA, PII,\n  audit trail & eval maturity",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "b2",
+      "type": "rectangle",
+      "x": 364,
+      "y": 124,
+      "width": 275,
+      "height": 150,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "b2_txt",
+      "type": "text",
+      "x": 376,
+      "y": 134,
+      "width": 251,
+      "height": 130,
+      "text": "Feasibility & Intake Workbench\n\u2022 POST /api/intake qualification\n\u2022 Projects Flagship vs Tiered ROI\n\u2022 Flags missing evals or PII gates\n\u2022 Assigns Wave 1 / 2 / 3 readiness\n\u2022 Selects fast + flagship models",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "b3",
+      "type": "rectangle",
+      "x": 706,
+      "y": 124,
+      "width": 265,
+      "height": 150,
+      "strokeColor": "#059669",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "b3_txt",
+      "type": "text",
+      "x": 718,
+      "y": 134,
+      "width": 241,
+      "height": 130,
+      "text": "FinOps Control Plane\n\u2022 Single /v1/run JSON proxy\n\u2022 Enforces per-workflow $ caps\n\u2022 Live Pareto cost/accuracy proof\n\u2022 Automatic multi-cloud failover\n\u2022 Zero vendor lock-in",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "b4",
+      "type": "rectangle",
+      "x": 1034,
+      "y": 124,
+      "width": 230,
+      "height": 150,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#F3E8FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "b4_txt",
+      "type": "text",
+      "x": 1046,
+      "y": 134,
+      "width": 206,
+      "height": 130,
+      "text": "Client Engineering Handoff\n\u2022 Docker + Terraform IaC\n\u2022 Langfuse v3 cost dashboards\n\u2022 Excalidraw & Mermaid docs\n\u2022 50-task regression suite\n\u2022 Ready for production SRE",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "b5",
+      "type": "rectangle",
+      "x": 364,
+      "y": 318,
+      "width": 607,
+      "height": 96,
+      "strokeColor": "#334155",
+      "backgroundColor": "#F1F5F9",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "b5_txt",
+      "type": "text",
+      "x": 376,
+      "y": 328,
+      "width": 583,
+      "height": 76,
+      "text": "Measured Business Impact (Live AWS Bedrock 50-Task Run)\n\u2022 -40.41% blended spend (-98.27% on structured extract/classify/triage/format steps)   \u2022 -19.93% p50 latency\n\u2022 92.60% tiered vs 94.10% flagship field accuracy (0.0% delta on extract/classify/format)   \u2022 $0.00 cap overrun (HTTP 402)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "edge_0",
+      "type": "arrow",
+      "x": 296,
+      "y": 199,
+      "width": 66,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          66,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_1",
+      "type": "arrow",
+      "x": 639,
+      "y": 199,
+      "width": 65,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          65,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_2",
+      "type": "arrow",
+      "x": 971,
+      "y": 199,
+      "width": 61,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          61,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_3",
+      "type": "arrow",
+      "x": 838,
+      "y": 274,
+      "width": 98,
+      "height": 42,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -98,
+          42
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge_4",
+      "type": "arrow",
+      "x": 500,
+      "y": 318,
+      "width": 0,
+      "height": 42,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -42
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100,
+      "endArrowhead": "arrow"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#FFFDF7",
+    "gridSize": 20
+  },
+  "files": {}
+}

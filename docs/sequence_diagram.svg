@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 444" width="1296" height="444">
+  <defs>
+    <marker id="ex-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1296" height="444" rx="8" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="1296" height="444" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">Execution Sequence — Atomic HTTP 402, Schema Escalation & 429 Failover</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Sequence Diagram · End-to-End Request Lifecycle with Fail-Closed Spend Control & Multi-Cloud Recovery</text>
+  <rect x="39.0" y="86" width="152" height="42" rx="7" fill="#E0F2FE" stroke="none"/>
+  <path d="M 46.8 87.2 Q 115.2 85.2 184.7 85.7 Q 191.8 85.6 191.2 93.8 Q 189.4 106.6 190.7 120.5 Q 192.1 126.9 183.9 127.5 Q 114.0 126.7 47.0 127.7 Q 40.1 127.7 38.6 120.2 Q 37.6 105.7 39.7 94.0 Q 40.1 86.6 47.0 86.3" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 45.9 87.6 Q 115.2 84.5 184.3 87.3 Q 191.9 86.1 191.8 92.2 Q 191.8 107.4 189.4 122.6 Q 192.2 129.0 183.2 129.0 Q 114.5 125.9 47.4 128.8 Q 38.1 127.9 37.9 122.4 Q 38.2 108.2 38.7 93.3 Q 38.2 84.3 44.3 84.8" fill="none" stroke="#0369A1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="115" y="112" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Client App</text>
+  <line x1="115" y1="128" x2="115" y2="424" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="264.0" y="86" width="152" height="42" rx="7" fill="#CCFBF1" stroke="none"/>
+  <path d="M 271.4 86.3 Q 339.3 87.0 408.6 85.6 Q 416.6 85.6 417.2 92.9 Q 415.6 105.8 416.7 120.3 Q 415.9 128.5 408.9 129.2 Q 339.7 127.5 270.0 126.8 Q 263.0 128.2 263.0 121.0 Q 262.8 107.8 262.8 93.7 Q 265.1 87.2 270.9 86.8" fill="none" stroke="#0D9488" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 269.8 87.7 Q 341.7 87.0 410.7 86.4 Q 417.7 85.6 414.5 91.9 Q 417.7 108.2 415.6 121.8 Q 417.4 127.5 408.2 129.7 Q 339.5 130.0 270.1 129.7 Q 262.3 127.5 263.8 119.4 Q 265.5 108.6 263.7 93.7 Q 263.2 85.3 271.6 86.0" fill="none" stroke="#0D9488" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="340" y="112" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">FastAPI /v1/run</text>
+  <line x1="340" y1="128" x2="340" y2="424" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="499.0" y="86" width="152" height="42" rx="7" fill="#FEF3C7" stroke="none"/>
+  <path d="M 506.0 85.1 Q 574.6 87.0 644.5 85.1 Q 652.0 86.9 649.8 93.4 Q 650.6 105.9 650.5 121.4 Q 650.0 127.5 644.5 127.3 Q 576.0 128.2 506.3 126.8 Q 497.9 128.3 498.2 121.1 Q 500.3 107.2 498.9 92.0 Q 498.0 85.3 507.2 86.7" fill="none" stroke="#B45309" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 504.8 84.4 Q 576.7 88.2 644.1 85.2 Q 651.1 87.4 650.1 94.0 Q 651.0 107.2 652.6 119.2 Q 650.3 126.6 642.8 129.3 Q 573.3 130.1 505.5 128.4 Q 499.0 126.6 498.1 119.9 Q 498.2 105.2 499.3 92.1 Q 499.7 86.2 507.2 87.7" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="575" y="112" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Postgres Budgets</text>
+  <line x1="575" y1="128" x2="575" y2="424" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="734.0" y="86" width="152" height="42" rx="7" fill="#EEF2FF" stroke="none"/>
+  <path d="M 740.1 85.6 Q 809.2 85.4 880.0 84.7 Q 886.7 86.5 884.8 91.8 Q 886.2 108.0 885.8 121.6 Q 886.9 129.3 879.4 127.7 Q 810.7 128.3 740.9 128.9 Q 733.8 128.4 734.6 122.0 Q 732.8 107.8 735.1 91.9 Q 733.3 86.1 740.8 87.0" fill="none" stroke="#4F46E5" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 739.4 84.3 Q 811.3 86.9 878.9 85.3 Q 886.1 87.4 886.9 92.9 Q 884.3 106.4 885.9 121.9 Q 887.4 128.8 880.0 129.3 Q 810.2 126.5 742.5 127.9 Q 735.4 128.4 734.3 121.0 Q 732.7 108.0 732.6 93.3 Q 732.8 84.8 741.6 87.7" fill="none" stroke="#4F46E5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="810" y="112" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Bedrock (Primary)</text>
+  <line x1="810" y1="128" x2="810" y2="424" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="969.0" y="86" width="152" height="42" rx="7" fill="#FEE2E2" stroke="none"/>
+  <path d="M 975.9 86.2 Q 1045.8 86.9 1113.2 85.1 Q 1121.6 86.5 1121.3 94.2 Q 1121.2 106.5 1120.6 119.8 Q 1121.8 127.8 1114.0 127.1 Q 1046.1 127.7 974.8 128.6 Q 969.7 126.9 969.4 120.1 Q 968.0 108.1 970.2 91.9 Q 968.0 85.7 975.1 86.6" fill="none" stroke="#DC2626" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 974.5 85.1 Q 1045.6 85.7 1114.6 85.2 Q 1122.4 86.8 1120.8 93.6 Q 1121.5 106.9 1122.7 122.1 Q 1121.7 129.4 1113.8 129.7 Q 1044.7 128.1 976.5 127.8 Q 968.2 128.1 967.5 121.1 Q 970.5 107.0 968.9 94.5 Q 970.6 85.8 977.2 84.9" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="1045" y="112" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Vertex / OpenAI</text>
+  <line x1="1045" y1="128" x2="1045" y2="424" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="1140.0" y="86" width="130" height="42" rx="7" fill="#F3E8FF" stroke="none"/>
+  <path d="M 1146.1 86.9 Q 1204.4 86.7 1262.5 86.8 Q 1270.4 84.9 1271.2 93.9 Q 1269.7 107.1 1270.6 121.6 Q 1270.9 129.2 1264.1 127.3 Q 1203.8 127.3 1146.3 128.7 Q 1140.7 129.2 1140.9 121.7 Q 1141.7 107.6 1139.7 93.8 Q 1140.8 85.5 1146.3 85.2" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1145.5 86.8 Q 1206.8 87.4 1263.3 87.5 Q 1269.6 85.5 1268.2 91.8 Q 1270.8 106.7 1271.7 119.2 Q 1271.3 129.1 1263.4 128.4 Q 1205.5 126.0 1146.6 129.7 Q 1140.0 126.6 1139.8 119.5 Q 1140.8 106.4 1141.7 94.6 Q 1140.2 84.7 1147.0 87.0" fill="none" stroke="#7C3AED" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="1205" y="112" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Langfuse v3</text>
+  <line x1="1205" y1="128" x2="1205" y2="424" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 115 158 Q 229.3 157.4 340 158" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="87.2" y="136.7" width="282.4" height="20" rx="4" fill="#FFFDF7" stroke="#0f172a" stroke-width="1.1"/><text x="228.4" y="150.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">1. POST /v1/run (task + schema + cap)</text>
+  <path d="M 340 194 Q 456.3 194.3 575 194" fill="none" stroke="#B45309" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="294.1" y="173.1" width="325.6" height="20" rx="4" fill="#FFFDF7" stroke="#B45309" stroke-width="1.1"/><text x="456.9" y="187.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#B45309">2. UPDATE workflow_budgets (atomic reserve)</text>
+  <path d="M 575 224 Q 457.1 223.3 340 224" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr)"/>
+  <rect x="294.5" y="202.7" width="325.6" height="20" rx="4" fill="#FFFDF7" stroke="#DC2626" stroke-width="1.1"/><text x="457.3" y="216.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">3a. 0 rows → HTTP 402 Abort  |  3b. Granted</text>
+  <path d="M 340 260 Q 573.7 260.3 810 260" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="407.9" y="239.1" width="332.8" height="20" rx="4" fill="#FFFDF7" stroke="#0369A1" stroke-width="1.1"/><text x="574.3" y="253.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">4. Invoke Fast Tier (Nova Lite) via Converse</text>
+  <path d="M 810 292 Q 573.3 293.6 340 292" fill="none" stroke="#4F46E5" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr)"/>
+  <rect x="414.9" y="271.8" width="318.4" height="20" rx="4" fill="#FFFDF7" stroke="#4F46E5" stroke-width="1.1"/><text x="574.1" y="285.8" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#4F46E5">5a. Invalid JSON → Escalate 1× to Flagship</text>
+  <path d="M 340 328 Q 691.2 328.3 1045 328" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="514.6" y="307.1" width="354.4" height="20" rx="4" fill="#FFFDF7" stroke="#DC2626" stroke-width="1.1"/><text x="691.8" y="321.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">5b. If 429 rate >20% (≥10 calls/60s) → Failover</text>
+  <path d="M 340 364 Q 458.4 362.2 575 364" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="327.6" y="342.1" width="260.8" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.1"/><text x="458.0" y="356.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">6. Reconcile actual token USD cost</text>
+  <path d="M 340 396 Q 773.3 397.9 1205 396" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr)"/>
+  <rect x="628.1" y="376.0" width="289.6" height="20" rx="4" fill="#FFFDF7" stroke="#7C3AED" stroke-width="1.1"/><text x="772.9" y="390.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#7C3AED">7. Emit Langfuse v3 span + return JSON</text>
+</svg>

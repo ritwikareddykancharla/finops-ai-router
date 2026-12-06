@@ -1,88 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 440" width="1300" height="440">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 444" width="1296" height="444">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+    <marker id="ex-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
+    </pattern>
   </defs>
-  <rect x="0" y="0" width="1300" height="440" rx="10" fill="#F8FAFC"/>
-  <text x="36" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#141413">FinOps AI Router — Multi-Provider Tiered Routing &amp; Intake Sandbox</text>
-  <text x="36" y="65" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#52514E">AWS Bedrock (Claude/Nova) + Vertex AI (Gemini) + OpenAI + Open-Weight | Budget Caps &amp; 429 Failover</text>
-  <text x="36" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">1. INTAKE &amp; CLASSIFIER</text>
-  <text x="340" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">2. FINOPS ROUTER &amp; FAILOVER</text>
-  <text x="674" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">3. MULTI-PROVIDER ADAPTERS</text>
-  <text x="1010" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">4. TELEMETRY &amp; CLOUDFRONT</text>
-  <path d="M 272.0 173.0 C 306.0 173.0, 306.0 173.0, 336.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="267.0" y="156.0" width="78.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="306.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">step + cap</text>
-  <path d="M 272.0 309.5 C 306.0 309.5, 306.0 173.0, 336.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="268.0" y="224.2" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="306.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">tier</text>
-  <path d="M 604.0 173.0 C 639.0 173.0, 639.0 173.0, 670.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="601.0" y="156.0" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="639.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">primary</text>
-  <path d="M 604.0 173.0 C 639.0 173.0, 639.0 309.5, 670.0 309.5" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="601.0" y="224.2" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="639.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">failover</text>
-  <path d="M 604.0 309.5 C 807.0 309.5, 807.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="764.8" y="224.2" width="84.4" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="807.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">Pareto JSON</text>
-  <path d="M 940.0 173.0 C 975.0 173.0, 975.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="936.0" y="156.0" width="78.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
-  <text x="975.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">OTel spans</text>
-  <line x1="154.0" y1="231.0" x2="154.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
-  <line x1="1136.0" y1="231.0" x2="1136.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
-  <rect x="40" y="119" width="236" height="116" rx="8" fill="#18181B"/>
-  <rect x="36" y="115" width="236" height="116" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
-  <text x="50" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Use-Case Intake API</text>
-  <text x="50" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">FastAPI + Lambda URL</text>
-  <text x="50" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">50 enterprise workflow tasks</text>
-  <text x="50" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">5 complexity strata</text>
-  <text x="50" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Per-workflow USD budget cap</text>
-  <rect x="40" y="266" width="236" height="95" rx="8" fill="#18181B"/>
-  <rect x="36" y="262" width="236" height="95" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="2.2"/>
-  <text x="50" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Step Complexity Classifier</text>
-  <text x="50" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Extract / Classify -&gt; Light tier</text>
-  <text x="50" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">SQL / Synthesis -&gt; Mid tier</text>
-  <text x="50" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Multi-step Reason -&gt; Frontier</text>
-  <rect x="344" y="119" width="264" height="116" rx="8" fill="#18181B"/>
-  <rect x="340" y="115" width="264" height="116" rx="8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
-  <text x="354" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Tiered FinOps Router</text>
-  <text x="354" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Hard token &amp; USD cap guard</text>
-  <text x="354" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">429/529 circuit breaker</text>
-  <text x="354" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Exponential backoff failover</text>
-  <text x="354" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">50/50 burst requests recovered</text>
-  <rect x="344" y="266" width="264" height="95" rx="8" fill="#18181B"/>
-  <rect x="340" y="262" width="264" height="95" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
-  <text x="354" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Pareto Benchmark Runner</text>
-  <text x="354" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">All-Frontier vs Tiered vs Light</text>
-  <text x="354" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Cost / Quality / p95 curves</text>
-  <text x="354" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">$61.6k/mo modeled savings</text>
-  <rect x="678" y="119" width="266" height="116" rx="8" fill="#18181B"/>
-  <rect x="674" y="115" width="266" height="116" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
-  <text x="688" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">AWS Bedrock &amp; Vertex AI</text>
-  <text x="688" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Claude 3.5 Sonnet / Nova Lite</text>
-  <text x="688" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Gemini 2.5 Pro / 2.5 Flash</text>
-  <text x="688" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Unified Converse schema</text>
-  <text x="688" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">-52.8% to -71.7% provider cost</text>
-  <rect x="678" y="266" width="266" height="95" rx="8" fill="#18181B"/>
-  <rect x="674" y="262" width="266" height="95" rx="8" fill="#FCE7F3" stroke="#BE185D" stroke-width="2.2"/>
-  <text x="688" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">OpenAI &amp; Open-Weight</text>
-  <text x="688" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GPT-4.1 / GPT-4.1 Mini</text>
-  <text x="688" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Qwen3-32B / Llama-3.3-70B</text>
-  <text x="688" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Automatic cross-cloud fallback</text>
-  <rect x="1014" y="119" width="252" height="116" rx="8" fill="#18181B"/>
-  <rect x="1010" y="115" width="252" height="116" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
-  <text x="1024" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Create UI Pro (Ocean)</text>
-  <text x="1024" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Pareto Scatter &amp; KPI Sparklines</text>
-  <text x="1024" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live Router + 429 Chaos Lab</text>
-  <text x="1024" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">50-Task Intake Workbench</text>
-  <text x="1024" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">OTel / LangFuse span traces</text>
-  <rect x="1014" y="266" width="252" height="95" rx="8" fill="#18181B"/>
-  <rect x="1010" y="262" width="252" height="95" rx="8" fill="#F1F5F9" stroke="#18181B" stroke-width="2.2"/>
-  <text x="1024" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Terraform + AWS Deploy</text>
-  <text x="1024" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">S3 OAC + CloudFront + Lambda</text>
-  <text x="1024" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">DynamoDB budget guard table</text>
-  <text x="1024" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">12/12 Pytest + GitHub CI</text>
-  <rect x="36" y="388" width="1226" height="32" rx="6" fill="#0369A1"/>
-  <text x="54" y="409" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#F0F9FF">Measured (50 workflows / 150 steps): -76.55% Blended Cost ($4.78 vs $20.38/1k) | -39.08% p95 Latency | 100% 429 Burst Recovery</text>
+  <rect x="0" y="0" width="1296" height="444" rx="8" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="1296" height="444" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">FinOps AI Router — System & Data-Flow Architecture</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Blueprint · Multi-Provider Gateway, Atomic PostgreSQL HTTP 402 Ceilings, 60s Circuit Breaker & Langfuse v3</text>
+  <rect x="32" y="108" width="245" height="132" rx="10" fill="#E0F2FE" stroke="none"/>
+  <path d="M 41.1 107.9 Q 155.2 108.7 267.6 107.8 Q 277.8 108.1 275.9 117.9 Q 275.5 175.1 278.2 229.6 Q 276.5 240.7 266.2 239.2 Q 153.7 239.5 42.3 241.2 Q 31.2 241.2 32.1 231.0 Q 33.1 173.1 32.4 117.0 Q 30.7 107.7 42.7 108.2" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 40.9 109.2 Q 156.0 106.8 266.8 108.5 Q 278.4 106.7 277.2 119.7 Q 277.5 174.8 278.0 230.0 Q 276.2 240.3 267.1 239.4 Q 155.8 239.4 41.9 240.9 Q 33.1 241.4 32.5 229.1 Q 33.6 175.5 32.8 119.0 Q 32.0 108.0 42.3 106.7" fill="none" stroke="#0369A1" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="46" y="134" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">1. Enterprise Clients & Intake</text>
+  <path d="M 44 142 Q 154.5 141 265 142.5" fill="none" stroke="#0369A1" stroke-width="1.2" opacity="0.45"/>
+  <text x="46" y="162" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Advisory, Tax & Ops apps</text>
+  <text x="46" y="181" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• POST /v1/run (JSON Schema)</text>
+  <text x="46" y="200" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• POST /api/intake (ROI & PII)</text>
+  <text x="46" y="219" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Workflow ID + USD Cap</text>
+  <rect x="32" y="284" width="245" height="126" rx="10" fill="#CCFBF1" stroke="none"/>
+  <path d="M 42.2 283.2 Q 155.7 285.4 266.9 284.4 Q 276.3 283.3 276.5 294.5 Q 276.0 348.2 275.9 399.2 Q 275.9 410.7 266.7 409.9 Q 154.0 410.5 41.8 409.2 Q 31.8 409.5 31.0 400.8 Q 32.6 347.4 33.0 293.7 Q 31.7 283.8 41.8 284.4" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 40.2 283.9 Q 154.6 283.3 265.3 284.7 Q 275.2 284.2 275.8 292.3 Q 275.5 345.4 275.7 400.7 Q 277.8 409.5 267.5 409.9 Q 154.5 411.8 41.3 411.3 Q 32.7 410.7 30.2 398.5 Q 29.8 346.4 33.6 295.4 Q 33.2 282.6 42.7 285.0" fill="none" stroke="#0D9488" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="46" y="310" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">2. Task Tier Classifier</text>
+  <path d="M 44 318 Q 154.5 317 265 318.5" fill="none" stroke="#0D9488" stroke-width="1.2" opacity="0.45"/>
+  <text x="46" y="338" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• extract / classify / triage</text>
+  <text x="46" y="357" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">  → Fast Tier (Nova Lite)</text>
+  <text x="46" y="376" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• contract_review / analyze</text>
+  <text x="46" y="395" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">  → Flagship (Claude Sonnet)</text>
+  <rect x="336" y="108" width="275" height="132" rx="10" fill="#FEF3C7" stroke="none"/>
+  <path d="M 345.1 108.3 Q 472.6 108.7 601.3 107.7 Q 611.3 108.2 609.8 118.1 Q 611.4 174.1 612.0 230.6 Q 610.7 239.3 600.0 240.8 Q 474.0 240.4 345.8 240.0 Q 335.3 240.1 335.1 230.3 Q 336.4 174.4 335.3 116.9 Q 335.6 108.5 346.0 108.6" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 345.8 107.6 Q 475.0 106.4 599.9 108.3 Q 611.5 107.8 611.2 117.8 Q 611.8 175.4 612.2 230.5 Q 610.9 241.6 600.8 240.5 Q 474.8 240.9 345.6 240.9 Q 336.4 241.5 336.4 230.1 Q 338.2 174.1 335.6 119.6 Q 337.6 106.8 344.5 109.3" fill="none" stroke="#B45309" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="350" y="134" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">3. Atomic PostgreSQL Budget</text>
+  <path d="M 348 142 Q 473.5 141 599 142.5" fill="none" stroke="#B45309" stroke-width="1.2" opacity="0.45"/>
+  <text x="350" y="162" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Table: workflow_budgets</text>
+  <text x="350" y="181" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Conditional UPDATE pre-call</text>
+  <text x="350" y="200" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• 0 rows → HTTP 402 Abort</text>
+  <text x="350" y="219" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Reconcile actual spend post-call</text>
+  <rect x="336" y="284" width="275" height="126" rx="10" fill="#FEE2E2" stroke="none"/>
+  <path d="M 347.2 283.9 Q 474.1 284.8 600.3 282.9 Q 611.3 283.0 610.7 295.0 Q 612.3 346.0 609.9 399.3 Q 611.9 408.8 600.3 409.0 Q 472.5 410.1 345.2 409.8 Q 336.6 410.6 335.8 400.7 Q 336.2 347.9 335.3 293.7 Q 336.2 285.2 346.3 283.9" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 345.1 283.2 Q 472.5 286.3 602.4 285.4 Q 611.1 284.8 610.3 293.9 Q 609.3 346.7 610.1 398.6 Q 612.5 408.5 602.1 410.7 Q 472.0 409.9 347.8 411.8 Q 336.2 411.0 336.8 399.3 Q 336.2 347.3 335.6 295.1 Q 335.8 284.9 344.4 283.8" fill="none" stroke="#DC2626" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="350" y="310" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">4. 60s Sliding-Window Breaker</text>
+  <path d="M 348 318 Q 473.5 317 599 318.5" fill="none" stroke="#DC2626" stroke-width="1.2" opacity="0.45"/>
+  <text x="350" y="338" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Rolling 60s call outcome deque</text>
+  <text x="350" y="357" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Trips OPEN: ≥10 calls & >20% err</text>
+  <text x="350" y="376" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• 30s cooldown → HALF_OPEN</text>
+  <text x="350" y="395" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Bedrock → Vertex AI → OpenAI</text>
+  <rect x="670" y="108" width="265" height="132" rx="10" fill="#EEF2FF" stroke="none"/>
+  <path d="M 681.2 109.0 Q 803.1 107.1 924.6 108.6 Q 935.8 106.7 934.1 119.0 Q 933.7 174.4 934.6 230.4 Q 935.9 240.2 924.7 239.5 Q 802.8 240.4 679.8 239.9 Q 670.1 239.4 669.2 230.2 Q 668.6 174.3 670.8 118.9 Q 669.4 107.8 681.1 107.6" fill="none" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 681.8 106.9 Q 803.7 105.9 925.6 109.1 Q 935.2 108.5 936.5 119.8 Q 933.5 174.1 933.3 229.6 Q 933.7 238.8 925.4 238.5 Q 801.3 237.7 681.1 239.1 Q 668.5 240.4 670.8 230.5 Q 670.2 174.1 670.8 117.3 Q 671.2 108.7 681.3 109.4" fill="none" stroke="#4F46E5" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="684" y="134" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">5. Unified Cloud Adapters</text>
+  <path d="M 682 142 Q 802.5 141 923 142.5" fill="none" stroke="#4F46E5" stroke-width="1.2" opacity="0.45"/>
+  <text x="684" y="162" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• AWS Bedrock (boto3 Converse)</text>
+  <text x="684" y="181" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Google Vertex AI (google-genai)</text>
+  <text x="684" y="200" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• OpenAI (structured JSON API)</text>
+  <text x="684" y="219" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Normalized token + latency telemetry</text>
+  <rect x="670" y="284" width="265" height="126" rx="10" fill="#D1FAE5" stroke="none"/>
+  <path d="M 681.0 283.6 Q 803.3 285.5 924.5 284.7 Q 934.6 283.1 934.6 294.7 Q 933.8 347.4 934.6 399.1 Q 934.8 409.7 924.9 411.0 Q 803.6 409.1 681.3 410.3 Q 671.2 410.8 670.1 399.4 Q 671.5 348.3 670.3 293.0 Q 670.8 284.7 681.0 285.2" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 681.7 284.9 Q 802.1 284.2 925.0 284.9 Q 935.5 285.2 935.1 294.3 Q 937.2 348.1 936.6 400.7 Q 933.6 409.7 924.2 409.1 Q 801.2 408.2 679.9 411.0 Q 671.3 411.7 670.3 398.3 Q 668.6 345.4 671.3 293.4 Q 670.8 283.8 680.3 285.3" fill="none" stroke="#059669" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="684" y="310" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">6. jsonschema Guard & Escalate</text>
+  <path d="M 682 318 Q 802.5 317 923 318.5" fill="none" stroke="#059669" stroke-width="1.2" opacity="0.45"/>
+  <text x="684" y="338" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Validates every JSON response</text>
+  <text x="684" y="357" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Fast-tier failure → 1× auto</text>
+  <text x="684" y="376" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">  escalation to Flagship tier</text>
+  <text x="684" y="395" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• 100% schema pass (50/50 live)</text>
+  <rect x="994" y="108" width="268" height="132" rx="10" fill="#F3E8FF" stroke="none"/>
+  <path d="M 1004.5 109.0 Q 1126.7 109.5 1252.8 106.8 Q 1262.8 108.8 1261.2 119.2 Q 1261.5 173.9 1262.4 230.5 Q 1262.6 239.4 1252.0 239.1 Q 1127.4 240.0 1002.9 239.6 Q 994.8 239.2 993.8 228.8 Q 994.8 173.0 993.2 118.6 Q 993.8 108.1 1004.3 108.0" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1003.7 106.8 Q 1126.7 106.6 1251.1 107.4 Q 1263.4 107.0 1260.7 117.2 Q 1260.3 175.2 1263.6 231.0 Q 1263.6 240.2 1251.8 239.6 Q 1128.5 238.8 1004.1 239.6 Q 994.6 241.3 994.6 228.7 Q 994.4 174.8 994.1 116.4 Q 992.5 108.1 1004.8 108.0" fill="none" stroke="#7C3AED" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="1008" y="134" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">7. Langfuse v3 & OpenTelemetry</text>
+  <path d="M 1006 142 Q 1128.0 141 1250 142.5" fill="none" stroke="#7C3AED" stroke-width="1.2" opacity="0.45"/>
+  <text x="1008" y="162" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Generation spans + gen_ai.* attrs</text>
+  <text x="1008" y="181" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Cost, tokens, tier & escalation</text>
+  <text x="1008" y="200" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• 50-task Pareto CSV/JSON output</text>
+  <text x="1008" y="219" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Per-workflow chargeback audit</text>
+  <rect x="994" y="284" width="268" height="126" rx="10" fill="#E2E8F0" stroke="none"/>
+  <path d="M 1003.3 284.2 Q 1129.2 284.5 1252.0 283.5 Q 1261.1 285.3 1262.7 293.4 Q 1262.3 347.5 1263.1 399.4 Q 1261.5 409.2 1252.2 411.1 Q 1128.6 408.8 1003.7 408.9 Q 993.1 410.0 993.1 399.4 Q 993.1 346.8 994.9 293.3 Q 994.3 283.7 1003.5 283.5" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1005.0 285.2 Q 1128.8 285.8 1252.8 283.3 Q 1261.0 284.2 1262.4 295.0 Q 1263.9 348.1 1263.7 400.6 Q 1262.7 411.1 1252.0 411.1 Q 1129.4 410.1 1003.4 409.6 Q 994.4 410.2 994.0 399.6 Q 995.1 347.7 995.6 295.7 Q 992.2 283.6 1004.9 284.1" fill="none" stroke="#334155" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <text x="1008" y="310" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">8. Turnkey Handoff & IaC</text>
+  <path d="M 1006 318 Q 1128.0 317 1250 318.5" fill="none" stroke="#334155" stroke-width="1.2" opacity="0.45"/>
+  <text x="1008" y="338" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Dockerfile + FastAPI ASGI</text>
+  <text x="1008" y="357" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• Terraform (infra/main.tf)</text>
+  <text x="1008" y="376" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• CloudFront OAC + S3 + Lambda</text>
+  <text x="1008" y="395" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.5" fill="#1e293b">• 21/21 offline Pytest CI gate</text>
+  <path d="M 154 240 Q 152.2 259.8 154 282" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="116.3" y="239.4" width="73.6" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="153.1" y="253.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">classify</text>
+  <path d="M 277 174 Q 303.8 173.3 334 174" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="264.2" y="152.7" width="80.8" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="304.6" y="166.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">reserve $</text>
+  <path d="M 277 347 Q 306.6 347.6 334 347" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="262.0" y="326.3" width="88.0" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="306.0" y="340.3" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">route tier</text>
+  <path d="M 473 240 Q 471.4 262.4 473 282" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="428.2" y="240.7" width="88.0" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="472.2" y="254.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">if granted</text>
+  <path d="M 611 174 Q 639.1 172.3 668 174" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="609.7" y="152.2" width="59.2" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="639.3" y="166.2" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">invoke</text>
+  <path d="M 611 347 Q 656.1 278.8 668 196" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr)"/>
+  <rect x="611.0" y="254.1" width="73.6" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="647.8" y="268.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">failover</text>
+  <path d="M 802 240 Q 800.0 260.2 802 282" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="764.2" y="239.6" width="73.6" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="801.0" y="253.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">validate</text>
+  <path d="M 935 174 Q 963.5 174.7 992 174" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr)"/>
+  <rect x="933.9" y="153.3" width="59.2" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="963.5" y="167.3" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">traces</text>
+  <path d="M 935 347 Q 948.0 277.2 992 218" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr)"/>
+  <rect x="915.3" y="258.8" width="80.8" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.1"/><text x="955.7" y="272.8" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">reconcile</text>
 </svg>

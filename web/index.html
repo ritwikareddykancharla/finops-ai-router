@@ -380,13 +380,14 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">Multi-Cloud FinOps Gateway · Bedrock · Vertex AI · OpenAI · PostgreSQL · Langfuse</span>
+        <span class="eyebrow">TECHNICAL DESIGN DOCUMENT · MULTI-CLOUD FINOPS GATEWAY · BEDROCK · VERTEX · OPENAI · POSTGRESQL</span>
         <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Live API Online</span>
       </div>
-      <h1>A cost-governed, multi-cloud LLM gateway built for real enterprise traffic.</h1>
+      <h1 style="max-width:30ch;">Multi-Provider FinOps LLM Gateway: Tiered Complexity Routing, Atomic PostgreSQL Spend Ceilings &amp; 60s Sliding-Window Failover</h1>
       <p class="hero-sub">
-        Routes simple extraction and triage to fast, low-cost models while reserving flagship reasoning for complex analysis. Enforces pre-call PostgreSQL spend ceilings (<strong>HTTP 402</strong>), automatic JSON Schema escalation, and 60-second cross-cloud failover — with live AWS Bedrock benchmarks and Terraform handoffs.
+        A production multi-cloud inference control plane normalizing structured JSON execution across <strong>AWS Bedrock</strong> (Converse), <strong>Google Vertex AI</strong> (<span class="mono" style="font-size:0.84rem;">google-genai</span>), and <strong>OpenAI</strong> behind FastAPI <span class="mono" style="font-size:0.84rem;">/v1/run</span>. Combines use-case feasibility intake, deterministic tiered routing with 1× <span class="mono" style="font-size:0.84rem;">jsonschema</span> flagship escalation, atomic PostgreSQL conditional <span class="mono" style="font-size:0.84rem;">UPDATE</span> budget caps (<strong>HTTP 402</strong>), and 60-second cross-cloud circuit breaking — cutting blended cost <strong>40.41%</strong> (<strong>-98.27%</strong> on fast tasks) and p50 latency <strong>19.93%</strong> across 100 live AWS Bedrock calls.
       </p>
+      <div class="hero-caps" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:-0.35rem 0 1.25rem;"><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Use-case intake & feasibility</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Bedrock · Vertex AI · OpenAI</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Tiered routing + schema escalation</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Atomic Postgres budget (HTTP 402)</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">60s sliding-window circuit breaker</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Langfuse v3 + OpenTelemetry</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Terraform · Docker</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">3 Excalidraw handoff diagrams</span></div>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#workbench">Test /v1/run &amp; HTTP 402 Cap</a>
         <a class="btn btn-blue" href="#intake-lab">Run Use-Case Feasibility Intake</a>
@@ -479,6 +480,52 @@
           </div>
           <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Controlled 65% 429 Burst: 100% recovery (50/50 workflows)</div>
         </div>
+      </div>
+
+      <h3 style="font-size:1.08rem;font-weight:800;margin:1.85rem 0 0.65rem;">Production Architecture Specification &amp; Verified Invariants</h3>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Engineering Capability</th>
+              <th>Implementation &amp; Module</th>
+              <th>Formal Invariant Enforced</th>
+              <th>Live AWS Bedrock &amp; Resilience Proof</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Multi-Provider Gateway &amp; Intake</strong></td>
+              <td><span class="mono">backend/app/main.py</span> + <span class="mono">providers.py</span> + <span class="mono">evaluator.py</span> · FastAPI <span class="mono">/v1/run</span>, <span class="mono">/v1/health</span>, <span class="mono">/api/intake</span></td>
+              <td>Normalizes structured JSON contracts across AWS Bedrock Converse, Google Vertex AI, and OpenAI; scores monthly volume, SLA, PII, and eval readiness before engineering build.</td>
+              <td><strong>100%</strong> contract parity across all 3 providers; live intake ROI calculator deployed</td>
+            </tr>
+            <tr>
+              <td><strong>Tiered Routing &amp; Schema Escalation</strong></td>
+              <td><span class="mono">backend/app/router.py</span> · Typed task router + <span class="mono">jsonschema.validate</span> 1× escalation hook</td>
+              <td>Routes <span class="mono">extract/classify/triage/format</span> to fast tier (Nova Lite) and <span class="mono">contract_review/analyze/synthesize</span> to flagship (Claude Sonnet); any fast-tier schema failure escalates once automatically.</td>
+              <td><strong>-40.41%</strong> blended cost (<strong>-98.27%</strong> fast tier), <strong>-19.93%</strong> p50 latency, <strong>92.60%</strong> vs. 94.10% field acc, <strong>50/50</strong> schema valid</td>
+            </tr>
+            <tr>
+              <td><strong>Atomic Pre-Call Spend Ceiling</strong></td>
+              <td><span class="mono">backend/app/budget_store.py</span> · PostgreSQL conditional <span class="mono">UPDATE workflow_budgets ... RETURNING</span></td>
+              <td>Single-statement atomic reservation checks <span class="mono">(spent + reserved + est) &lt;= cap_usd</span> pre-call; 0 rows updated aborts with <strong>HTTP 402</strong> before token billing, reconciling actual spend post-call.</td>
+              <td><strong>$0.00</strong> budget overrun; exact <strong>5/20</strong> concurrent grants under 20-thread race test; live HTTP 402 verified</td>
+            </tr>
+            <tr>
+              <td><strong>60s Sliding-Window Failover</strong></td>
+              <td><span class="mono">backend/app/circuit_breaker.py</span> · Per-provider 60s deque (<span class="mono">min_calls=10</span>, <span class="mono">err &gt; 20%</span>, <span class="mono">cooldown=30s</span>)</td>
+              <td>Trips <span class="mono">CLOSED → OPEN → HALF_OPEN</span> only on statistically significant burst errors, automatically shifting traffic across <strong>Bedrock → Vertex AI → OpenAI</strong>.</td>
+              <td>Controlled 65% 429 burst test: <strong>100.0% (50/50)</strong> workflow recovery with 554 circuit-open skips</td>
+            </tr>
+            <tr>
+              <td><strong>Observability, IaC &amp; Handoff</strong></td>
+              <td><span class="mono">backend/app/telemetry.py</span> + <span class="mono">infra/main.tf</span> + <span class="mono">Dockerfile</span> + <span class="mono">docs/*.excalidraw</span></td>
+              <td>Emits Langfuse v3 generation observations + OpenTelemetry <span class="mono">gen_ai.*</span> spans; packaged with Terraform IaC, Docker, Business Context/Data-Flow/Sequence diagrams, and offline Pytest CI.</td>
+              <td><strong>21/21</strong> Pytest CI checks green; 100 live Bedrock spans archived in <span class="mono">live_bedrock_run.jsonl</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 

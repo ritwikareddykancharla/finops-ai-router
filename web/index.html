@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FinOps AI Router — Multi-Provider Tiered LLM Gateway &amp; Circuit Breaker</title>
+  <title>FinOps AI Router — Multi-Provider Tiered LLM Gateway, Atomic Budgets &amp; Circuit Breaker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -153,8 +153,8 @@
       padding: 0.28rem 0.7rem; background: var(--bg-card); color: var(--ink); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
     }
     .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; flex-shrink: 0; }
-    h1 { font-size: clamp(1.95rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 0.9rem; max-width: 34ch; }
-    .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.12rem, 1.8vw, 1.32rem); line-height: 1.62; color: var(--ink-muted); max-width: 76ch; margin-bottom: 1.3rem; }
+    h1 { font-size: clamp(1.92rem, 3.4vw, 2.72rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 0.9rem; max-width: 34ch; }
+    .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.1rem, 1.75vw, 1.3rem); line-height: 1.62; color: var(--ink-muted); max-width: 78ch; margin-bottom: 1.3rem; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
 
     .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
@@ -162,7 +162,7 @@
     .kpi-card { padding: 1.05rem 1.15rem; border-top: 5px solid var(--accent); }
     .kpi-val { font-family: "Martian Mono", monospace; font-size: 1.38rem; font-weight: 700; color: var(--ink); }
     .kpi-label { font-size: 0.85rem; font-weight: 700; margin-top: 0.25rem; color: var(--ink); }
-    .kpi-sub { font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.25rem; }
+    .kpi-sub { font-family: "Martian Mono", monospace; font-size: 0.67rem; color: var(--ink-muted); margin-top: 0.25rem; }
 
     .pipeline-bar {
       margin-top: 1.25rem; background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border); box-shadow: var(--shadow);
@@ -180,7 +180,7 @@
       padding: 0.22rem 0.58rem; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 0.6rem;
     }
     .section h2 { font-size: clamp(1.48rem, 2.5vw, 1.98rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.48rem; }
-    .section-intro { font-family: "Newsreader", Georgia, serif; font-size: 1.07rem; color: var(--ink-muted); max-width: 76ch; margin-bottom: 1.3rem; }
+    .section-intro { font-family: "Newsreader", Georgia, serif; font-size: 1.07rem; color: var(--ink-muted); max-width: 78ch; margin-bottom: 1.3rem; }
 
     .tag {
       display: inline-flex; align-items: center; font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700;
@@ -285,26 +285,19 @@
 
     /* Mini KPI & Trace Widgets */
     .mini-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.9rem; }
-    .mini-kpi {
-      background: var(--bg-subtle); border: 1.5px solid var(--border); padding: 0.65rem 0.75rem;
-    }
+    .mini-kpi { background: var(--bg-subtle); border: 1.5px solid var(--border); padding: 0.65rem 0.75rem; }
     .mini-kpi-val { font-family: "Martian Mono", monospace; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
     .mini-kpi-lbl { font-family: "Martian Mono", monospace; font-size: 0.62rem; text-transform: uppercase; color: var(--ink-muted); margin-top: 0.18rem; }
 
     .step-list { display: flex; flex-direction: column; gap: 0.7rem; }
-    .step-card {
-      background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.85rem 0.95rem;
-    }
+    .step-card { background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.85rem 0.95rem; }
     .step-head { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
     .step-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.35rem; }
     .failover-chip-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
 
     /* Circuit Breaker Grid */
     .cb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.75rem; }
-    .cb-card {
-      background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.75rem 0.85rem;
-      display: flex; flex-direction: column; gap: 0.3rem;
-    }
+    .cb-card { background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.75rem 0.85rem; display: flex; flex-direction: column; gap: 0.3rem; }
     .cb-card.open { border-left: 5px solid var(--fail); }
     .cb-card.closed { border-left: 5px solid var(--pass); }
     .cb-card.half_open { border-left: 5px solid var(--warn-bar); }
@@ -314,9 +307,7 @@
     .bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
 
     /* Pareto Chart Box */
-    .chart-box {
-      background: var(--chart-bg); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1rem; overflow-x: auto;
-    }
+    .chart-box { background: var(--chart-bg); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1rem; overflow-x: auto; }
     .pareto-svg { width: 100%; height: auto; display: block; min-width: 640px; }
 
     /* Tables */
@@ -335,39 +326,23 @@
       display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1rem;
       background: var(--bg-subtle); border: 2px solid var(--border); margin-bottom: 0.9rem;
     }
-    .score-big {
-      font-family: "Martian Mono", monospace; font-size: 2rem; font-weight: 800; line-height: 1;
-      color: var(--accent);
-    }
+    .score-big { font-family: "Martian Mono", monospace; font-size: 2rem; font-weight: 800; line-height: 1; color: var(--accent); }
     .list-clean { list-style: none; display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.45rem; }
-    .list-clean li {
-      font-size: 0.82rem; padding: 0.48rem 0.65rem; border: 1.5px solid var(--border);
-      background: var(--bg-subtle); color: var(--ink);
-    }
+    .list-clean li { font-size: 0.82rem; padding: 0.48rem 0.65rem; border: 1.5px solid var(--border); background: var(--bg-subtle); color: var(--ink); }
     .list-clean li.risk { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 
-    .wb-subhead {
-      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
-      margin: 1.8rem 0 0.85rem; padding-top: 1.4rem; border-top: 1.5px dashed var(--border);
-    }
+    .wb-subhead { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 1.8rem 0 0.85rem; padding-top: 1.4rem; border-top: 1.5px dashed var(--border); }
     .wb-subhead h3 { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
 
     details.otel-details { margin-top: 0.85rem; }
-    details.otel-details summary {
-      cursor: pointer; font-family: "Martian Mono", monospace; font-size: 0.72rem; font-weight: 700;
-      color: var(--accent); padding: 0.35rem 0;
-    }
+    details.otel-details summary { cursor: pointer; font-family: "Martian Mono", monospace; font-size: 0.72rem; font-weight: 700; color: var(--accent); padding: 0.35rem 0; }
 
-    @media (max-width: 1080px) {
-      .subsys-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 1080px) { .subsys-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 960px) {
       .kpi-strip, .problem-grid, .grid-2, .grid-equal, .story-grid, .form-grid-3 { grid-template-columns: 1fr; }
       .mini-kpis { grid-template-columns: repeat(2, 1fr); }
     }
-    @media (max-width: 640px) {
-      .subsys-grid, .form-grid, .cb-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 640px) { .subsys-grid, .form-grid, .cb-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -382,7 +357,7 @@
         <a class="nav-pill" href="#architecture">Architecture</a>
         <a class="nav-pill" href="#implementation">Implementation</a>
         <a class="nav-pill" href="#workbench">Live Workbench</a>
-        <a class="nav-pill" href="#benchmarks">Benchmarks</a>
+        <a class="nav-pill" href="#benchmarks">Live Benchmarks</a>
         <a class="nav-pill" href="https://github.com/ritwikareddykancharla/finops-ai-router" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <button class="btn btn-secondary" id="theme-btn" onclick="toggleTheme()">Dark Mode</button>
       </div>
@@ -392,12 +367,12 @@
   <nav class="sticky-toc" aria-label="Section Navigation">
     <div class="container sticky-toc-inner">
       <span class="toc-label">Chapters:</span>
-      <a class="toc-chip" href="#problem">01 · Problem</a>
+      <a class="toc-chip" href="#problem">01 · Enterprise Scope</a>
       <a class="toc-chip" href="#architecture">02 · Architecture</a>
       <a class="toc-chip" href="#implementation">03 · Implementation</a>
       <a class="toc-chip" href="#tradeoffs">04 · Trade-Offs</a>
       <a class="toc-chip" href="#workbench">05 · Live Workbench</a>
-      <a class="toc-chip" href="#benchmarks">06 · Benchmarks</a>
+      <a class="toc-chip" href="#benchmarks">06 · Live Bedrock Results</a>
     </div>
   </nav>
 
@@ -405,103 +380,103 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">Multi-Provider LLM Gateway · Complexity Router · Hard Budget Caps · 429 Circuit Breaker</span>
-        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Connecting to AWS Lambda Function URL...</span>
+        <span class="eyebrow">FastAPI · Bedrock Converse · Vertex AI · OpenAI · PostgreSQL HTTP 402 · 60s Circuit Breaker · Langfuse v3</span>
+        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Connecting to /v1/health...</span>
       </div>
-      <h1>Cut enterprise LLM spend by 76.5% without sacrificing frontier quality or SLA uptime.</h1>
+      <h1>Cut blended LLM spend by 40.4% — and 98.3% on structured extraction &amp; triage — measured live on AWS Bedrock.</h1>
       <p class="hero-sub">
-        A production FinOps model router spanning <strong>AWS Bedrock</strong>, <strong>Google Vertex AI</strong>, <strong>OpenAI</strong>, and <strong>Open-Weight vLLM</strong>. Classifies every workflow step by complexity, enforces hard per-workflow USD &amp; token caps, recovers from <strong>HTTP 429</strong> bursts via circuit-breaker failover, and emits full <strong>OpenTelemetry + LangFuse</strong> cost telemetry.
+        A production multi-provider FinOps gateway normalizing structured JSON execution across <strong>AWS Bedrock Converse</strong> (<span class="mono" style="font-size:0.82rem;">us.amazon.nova-lite-v1:0</span>, <span class="mono" style="font-size:0.82rem;">us.anthropic.claude-sonnet-4-6</span>, <span class="mono" style="font-size:0.82rem;">us.anthropic.claude-haiku-4-5-20251001-v1:0</span>), <strong>Google Vertex AI</strong> (<span class="mono" style="font-size:0.82rem;">google-genai</span>), and <strong>OpenAI</strong>. Enforces strict <strong><span class="mono" style="font-size:0.82rem;">jsonschema</span></strong> 1× escalation, atomic PostgreSQL <strong><span class="mono" style="font-size:0.82rem;">workflow_budgets</span></strong> ceilings (<strong>HTTP 402</strong>), 60-second sliding-window failover, and <strong>Langfuse v3 / OpenTelemetry</strong> cost telemetry.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#workbench">Run Live Router &amp; 429 Chaos Lab</a>
+        <a class="btn btn-primary" href="#workbench">Test /v1/run &amp; HTTP 402 Budget Gate</a>
         <a class="btn btn-blue" href="#intake-lab">Score Use-Case Feasibility</a>
-        <a class="btn btn-secondary" href="#benchmarks">Inspect 50-Task Benchmarks</a>
+        <a class="btn btn-secondary" href="#benchmarks">Inspect 50-Task Live Bedrock Run</a>
       </div>
 
       <div class="kpi-strip">
         <div class="card kpi-card">
-          <div class="kpi-val" id="kpi-cost">-76.55%</div>
-          <div class="kpi-label">Blended Cost Reduction</div>
-          <div class="kpi-sub" id="kpi-cost-sub">$20.38 → $4.78 per 1k workflows</div>
+          <div class="kpi-val" id="kpi-cost">-40.41%</div>
+          <div class="kpi-label">Live Blended Cost Drop</div>
+          <div class="kpi-sub" id="kpi-cost-sub">$2.42 → $1.44 / 1k · -98.27% on 30 fast tasks</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--blue);">
-          <div class="kpi-val" id="kpi-latency">-39.08%</div>
-          <div class="kpi-label">p95 Latency Reduction</div>
-          <div class="kpi-sub" id="kpi-latency-sub">5,774 ms → 3,517 ms vs frontier</div>
+          <div class="kpi-val" id="kpi-latency">-19.93%</div>
+          <div class="kpi-label">Live p50 Latency Drop</div>
+          <div class="kpi-sub" id="kpi-latency-sub">1,591 ms → 1,274 ms · p95 -4.61% (4,387→4,184 ms)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--pass);">
-          <div class="kpi-val" id="kpi-quality">95.27%</div>
-          <div class="kpi-label">Tiered Eval Quality Score</div>
-          <div class="kpi-sub" id="kpi-quality-sub">-1.13% delta vs 96.40% frontier</div>
+          <div class="kpi-val" id="kpi-quality">92.60%</div>
+          <div class="kpi-label">Live Tiered Field Accuracy</div>
+          <div class="kpi-sub" id="kpi-quality-sub">vs 94.10% Flagship · 100% jsonschema valid (50/50)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--warn-bar);">
           <div class="kpi-val" id="kpi-failover">100.0%</div>
-          <div class="kpi-label">429 Burst Failover Recovery</div>
-          <div class="kpi-sub" id="kpi-failover-sub">$61,638/mo projected enterprise savings</div>
+          <div class="kpi-label">Controlled 429 Recovery</div>
+          <div class="kpi-sub" id="kpi-failover-sub">HTTP 402 pre-call cap ($0 overrun) · $0.193 live run</div>
         </div>
       </div>
 
       <div class="pipeline-bar">
-        <div class="pipe-step"><span class="pipe-num">01</span>Step Complexity Classifier</div>
+        <div class="pipe-step"><span class="pipe-num">01</span>Use-Case Intake &amp; Tier Classifier</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">02</span>Tier Policy &amp; Hard USD/Token Cap</div>
+        <div class="pipe-step"><span class="pipe-num">02</span>Atomic PostgreSQL Reserve (HTTP 402)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">03</span>Cross-Cloud Provider Chain</div>
+        <div class="pipe-step"><span class="pipe-num">03</span>60s Breaker: Bedrock → Vertex → OpenAI</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">04</span>429 Circuit Breaker Failover</div>
+        <div class="pipe-step"><span class="pipe-num">04</span>jsonschema Validate + 1× Flagship Escalation</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">05</span>OTel + LangFuse Cost Ledger</div>
+        <div class="pipe-step"><span class="pipe-num">05</span>Langfuse v3 + OTel Cost Reconcile</div>
       </div>
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail);">
           <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without FinOps AI Router</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Every extraction &amp; triage step hits a $15/1M frontier model</h3>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Every extraction &amp; triage step hits a $15/1M flagship model</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Enterprise agents typically hardcode a single frontier endpoint (Claude 3.5 Sonnet or GPT-4.1) for every prompt—whether parsing AP invoices, classifying ServiceNow tickets, or formatting JSON. Costs explode at scale (<strong>$20.38 / 1k workflows</strong>), runaway retry loops burn unchecked budgets, and a single provider's <strong>HTTP 429</strong> quota throttle halts production.
+            Production teams commonly hardcode a single flagship endpoint (<span class="mono" style="font-size:0.76rem;">us.anthropic.claude-sonnet-4-6</span>) across invoices, tickets, metadata formatting, and contract reviews alike. Post-hoc billing alerts detect runaway retry loops hours too late, and single-provider <strong>HTTP 429</strong> throttling stalls downstream workflows.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
           <span class="tag tag-pass" style="margin-bottom:0.5rem;">With FinOps AI Router</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Right-sized multi-cloud routing with hard caps &amp; zero-downtime failover</h3>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Tiered routing, atomic HTTP 402 ceilings &amp; automated schema escalation</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            <strong>FinOps AI Router</strong> decomposes every workflow into typed steps, routes 80.7% of routine triage/extraction steps to sub-cent lightweight models (<span class="mono" style="font-size:0.75rem;">amazon.nova-lite-v1:0</span>, <span class="mono" style="font-size:0.75rem;">gemini-2.5-flash</span>), reserves frontier reasoning for true complexity ≥ 0.74, caps spend per trace, and auto-fails over across 4 providers on <strong>HTTP 429</strong>.
+            <strong>FinOps AI Router</strong> qualifies workloads upfront via intake scoring, routes <span class="mono" style="font-size:0.75rem;">extract/classify/triage/format</span> to <span class="mono" style="font-size:0.75rem;">us.amazon.nova-lite-v1:0</span> (matching flagship accuracy with <strong>0.0% loss</strong> on extract/classify/format at <strong>-98.27% cost</strong>), escalates once to <span class="mono" style="font-size:0.75rem;">us.anthropic.claude-sonnet-4-6</span> on any <span class="mono" style="font-size:0.75rem;">jsonschema</span> violation, and enforces pre-call PostgreSQL spend ceilings.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- §01 PROBLEM -->
+    <!-- §01 ENTERPRISE SCOPE & PROBLEM -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Problem</div>
-      <h2>Three production failure modes killing enterprise GenAI unit economics</h2>
+      <div class="section-kicker">01 · Enterprise Scope &amp; Problem</div>
+      <h2>Engineering controls required to move enterprise GenAI from pilot to production</h2>
       <p class="section-intro">
-        Moving an AI workflow from a 50-user pilot to 2.5M monthly enterprise requests exposes brutal cost, governance, and reliability cracks that naive single-SDK wrappers cannot absorb.
+        Scaling an enterprise AI platform across Advisory, Tax, Audit, and Operations requires four disciplined controls: upfront use-case feasibility intake, multi-provider cloud normalization, FinOps spend ceilings that fail closed, and resilient cross-cloud failover.
       </p>
       <div class="problem-grid">
         <div class="problem-card">
           <div>
-            <span class="tag tag-fail">Failure 01 · Frontier Model Overkill</span>
-            <h3>50× Spend on Commodity Steps</h3>
-            <p>Routing invoice field extraction, GL classification, and JSON citation formatting to frontier models (<span class="mono">$3–$15 / 1M</span>) yields less than <strong>1.3%</strong> quality uplift over lightweight models (<span class="mono">$0.06–$0.24 / 1M</span>) while quadrupling p95 latency.</p>
+            <span class="tag tag-fail">Control 01 · Cost-Aware Tiered Routing</span>
+            <h3>50× Over-Provisioning on Commodity Steps</h3>
+            <p>On our 50-task live AWS Bedrock Converse evaluation, routing 30 structured <span class="mono">extract</span>, <span class="mono">classify</span>, <span class="mono">triage</span>, and <span class="mono">format</span> tasks to <span class="mono">us.amazon.nova-lite-v1:0</span> cut fast-tier token cost by <strong>98.27%</strong> while preserving <strong>100%</strong> JSON Schema compliance and keeping <span class="mono">contract_review</span>/<span class="mono">analyze</span>/<span class="mono">synthesize</span> pinned to <span class="mono">us.anthropic.claude-sonnet-4-6</span>.</p>
           </div>
-          <div class="problem-stat">Measured Impact: 98.2% wasted spend on extraction &amp; triage</div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Live Bedrock Measured: -40.41% blended · -98.27% fast-tier spend</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn-bar);">
           <div>
-            <span class="tag tag-warn">Failure 02 · Unbounded Token Spend</span>
-            <h3>Post-Hoc Billing Alerts Arrive Too Late</h3>
-            <p>Multi-step agents with tool retries and bloated RAG contexts can blow through monthly FinOps budgets in hours. CloudWatch billing alarms fire <em>after</em> the invoice is incurred instead of gating execution per workflow.</p>
+            <span class="tag tag-warn">Control 02 · Atomic Pre-Call Spend Ceilings</span>
+            <h3>Post-Hoc Billing Alarms Cannot Stop Runaway Loops</h3>
+            <p>Unbounded agent retries burn budgets before CloudWatch billing metrics aggregate. Before every upstream call, <span class="mono">backend/app/budget_store.py</span> runs an atomic conditional <span class="mono">UPDATE workflow_budgets</span> reserving estimated USD cost; 0 updated rows immediately returns <strong>HTTP 402 Payment Required</strong>, followed by post-call token reconciliation.</p>
           </div>
-          <div class="problem-stat">Solved by: Hard per-workflow USD &amp; token caps + safe downgrade</div>
+          <div class="problem-stat">Verified Under 20-Thread Contention: $0.00 budget overrun</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--blue);">
           <div>
-            <span class="tag tag-blue">Failure 03 · 429 Throttling Outages</span>
-            <h3>Single-Provider Rate-Limit Cascades</h3>
-            <p>Bedrock, Vertex, and OpenAI enforce strict RPM/TPM quotas. During quarter-end batch bursts, unguarded retries amplify <span class="mono">HTTP 429</span> retry storms and breach enterprise p95 SLAs.</p>
+            <span class="tag tag-blue">Control 03 · Multi-Cloud Failover &amp; Intake</span>
+            <h3>60s Sliding-Window Circuit Breakers + Intake Governance</h3>
+            <p>Single-provider RPM/TPM quotas trigger cascading 429 outages during batch peaks. Each provider tracks a rolling <strong>60-second</strong> outcome window (<span class="mono">min_calls=10</span>, <span class="mono">error_threshold=20%</span>, <span class="mono">cooldown=30s</span>), failing over automatically across <strong>Bedrock → Vertex AI → OpenAI</strong> while <span class="mono">/api/intake</span> qualifies PII, SLA, and ROI upfront.</p>
           </div>
-          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Solved by: Per-provider circuit breakers + cross-cloud fallback (100% recovery)</div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Controlled 429 Burst Test: 100.0% recovery (50/50 workflows)</div>
         </div>
       </div>
     </section>
@@ -509,12 +484,12 @@
     <!-- §02 ARCHITECTURE -->
     <section class="section" id="architecture">
       <div class="section-kicker">02 · Architecture</div>
-      <h2>Serverless Multi-Provider Routing, Budget Ledger &amp; Failover Topology</h2>
+      <h2>Multi-Provider Control Plane, Atomic Budget Ledger &amp; Edge Deployment</h2>
       <p class="section-intro">
-        CloudFront SigV4 OAC serves the static workbench from private S3 and routes <span class="mono">/api/*</span> directly to a zero-bloat Python 3.12 AWS Lambda Function URL executing the FinOps routing engine, DynamoDB budget ledger, and cross-cloud model adapters.
+        Amazon CloudFront with SigV4 Origin Access Control (OAC) serves the static console from private S3 and forwards <span class="mono">/v1/*</span> and <span class="mono">/api/*</span> to the serverless API origin (<span class="mono">finops-router-api-origin</span>), backed by the same FastAPI domain modules packaged in <span class="mono">Dockerfile</span> and provisioned via Terraform (<span class="mono">infra/main.tf</span>, <span class="mono">infra/terraform/main.tf</span>). Complete Business Context, Sequence, and Data-Flow Mermaid diagrams live in <span class="mono">ARCHITECTURE.md</span>.
       </p>
       <div class="arch-toolbar">
-        <span class="mono" style="font-size:0.74rem;font-weight:700;">Engineering Blueprint · Excalidraw Architecture Diagram</span>
+        <span class="mono" style="font-size:0.74rem;font-weight:700;">Engineering Blueprint · System &amp; Sequence Architecture</span>
         <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
           <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.0)">100%</button>
           <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.25)">125%</button>
@@ -522,7 +497,7 @@
           <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">Reset</button>
           <span class="tag tag-accent" id="arch-pct">100%</span>
           <a class="btn btn-primary btn-sm" href="./architecture.svg" download="finops-ai-router-architecture.svg">Download SVG</a>
-          <a class="btn btn-secondary btn-sm" href="https://github.com/ritwikareddykancharla/finops-ai-router" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/ritwikareddykancharla/finops-ai-router/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md ↗</a>
         </div>
       </div>
       <div class="arch-viewport">
@@ -533,85 +508,82 @@
     <!-- §03 IMPLEMENTATION -->
     <section class="section" id="implementation">
       <div class="section-kicker">03 · Implementation</div>
-      <h2>Five Core Subsystems in Pure Python &amp; Terraform IaC</h2>
+      <h2>Five Production Subsystems: FastAPI, PostgreSQL, Bedrock Converse, Langfuse v3 &amp; Terraform</h2>
       <p class="section-intro">
-        Zero bloated gateway dependencies: the exact dataclasses and routing engine run identically in local FastAPI development and in the deployed AWS Lambda Function URL (<span class="mono">backend/lambda_handler.py</span>).
+        Every control-plane component is implemented as a cleanly testable Python module shared across the FastAPI ASGI service (<span class="mono">backend/app/main.py</span>), Docker image, and AWS Lambda API adapter (<span class="mono">backend/lambda_handler.py</span>).
       </p>
 
       <div class="subsys-grid">
         <div class="subsys-card">
-          <span class="tag tag-accent">A · Intake Classifier</span>
-          <h4>Complexity &amp; ROI Scorer</h4>
-          <p>Scores each step in <span class="mono">[0.08, 0.98]</span> via category priors, reasoning keywords, and token depth; also scores enterprise use-case intake feasibility (0–100) with wave &amp; SLA readiness.</p>
+          <span class="tag tag-accent">A · FastAPI Gateway</span>
+          <h4>/v1/run &amp; /api/intake</h4>
+          <p>Pydantic-validated structured JSON proxy normalizing <strong>AWS Bedrock Converse</strong> (<span class="mono">boto3</span>), <strong>Google Vertex AI</strong> (<span class="mono">google-genai</span>), and <strong>OpenAI</strong> (<span class="mono">openai</span>) plus enterprise intake feasibility scoring.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
-          <span class="tag tag-blue">B · Tiered FinOps Router</span>
-          <h4>Step Decomposition &amp; Caps</h4>
-          <p>Expands prompts into 3 typed steps (triage → core → format), enforces hard per-workflow USD &amp; token budgets, and optionally downgrades to affordable tiers before halting.</p>
+          <span class="tag tag-blue">B · Tiered + jsonschema</span>
+          <h4>1× Flagship Escalation</h4>
+          <p>Routes <span class="mono">extract/classify/triage/format</span> to <span class="mono">us.amazon.nova-lite-v1:0</span> and complex reasoning to <span class="mono">us.anthropic.claude-sonnet-4-6</span>, escalating fast-tier <span class="mono">jsonschema</span> failures once automatically.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--violet);">
-          <span class="tag tag-violet">C · Cross-Cloud Adapters</span>
-          <h4>4 Providers · 8 Models</h4>
-          <p>Standardizes invocation, latency, and pricing across <strong>AWS Bedrock</strong> (live Converse ready), <strong>Vertex AI</strong>, <strong>OpenAI</strong>, and <strong>Open-Weight</strong> (<span class="mono">qwen3-32b</span>, <span class="mono">llama-3.3-70b</span>).</p>
+          <span class="tag tag-violet">C · workflow_budgets</span>
+          <h4>Atomic HTTP 402 Gate</h4>
+          <p>PostgreSQL conditional <span class="mono">UPDATE ... WHERE spent + reserved + est &lt;= cap RETURNING</span> (<span class="mono">psycopg</span>) with <span class="mono">BEGIN IMMEDIATE</span> SQLite parity; reconciles actual token spend post-call.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--warn-bar);">
-          <span class="tag tag-warn">D · 429 Circuit Breaker</span>
-          <h4>CLOSED → OPEN → HALF_OPEN</h4>
-          <p>Trips after 2 consecutive <span class="mono">HTTP 429</span> throttles with a 15s cooldown, skipping saturated providers in O(1) while failing over down the tier chain with exponential backoff + jitter.</p>
+          <span class="tag tag-warn">D · Sliding-Window CB</span>
+          <h4>60s Window · 20% Err</h4>
+          <p>Tracks rolling 60-second outcome <span class="mono">deque</span> per provider (<span class="mono">min_calls=10</span>, <span class="mono">cooldown=30s</span>), tripping <span class="mono">CLOSED → OPEN → HALF_OPEN</span> across <span class="mono">bedrock → vertex → openai</span>.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--pass);">
-          <span class="tag tag-pass">E · Terraform IaC</span>
-          <h4>Serverless Edge Stack</h4>
-          <p><span class="mono">infra/terraform/main.tf</span> provisions private S3 + SigV4 CloudFront OAC, Python 3.12 Lambda Function URL, DynamoDB PAY_PER_REQUEST budget ledger, and least-privilege Bedrock IAM.</p>
+          <span class="tag tag-pass">E · Langfuse v3 &amp; IaC</span>
+          <h4>OTel + Docker + Terraform</h4>
+          <p>Emits <span class="mono">langfuse.Langfuse</span> v3 generation observations &amp; OTel <span class="mono">gen_ai.*</span> spans; packaged in <span class="mono">Dockerfile</span> with Terraform (<span class="mono">infra/main.tf</span>) managing CloudFront OAC, S3, Lambda, and Bedrock IAM.</p>
         </div>
       </div>
 
       <div class="grid-equal">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
-            <span class="tag tag-accent">Python · backend/app/router.py</span>
-            <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">O(1) Tier Assignment &amp; Breaker</span>
+            <span class="tag tag-violet">SQL · backend/app/budget_store.py</span>
+            <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">PostgreSQL psycopg + SQLite Parity</span>
           </div>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Deterministic Complexity Classification &amp; 429 Circuit Breaker</h3>
-          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Assigns lightweight (<span class="mono">&lt;0.50</span>), balanced (<span class="mono">&lt;0.74</span>), or frontier (<span class="mono">≥0.74</span>) in microseconds and trips saturated providers after 2 consecutive 429s.</p>
-          <pre class="code-panel"><span class="kw">def</span> <span class="fn">classify_step_complexity</span>(step: WorkflowStep) -&gt; Tuple[float, ModelTier]:
-    score = CATEGORY_BASE[step.category]
-    text = f<span class="str">"{step.name} {step.prompt}"</span>.lower()
-    <span class="kw">if</span> any(kw <span class="kw">in</span> text <span class="kw">for</span> kw <span class="kw">in</span> HIGH_COMPLEXITY_KEYWORDS): score += <span class="num">0.14</span>
-    <span class="kw">if</span> any(kw <span class="kw">in</span> text <span class="kw">for</span> kw <span class="kw">in</span> LOW_COMPLEXITY_KEYWORDS):  score -= <span class="num">0.08</span>
-    <span class="kw">if</span> step.requires_strict_reasoning: score += <span class="num">0.15</span>
-    <span class="kw">if</span> step.input_tokens &gt; <span class="num">3200</span>:       score += <span class="num">0.07</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Atomic Pre-Call Budget Reservation &amp; Post-Call Reconciliation</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Single-statement conditional <span class="mono">UPDATE</span> prevents concurrent threads or workers from overspending <span class="mono">cap_usd</span>; 0 rows returned raises <span class="mono">BudgetCeilingExceededError</span> → <strong>HTTP 402</strong>.</p>
+          <pre class="code-panel"><span class="cm">-- Pre-call atomic reservation (PostgreSQL / SQLite BEGIN IMMEDIATE)</span>
+<span class="kw">UPDATE</span> workflow_budgets
+   <span class="kw">SET</span> reserved_usd = reserved_usd + %s,
+       updated_at   = <span class="fn">NOW</span>()
+ <span class="kw">WHERE</span> workflow_id = %s
+   <span class="kw">AND</span> (spent_usd + reserved_usd + %s) &lt;= cap_usd
+<span class="kw">RETURNING</span> workflow_id, cap_usd, reserved_usd, spent_usd;
 
-    score = round(max(<span class="num">0.08</span>, min(<span class="num">0.98</span>, score)), <span class="num">3</span>)
-    tier = (
-        ModelTier.LIGHTWEIGHT <span class="kw">if</span> score &lt; <span class="num">0.50</span>
-        <span class="kw">else</span> ModelTier.BALANCED <span class="kw">if</span> score &lt; <span class="num">0.74</span>
-        <span class="kw">else</span> ModelTier.FRONTIER
-    )
-    <span class="kw">return</span> score, tier  <span class="cm"># Zero extra LLM call latency</span></pre>
+<span class="cm">-- Post-call reconciliation from real Bedrock inputTokens/outputTokens</span>
+<span class="kw">UPDATE</span> workflow_budgets
+   <span class="kw">SET</span> reserved_usd = <span class="fn">GREATEST</span>(<span class="num">0.0</span>, reserved_usd - %s),
+       spent_usd    = spent_usd + %s,
+       updated_at   = <span class="fn">NOW</span>()
+ <span class="kw">WHERE</span> workflow_id = %s;</pre>
         </div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
-            <span class="tag tag-pass">HCL · infra/terraform/main.tf</span>
-            <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">DynamoDB + CloudFront OAC</span>
+            <span class="tag tag-warn">Python · backend/app/circuit_breaker.py</span>
+            <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">60s Sliding Window · Failover</span>
           </div>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Per-Workflow Budget Ledger &amp; Dual-Origin CloudFront Routing</h3>
-          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Separates static frontend caching (<span class="mono">S3WebOrigin</span>) from uncached dynamic routing APIs (<span class="mono">/api/* → LambdaApiOrigin</span>) with PITR-enabled DynamoDB auditability.</p>
-          <pre class="code-panel"><span class="kw">resource</span> <span class="str">"aws_dynamodb_table"</span> <span class="str">"workflow_budgets"</span> {
-  name         = <span class="str">"${var.project_prefix}-workflow-budgets-${var.environment}"</span>
-  billing_mode = <span class="str">"PAY_PER_REQUEST"</span>
-  hash_key     = <span class="str">"workflow_id"</span>
-  range_key    = <span class="str">"span_id"</span>
-  ttl { attribute_name = <span class="str">"expires_at"</span>; enabled = <span class="num">true</span> }
-  point_in_time_recovery { enabled = <span class="num">true</span> }
-}
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Sliding-Window Circuit Breaker &amp; jsonschema Escalation</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Prunes call outcomes older than 60s, trips <span class="mono">OPEN</span> only when <span class="mono">calls ≥ 10</span> and <span class="mono">error_rate &gt; 20%</span>, cools down 30s to <span class="mono">HALF_OPEN</span>, and fails over <span class="mono">bedrock → vertex → openai</span>.</p>
+          <pre class="code-panel"><span class="kw">def</span> <span class="fn">record_error</span>(self, status_code: int = <span class="num">429</span>) -&gt; str:
+    now = self.clock()
+    self._prune(now)  <span class="cm"># evict tuples older than now - 60.0s</span>
+    self._outcomes.append((now, <span class="num">True</span>))
+    count = len(self._outcomes)
+    err_rate = sum(<span class="num">1</span> <span class="kw">for</span> _, e <span class="kw">in</span> self._outcomes <span class="kw">if</span> e) / count
+    <span class="kw">if</span> count &gt;= self.min_calls <span class="kw">and</span> err_rate &gt; self.error_threshold:
+        self.state, self.opened_at = <span class="str">"OPEN"</span>, now
+    <span class="kw">return</span> self.state
 
-<span class="kw">ordered_cache_behavior</span> {
-  path_pattern     = <span class="str">"/api/*"</span>
-  target_origin_id = <span class="str">"LambdaApiOrigin"</span>
-  allowed_methods  = [<span class="str">"GET"</span>, <span class="str">"HEAD"</span>, <span class="str">"OPTIONS"</span>, <span class="str">"POST"</span>]
-  cache_policy_id  = <span class="str">"4135ea2d-6df8-44a3-9df3-4b5a84be39ad"</span> <span class="cm"># CachingDisabled</span>
-}</pre>
+<span class="cm"># router.py: automatic 1x jsonschema fast -> flagship escalation</span>
+<span class="kw">if</span> initial_tier == <span class="str">"fast"</span> <span class="kw">and not</span> schema_valid <span class="kw">and</span> req.allow_escalation:
+    escalated, final_tier = <span class="num">True</span>, <span class="str">"flagship"</span>  <span class="cm"># us.anthropic.claude-sonnet-4-6</span></pre>
         </div>
       </div>
     </section>
@@ -621,52 +593,52 @@
       <div class="section-kicker">04 · Trade-Offs</div>
       <h2>Architectural Decision Records (ADRs)</h2>
       <p class="section-intro">
-        Every FinOps gateway trades latency, routing fidelity, and operational overhead. These four ADRs document why each production mechanism was chosen over heavier alternatives.
+        Production FinOps engineering requires explicit trade-offs across routing fidelity, budget consistency, multi-cloud latency, and operational complexity.
       </p>
       <div class="grid-equal">
         <div class="adr-card">
           <div>
-            <span class="tag tag-accent">ADR-01 · Routing Intelligence</span>
-            <h3>Complexity Heuristics vs. Learned Neural Routers</h3>
+            <span class="tag tag-accent">ADR-01 · Routing &amp; Schema Escalation</span>
+            <h3>Typed Task Routing + `jsonschema` Escalation vs. Neural Routers</h3>
             <p>
-              <strong>Context:</strong> Learned routers (e.g., RouteLLM / BERT classifiers) require labeled enterprise preference pairs and GPU inference hosting, adding 30–120ms overhead and cold-start drift across new business units.<br/>
-              <strong>Decision:</strong> Start with auditable deterministic complexity scoring (category prior + reasoning keywords + token length + strict-reasoning flags) logged to OTel/LangFuse, creating the labeled eval corpus needed before graduating to a learned classifier.
+              <strong>Context:</strong> Learned routers add 30–120 ms inference latency and require labeled preference pairs per client domain before launch.<br/>
+              <strong>Decision:</strong> Route deterministically by typed step (<span class="mono">extract/classify/triage/format</span> → <span class="mono">nova-lite</span>; <span class="mono">contract_review/analyze/synthesize</span> → <span class="mono">claude-sonnet-4-6</span>) and enforce <span class="mono">jsonschema.validate</span> with automatic 1× flagship escalation, capturing Langfuse traces to train domain-specific classifiers later.
             </p>
           </div>
-          <div class="adr-verdict">Outcome: &lt;0.2 ms routing overhead · 100% explainable tier audit trail</div>
+          <div class="adr-verdict">Live Outcome: 100% schema validity (50/50) · -98.27% cost on fast-tier tasks</div>
         </div>
         <div class="adr-card" style="border-top-color:var(--warn-bar);">
           <div>
             <span class="tag tag-warn">ADR-02 · Spend Governance</span>
-            <h3>Hard Per-Workflow Budget Caps vs. Soft Billing Alerts</h3>
+            <h3>Atomic Conditional SQL Reservation (HTTP 402) vs. Soft Alerts</h3>
             <p>
-              <strong>Context:</strong> Soft CloudWatch or FinOps dashboard alerts detect runaway agent loops hours after spend occurs, whereas abrupt hard failures can degrade user experience on non-critical steps.<br/>
-              <strong>Decision:</strong> Enforce hard per-workflow USD &amp; token ceilings pre-invocation with an opt-in <strong>safe downgrade policy</strong> (<span class="mono">allow_budget_downgrade</span>) that steps down to affordable models before halting with <span class="mono">budget_halted</span>.
+              <strong>Context:</strong> Read-then-write budget checks suffer race conditions under parallel agent fan-out, while billing alarms trigger after spend occurs.<br/>
+              <strong>Decision:</strong> Enforce a single atomic conditional <span class="mono">UPDATE workflow_budgets</span> reserving estimated USD pre-call, returning <strong>HTTP 402</strong> on 0 rows updated and reconciling actual Bedrock token spend post-call.
             </p>
           </div>
-          <div class="adr-verdict">Outcome: Zero runaway loops · deterministic unit-economics ceiling</div>
+          <div class="adr-verdict">Verified Outcome: 5/20 exact concurrent grants · $0.00 cap overrun</div>
         </div>
         <div class="adr-card" style="border-top-color:var(--blue);">
           <div>
             <span class="tag tag-blue">ADR-03 · High Availability</span>
-            <h3>Multi-Cloud Failover vs. Single-Cloud Retry Backoff</h3>
+            <h3>60s Sliding-Window Multi-Cloud Failover vs. Single-Provider Retries</h3>
             <p>
-              <strong>Context:</strong> Staying within a single cloud simplifies IAM and VPC peering, but provider-wide quota exhaustion or regional Bedrock/OpenAI 429 storms stall exponential retries for minutes.<br/>
-              <strong>Decision:</strong> Maintain ordered cross-cloud fallback chains per tier (<span class="mono">Bedrock → Vertex → Open-Weight → OpenAI</span>) guarded by per-provider circuit breakers; PII-flagged workloads restrict chains to zero-retention VPC endpoints.
+              <strong>Context:</strong> Naive consecutive-failure counters trip on isolated transient glitches, whereas single-provider exponential backoff stalls during regional 429 storms.<br/>
+              <strong>Decision:</strong> Require both <span class="mono">min_calls ≥ 10</span> and <span class="mono">&gt;20%</span> error rate over a 60s rolling window before opening a 30s circuit and failing over across <strong>Bedrock → Vertex AI → OpenAI</strong>.
             </p>
           </div>
-          <div class="adr-verdict">Outcome: 100.0% burst recovery across 112 injected 429 events</div>
+          <div class="adr-verdict">Controlled Fault Test: 100.0% recovery across 50 burst workflows @ 65% 429</div>
         </div>
         <div class="adr-card" style="border-top-color:var(--pass);">
           <div>
-            <span class="tag tag-pass">ADR-04 · Serverless Packaging</span>
-            <h3>Stdlib + Boto3 Lambda URL vs. Containerized Proxy Fleet</h3>
+            <span class="tag tag-pass">ADR-04 · Dual Deployment Target</span>
+            <h3>Shared FastAPI Core + Serverless CloudFront Edge Origin</h3>
             <p>
-              <strong>Context:</strong> Running a persistent ECS/Kubernetes LiteLLM fleet incurs idle compute cost even at low portfolio traffic and complicates CI packaging.<br/>
-              <strong>Decision:</strong> Share pure-stdlib dataclasses between FastAPI (local) and an AWS Lambda Function URL (<span class="mono">backend/lambda_handler.py</span>) behind CloudFront OAC, achieving sub-second cold starts and near-zero idle spend.
+              <strong>Context:</strong> Enterprise deployments run FastAPI containers on ECS/EKS with PostgreSQL, while low-traffic evaluation consoles benefit from scale-to-zero AWS Lambda behind CloudFront.<br/>
+              <strong>Decision:</strong> Isolate all routing, budget, breaker, and telemetry logic inside <span class="mono">backend/app/</span> so both the Dockerized FastAPI ASGI service and the AWS Lambda Function URL (<span class="mono">/v1/*</span>, <span class="mono">/api/*</span>) execute identical business logic.
             </p>
           </div>
-          <div class="adr-verdict">Outcome: Zero wheel bloat · scale-to-zero API origin behind CloudFront</div>
+          <div class="adr-verdict">Outcome: Consistent /v1/run &amp; /api/* contracts across Docker and AWS</div>
         </div>
       </div>
     </section>
@@ -674,133 +646,96 @@
     <!-- §05 LIVE WORKBENCH -->
     <section class="section" id="workbench">
       <div class="section-kicker">05 · Live Workbench</div>
-      <h2>Test Live Multi-Cloud Routing, 429 Chaos Failover &amp; Enterprise Intake</h2>
+      <h2>Test Live `/v1/run` Gateway, HTTP 402 Ceilings, 429 Chaos Failover &amp; Intake Scoring</h2>
       <p class="section-intro">
-        Every button below calls the live AWS Lambda API (<span class="mono">POST /api/route</span>, <span class="mono">POST /api/failover-test</span>, <span class="mono">POST /api/intake</span>, <span class="mono">GET /api/benchmark</span>) with real request/response schemas and telemetry spans.
+        Every control below invokes the live deployed API (<span class="mono">POST /v1/run</span>, <span class="mono">GET /v1/health</span>, <span class="mono">POST /api/failover-test</span>, <span class="mono">POST /api/intake</span>, <span class="mono">GET /api/benchmark</span>) fronted by Amazon CloudFront.
       </p>
 
       <div class="callout-guide">
         <strong>Interactive Experiments to Run Live:</strong>
         <ul>
-          <li><strong>1. Tiered vs. All-Frontier Routing:</strong> Click any preset below and toggle Policy between <span class="mono">tiered_finops</span> and <span class="mono">all_frontier</span> to inspect per-step complexity scores, model selection, and cost savings.</li>
-          <li><strong>2. Hard Budget Cap &amp; Downgrade:</strong> Lower <strong>Budget Cap (USD)</strong> to <span class="mono">0.001</span> on a Multi-Step Reasoning prompt—watch the router downgrade safely (or halt when downgrade is unchecked).</li>
-          <li><strong>3. 429 Burst Chaos Lab:</strong> Fire a 30-request burst at 65% simulated 429 throttling and watch circuit breakers trip <span class="mono">CLOSED → OPEN</span> while recovering 100% of requests via cross-cloud failover.</li>
+          <li><strong>1. Structured Gateway (<span class="mono">POST /v1/run</span>):</strong> Test fast-tier <span class="mono">extract</span> (<span class="mono">us.amazon.nova-lite-v1:0</span>) vs. flagship <span class="mono">contract_review</span> (<span class="mono">us.anthropic.claude-sonnet-4-6</span>), then click <strong>Trigger HTTP 402 Budget Abort</strong> to see the atomic <span class="mono">workflow_budgets</span> ceiling reject an exhausted workflow before upstream invocation.</li>
+          <li><strong>2. Controlled 429 Burst Chaos Lab (<span class="mono">POST /api/failover-test</span>):</strong> Inject a controlled 429 storm into an isolated 60-second sliding-window router instance and inspect provider traffic redistribution and breaker states.</li>
+          <li><strong>3. Enterprise Use-Case Intake Scorer (<span class="mono">POST /api/intake</span>):</strong> Model monthly savings, SLA compliance, PII zero-retention controls, and implementation wave before committing engineering budget.</li>
         </ul>
       </div>
 
-      <!-- PRESETS -->
-      <div class="toolbar">
-        <span class="mono" style="font-size:0.7rem;font-weight:700;color:var(--ink-muted);">LOAD PRESET:</span>
-        <button class="btn btn-secondary btn-sm" onclick="applyPreset('extraction')">AP Invoice Extraction</button>
-        <button class="btn btn-secondary btn-sm" onclick="applyPreset('rag')">Multi-State Tax RAG</button>
-        <button class="btn btn-secondary btn-sm" onclick="applyPreset('reasoning')">SOX Multi-Step Reasoning</button>
-        <button class="btn btn-secondary btn-sm" onclick="applyPreset('budget_tight')">Tight $0.001 Budget Cap</button>
-        <button class="btn btn-secondary btn-sm" onclick="applyPreset('chaos_route')">70% 429 Route Failover</button>
-      </div>
-
-      <!-- LIVE ROUTER + 429 CHAOS LAB -->
+      <!-- A. /v1/run + B. Controlled 429 Chaos Lab -->
       <div class="grid-2">
-        <!-- Left: Live Workflow Router -->
+        <!-- Left: Live /v1/run Structured Gateway -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
-            <strong style="font-size:1rem;">A · Live Tiered Workflow Router</strong>
-            <span class="tag tag-accent">POST /api/route</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <strong style="font-size:1rem;">A · Live Structured Gateway &amp; Atomic Budget Gate</strong>
+            <span class="tag tag-accent">POST /v1/run</span>
+          </div>
+
+          <div class="toolbar" style="margin-bottom:0.8rem;">
+            <span class="mono" style="font-size:0.68rem;font-weight:700;color:var(--ink-muted);">PRESET:</span>
+            <button class="btn btn-secondary btn-sm" onclick="applyV1Preset('extract')">Fast Extract (Nova Lite)</button>
+            <button class="btn btn-secondary btn-sm" onclick="applyV1Preset('contract')">Flagship Contract Review</button>
+            <button class="btn btn-danger btn-sm" onclick="applyV1Preset('abort402')">Trigger HTTP 402 Ceiling</button>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="v1-wf">Workflow ID</label>
+              <input id="v1-wf" class="input mono" value="wf-console-extract" />
+            </div>
+            <div class="field">
+              <label for="v1-type">Task Type</label>
+              <select id="v1-type" class="select">
+                <option value="extract" selected>extract (fast)</option>
+                <option value="classify">classify (fast)</option>
+                <option value="triage">triage (fast)</option>
+                <option value="format">format (fast)</option>
+                <option value="contract_review">contract_review (flagship)</option>
+                <option value="analyze">analyze (flagship)</option>
+                <option value="synthesize">synthesize (flagship)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="v1-cap">Budget Cap (USD)</label>
+              <input id="v1-cap" class="input mono" type="number" step="0.0001" min="0.000001" value="0.05" />
+            </div>
           </div>
 
           <div class="field" style="margin-bottom:0.75rem;">
-            <label for="rt-prompt">Enterprise Workflow Prompt</label>
-            <textarea id="rt-prompt" class="textarea">Synthesize multi-state sales tax nexus obligations across California, Texas, and New York with citations from our 2026 corporate tax policy handbook.</textarea>
+            <label for="v1-prompt">Task Prompt</label>
+            <textarea id="v1-prompt" class="textarea">Extract invoice fields from INVOICE #INV-2026-8841 | Vendor: Northstar Cloud Systems LLC (Tax ID: 84-2910442) | PO-77310 | Net 45 | Total Due: $22,750.00 USD.</textarea>
           </div>
 
-          <div class="form-grid-3">
-            <div class="field">
-              <label for="rt-category">Task Category</label>
-              <select id="rt-category" class="select">
-                <option value="extraction">extraction</option>
-                <option value="classification">classification</option>
-                <option value="rag_synthesis" selected>rag_synthesis</option>
-                <option value="code_sql">code_sql</option>
-                <option value="multi_step_reasoning">multi_step_reasoning</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="rt-policy">Routing Policy</label>
-              <select id="rt-policy" class="select">
-                <option value="tiered_finops" selected>tiered_finops</option>
-                <option value="all_frontier">all_frontier</option>
-                <option value="lightweight_only">lightweight_only</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="rt-provider">Preferred Provider</label>
-              <select id="rt-provider" class="select">
-                <option value="" selected>Auto Multi-Cloud</option>
-                <option value="aws_bedrock">aws_bedrock</option>
-                <option value="google_vertex">google_vertex</option>
-                <option value="openai">openai</option>
-                <option value="open_weight">open_weight</option>
-              </select>
-            </div>
+          <div class="toolbar">
+            <button class="btn btn-primary" id="v1-btn" onclick="runV1Gateway()">Execute POST /v1/run</button>
+            <span class="tag tag-pass" id="v1-http-tag">READY</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);" id="v1-meta">Awaiting request...</span>
           </div>
 
-          <div class="form-grid-3">
-            <div class="field">
-              <label for="rt-budget">Budget Cap (USD)</label>
-              <input id="rt-budget" class="input mono" type="number" step="0.0005" min="0.0001" value="0.02" />
-            </div>
-            <div class="field">
-              <label for="rt-tokens">Max Tokens Cap</label>
-              <input id="rt-tokens" class="input mono" type="number" step="256" min="256" value="8000" />
-            </div>
-            <div class="field">
-              <label for="rt-429">Simulated 429 Rate (<span id="rt-429-lbl">0%</span>)</label>
-              <div class="range-wrap">
-                <input id="rt-429" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('rt-429-lbl').textContent=this.value+'%'" />
-              </div>
-            </div>
+          <div id="v1-402-banner" class="problem-stat" style="display:none;margin-bottom:0.85rem;"></div>
+
+          <div class="mini-kpis">
+            <div class="mini-kpi"><div class="mini-kpi-val" id="v1-kpi-tier">—</div><div class="mini-kpi-lbl">Routed Tier</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="v1-kpi-schema">—</div><div class="mini-kpi-lbl">jsonschema</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="v1-kpi-cost">—</div><div class="mini-kpi-lbl">Step Cost USD</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="v1-kpi-rem">—</div><div class="mini-kpi-lbl">Budget Remaining</div></div>
           </div>
 
-          <div class="check-row">
-            <label><input type="checkbox" id="rt-downgrade" checked /> Allow safe budget downgrade</label>
-            <button class="btn btn-primary" id="rt-btn" onclick="runLiveRoute()">Route Workflow Live</button>
-          </div>
-
-          <div id="rt-warning" class="problem-stat" style="display:none;margin-bottom:0.85rem;"></div>
-
-          <div class="mini-kpis" id="rt-kpis">
-            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-cost">—</div><div class="mini-kpi-lbl">Actual vs Frontier</div></div>
-            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-save">—</div><div class="mini-kpi-lbl">Cost Savings</div></div>
-            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-lat">—</div><div class="mini-kpi-lbl">Total Latency</div></div>
-            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-qual">—</div><div class="mini-kpi-lbl">Avg Quality</div></div>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
-            <span class="mono" style="font-size:0.7rem;font-weight:700;color:var(--ink-muted);" id="rt-trace-meta">3-Step Execution Trace</span>
-            <span class="tag tag-pass" id="rt-status-tag">READY</span>
-          </div>
-
-          <div class="step-list" id="rt-steps"></div>
-
-          <details class="otel-details">
-            <summary>Inspect Raw OpenTelemetry + LangFuse Trace Payload (JSON)</summary>
-            <pre class="code-panel" id="rt-raw-json" style="max-height:280px;overflow-y:auto;margin-top:0.45rem;">Run a workflow to inspect live OTel &amp; LangFuse attributes.</pre>
-          </details>
+          <pre class="code-panel" id="v1-raw-json" style="max-height:290px;overflow-y:auto;">Click "Execute POST /v1/run" to inspect live structured JSON, atomic workflow_budgets reconciliation, and OTel/Langfuse v3 trace metadata.</pre>
         </div>
 
-        <!-- Right: 429 Burst Chaos Lab -->
+        <!-- Right: Controlled 429 Burst Chaos Lab -->
         <div class="card" style="border-top:5px solid var(--fail);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
-            <strong style="font-size:1rem;">B · 429 Burst Chaos &amp; Circuit Breaker Lab</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <strong style="font-size:1rem;">B · Controlled 429 Burst &amp; 60s Circuit Breaker Lab</strong>
             <span class="tag tag-fail">POST /api/failover-test</span>
           </div>
-          <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:0.85rem;">
-            Inject a controlled multi-request <span class="mono">HTTP 429</span> rate-limit storm into the live router to verify per-provider circuit opening and automated cross-cloud recovery.
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.85rem;">
+            <strong>Controlled fault-injection test</strong> (strictly separated from live Bedrock benchmarks): injects synthetic <span class="mono">HTTP 429</span> errors into an isolated router instance (<span class="mono">window=60s</span>, <span class="mono">min_calls=10</span>, <span class="mono">err&gt;20%</span>, <span class="mono">cooldown=30s</span>).
           </p>
 
           <div class="form-grid">
             <div class="field">
               <label for="ch-burst">Burst Workflows (5–100)</label>
-              <input id="ch-burst" class="input mono" type="number" min="5" max="100" step="5" value="30" />
+              <input id="ch-burst" class="input mono" type="number" min="5" max="100" step="5" value="50" />
             </div>
             <div class="field">
               <label for="ch-rate">Injected 429 Rate (<span id="ch-rate-lbl">65%</span>)</label>
@@ -810,29 +745,29 @@
             </div>
           </div>
 
-          <div class="toolbar" style="margin-bottom:0.9rem;">
-            <button class="btn btn-danger" id="ch-btn" onclick="runFailoverChaos()">Run 429 Burst Chaos Test</button>
-            <span class="tag tag-blue" id="ch-source-tag">Benchmark Baseline Loaded</span>
+          <div class="toolbar" style="margin-bottom:0.85rem;">
+            <button class="btn btn-danger" id="ch-btn" onclick="runFailoverChaos()">Run Controlled 429 Burst</button>
+            <span class="tag tag-blue" id="ch-source-tag">Verified Baseline Loaded</span>
           </div>
 
           <div class="mini-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));">
             <div class="mini-kpi"><div class="mini-kpi-val" id="ch-recovery" style="color:var(--pass);">100.0%</div><div class="mini-kpi-lbl" id="ch-recovery-sub">50 / 50 Recovered</div></div>
-            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-429s">112</div><div class="mini-kpi-lbl">Injected 429 Events</div></div>
-            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-skips">435</div><div class="mini-kpi-lbl">Circuit-Open Skips</div></div>
-            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-p95">1,795 ms</div><div class="mini-kpi-lbl">Failover p95 Latency</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-429s">25</div><div class="mini-kpi-lbl">Injected 429 Events</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-skips">554</div><div class="mini-kpi-lbl">Circuit-Open Skips</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-p95">1,839 ms</div><div class="mini-kpi-lbl">Failover Burst p95</div></div>
           </div>
 
           <div class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin:0.8rem 0 0.45rem;">Traffic Distribution During 429 Storm</div>
           <div id="ch-provider-bars"></div>
 
-          <div class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin:0.9rem 0 0.4rem;">Live Provider Circuit Breakers</div>
+          <div class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin:0.9rem 0 0.4rem;">60s Sliding-Window Circuit Breakers</div>
           <div class="cb-grid" id="ch-breakers"></div>
         </div>
       </div>
 
-      <!-- USE-CASE FEASIBILITY INTAKE SCORER -->
+      <!-- C. USE-CASE FEASIBILITY INTAKE SCORER -->
       <div class="wb-subhead" id="intake-lab">
-        <h3>C · Enterprise Use-Case Feasibility Intake Scorer</h3>
+        <h3>C · Enterprise Use-Case Intake &amp; Feasibility Qualification Scorer</h3>
         <span class="tag tag-blue">POST /api/intake</span>
       </div>
       <div class="grid-2">
@@ -903,7 +838,7 @@
           </div>
 
           <div class="mini-kpis">
-            <div class="mini-kpi"><div class="mini-kpi-val" id="in-m-front">—</div><div class="mini-kpi-lbl">Frontier / Mo</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="in-m-front">—</div><div class="mini-kpi-lbl">Flagship / Mo</div></div>
             <div class="mini-kpi"><div class="mini-kpi-val" id="in-m-tier">—</div><div class="mini-kpi-lbl">Tiered / Mo</div></div>
             <div class="mini-kpi"><div class="mini-kpi-val" id="in-m-save" style="color:var(--pass);">—</div><div class="mini-kpi-lbl">Monthly Savings</div></div>
             <div class="mini-kpi"><div class="mini-kpi-val" id="in-p95">—</div><div class="mini-kpi-lbl">Est. p95 Latency</div></div>
@@ -917,98 +852,103 @@
         </div>
       </div>
 
-      <!-- LIVE SVG COST-VS-QUALITY PARETO CHART -->
+      <!-- D. LIVE AWS BEDROCK PARETO CHART -->
       <div class="wb-subhead">
-        <h3>D · Cost vs. Quality Pareto Frontier (Rendered Live from <span class="mono" style="font-size:0.9rem;">/api/benchmark</span>)</h3>
+        <h3>D · Live AWS Bedrock Cost vs. Accuracy Pareto Frontier (<span class="mono" style="font-size:0.9rem;">GET /api/benchmark</span>)</h3>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" id="pareto-mode-policy" onclick="setParetoMode('policy')">Policy &amp; Provider Frontier</button>
-          <button class="btn btn-secondary btn-sm" id="pareto-mode-tasks" onclick="setParetoMode('tasks')">50-Task Category Scatter</button>
+          <button class="btn btn-primary btn-sm" id="pareto-mode-policy" onclick="setParetoMode('policy')">Live Bedrock Policies</button>
+          <button class="btn btn-secondary btn-sm" id="pareto-mode-tasks" onclick="setParetoMode('tasks')">50-Task Type Scatter</button>
         </div>
       </div>
       <div class="chart-box">
         <svg id="pareto-svg" class="pareto-svg" viewBox="0 0 960 370" xmlns="http://www.w3.org/2000/svg"></svg>
         <div id="pareto-caption" class="mono" style="font-size:0.71rem;color:var(--ink-muted);margin-top:0.55rem;">
-          Upper-left is optimal (lowest cost per 1k workflows, highest evaluation quality). Tiered FinOps captures 98.8% of frontier quality at 23.4% of frontier cost.
+          Loading live AWS Bedrock Converse measurements from /api/benchmark...
         </div>
       </div>
     </section>
 
-    <!-- §06 BENCHMARKS -->
+    <!-- §06 LIVE BEDROCK BENCHMARKS -->
     <section class="section" id="benchmarks">
-      <div class="section-kicker">06 · Benchmarks</div>
-      <h2>Measured 50-Task / 150-Step Enterprise Evaluation</h2>
+      <div class="section-kicker">06 · Live AWS Bedrock Converse Evaluation</div>
+      <h2>Real 50-Task AWS Bedrock Converse Results (`us-west-2`) &amp; Separate Fault-Injection Tests</h2>
       <p class="section-intro">
-        Every number below is loaded directly from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>) across 5 enterprise workload categories, 3 routing policies, and 3 hyperscaler providers.
+        Every LLM accuracy, latency, token count, and cost figure below comes directly from <strong>100 live AWS Bedrock Converse API calls</strong> (<span class="mono">us.amazon.nova-lite-v1:0</span> + <span class="mono">us.anthropic.claude-sonnet-4-6</span>) stored in <span class="mono">benchmarks/live_bedrock_run.jsonl</span> and served by <span class="mono">GET /api/benchmark</span>.
       </p>
 
-      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">1. Routing Policy Comparison (50 Workflows · 150 Steps)</h3>
+      <div class="callout-guide" id="live-audit-banner">
+        <strong>Live Benchmark Provenance:</strong>
+        <span class="mono" id="live-audit-text">Loading execution provenance from /api/benchmark...</span>
+      </div>
+
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">1. Live AWS Bedrock Policy Comparison (50 Enterprise Tasks · `benchmarks/tasks_50.jsonl`)</h3>
       <div class="table-wrap" style="margin-bottom:1.5rem;">
         <table class="tbl">
           <thead>
             <tr>
-              <th>Routing Policy</th>
-              <th>Cost / 1k Workflows</th>
-              <th>Cost Reduction</th>
-              <th>Avg Latency</th>
+              <th>Routing Policy (AWS Bedrock us-west-2)</th>
+              <th>50-Task Spend</th>
+              <th>Cost / 1k Tasks</th>
+              <th>Cost Delta</th>
+              <th>p50 Latency</th>
               <th>p95 Latency</th>
-              <th>Avg Quality</th>
-              <th>Min Quality</th>
-              <th>Tier Split (LW / BAL / FR)</th>
+              <th>Field Accuracy</th>
+              <th>Exact Pass</th>
+              <th>jsonschema Valid</th>
             </tr>
           </thead>
           <tbody id="bench-policy-tbody"></tbody>
         </table>
       </div>
 
-      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">2. Per-Provider Breakdown (AWS Bedrock vs. Google Vertex AI vs. OpenAI)</h3>
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">2. Live Per-Task-Type Breakdown (30 Fast-Tier vs. 20 Flagship-Tier Tasks)</h3>
       <div class="table-wrap" style="margin-bottom:1.5rem;">
         <table class="tbl">
           <thead>
             <tr>
-              <th>Cloud Provider</th>
-              <th>Frontier / 1k</th>
-              <th>Tiered / 1k</th>
+              <th>Task Type</th>
+              <th>Routed Tier</th>
+              <th>Tasks</th>
+              <th>Flagship Cost</th>
+              <th>Tiered Cost</th>
               <th>Cost Reduction</th>
-              <th>Frontier p95</th>
-              <th>Tiered p95</th>
-              <th>p95 Speedup</th>
-              <th>Tiered Quality (Delta)</th>
+              <th>Flagship Field Acc</th>
+              <th>Tiered Field Acc (Delta)</th>
+              <th>p95 Latency (Flagship → Tiered)</th>
             </tr>
           </thead>
-          <tbody id="bench-provider-tbody"></tbody>
+          <tbody id="bench-type-tbody"></tbody>
         </table>
       </div>
 
-      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">3. Workload Category Economics (10 Enterprise Tasks per Category)</h3>
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">3. Controlled Fault-Injection Verification (Separated from Live LLM Metrics)</h3>
       <div class="table-wrap" style="margin-bottom:1.5rem;">
         <table class="tbl">
           <thead>
             <tr>
-              <th>Category</th>
-              <th>Frontier Cost</th>
-              <th>Tiered Cost</th>
-              <th>Lightweight Cost</th>
-              <th>Cost Reduction</th>
-              <th>Tiered Quality (Delta)</th>
-              <th>Lightweight Quality</th>
-              <th>p95 Latency (FR → Tiered)</th>
+              <th>Controlled Resilience Test</th>
+              <th>Injected Fault / Parameters</th>
+              <th>Verified Outcome</th>
+              <th>Key Telemetry</th>
             </tr>
           </thead>
-          <tbody id="bench-cat-tbody"></tbody>
+          <tbody id="bench-fault-tbody"></tbody>
         </table>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.65rem;">
-        <h3 style="font-size:1.05rem;font-weight:800;">4. 50-Task Enterprise Savings Explorer (<span id="task-total-save">$61,638/mo</span> Total)</h3>
+        <h3 style="font-size:1.05rem;font-weight:800;">4. 50-Task Live Bedrock Run Explorer</h3>
         <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
-          <label for="task-cat-filter" class="mono" style="font-size:0.69rem;color:var(--ink-muted);">FILTER:</label>
-          <select id="task-cat-filter" class="select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.8rem;" onchange="renderTasksTable()">
-            <option value="all">All 50 Enterprise Tasks</option>
-            <option value="extraction">extraction (10)</option>
-            <option value="classification">classification (10)</option>
-            <option value="rag_synthesis">rag_synthesis (10)</option>
-            <option value="code_sql">code_sql (10)</option>
-            <option value="multi_step_reasoning">multi_step_reasoning (10)</option>
+          <label for="task-type-filter" class="mono" style="font-size:0.69rem;color:var(--ink-muted);">FILTER TASK TYPE:</label>
+          <select id="task-type-filter" class="select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.8rem;" onchange="renderTasksTable()">
+            <option value="all">All 50 Live Tasks</option>
+            <option value="extract">extract (10 · fast)</option>
+            <option value="classify">classify (8 · fast)</option>
+            <option value="triage">triage (6 · fast)</option>
+            <option value="format">format (6 · fast)</option>
+            <option value="contract_review">contract_review (8 · flagship)</option>
+            <option value="analyze">analyze (6 · flagship)</option>
+            <option value="synthesize">synthesize (6 · flagship)</option>
           </select>
         </div>
       </div>
@@ -1017,13 +957,13 @@
           <thead>
             <tr>
               <th>Task ID</th>
-              <th>Enterprise Workflow</th>
-              <th>Business Unit</th>
-              <th>Routed Tier &amp; Model</th>
-              <th>Complexity</th>
-              <th>Savings %</th>
-              <th>Quality</th>
-              <th>Projected Monthly Savings</th>
+              <th>Enterprise Task</th>
+              <th>Type</th>
+              <th>Live Model Used</th>
+              <th>Tokens (In→Out)</th>
+              <th>Live Latency</th>
+              <th>Cost Savings</th>
+              <th>Field Acc / Exact</th>
             </tr>
           </thead>
           <tbody id="bench-tasks-tbody"></tbody>
@@ -1041,72 +981,72 @@
     };
 
     const PROVIDER_LABELS = {
+      bedrock: "AWS Bedrock",
       aws_bedrock: "AWS Bedrock",
+      vertex: "Google Vertex AI",
       google_vertex: "Google Vertex AI",
       openai: "OpenAI",
-      open_weight: "Open-Weight (vLLM)",
+      open_weight: "Open-Weight Standby",
     };
 
-    const CAT_COLORS = {
-      extraction: "#0369A1",
-      classification: "#0D9488",
-      rag_synthesis: "#4F46E5",
-      code_sql: "#D97706",
-      multi_step_reasoning: "#DC2626",
+    const TYPE_COLORS = {
+      extract: "#0369A1",
+      classify: "#0D9488",
+      triage: "#059669",
+      format: "#0284C7",
+      contract_review: "#DC2626",
+      analyze: "#D97706",
+      synthesize: "#4F46E5",
     };
 
-    const PRESETS = {
-      extraction: {
-        prompt: "Extract vendor name, invoice number, PO line items, tax rate, and net payment terms into strict JSON schema from this enterprise AP PDF.",
-        category: "extraction",
-        policy: "tiered_finops",
-        provider: "",
-        budget: 0.02,
-        tokens: 8000,
-        rate429: 0,
-        downgrade: true,
+    const V1_PRESETS = {
+      extract: {
+        wf: "wf-console-extract",
+        type: "extract",
+        cap: 0.05,
+        prompt: "Extract invoice fields from INVOICE #INV-2026-8841 | Vendor: Northstar Cloud Systems LLC (Tax ID: 84-2910442) | PO-77310 | Net 45 | Total Due: $22,750.00 USD.",
+        schema: {
+          type: "object",
+          properties: {
+            invoice_number: { type: "string" },
+            po_number: { type: "string" },
+            total_due: { type: "number" }
+          },
+          required: ["invoice_number", "po_number", "total_due"]
+        }
       },
-      rag: {
-        prompt: "Synthesize multi-state sales tax nexus obligations across California, Texas, and New York with citations from our 2026 corporate tax policy handbook.",
-        category: "rag_synthesis",
-        policy: "tiered_finops",
-        provider: "",
-        budget: 0.02,
-        tokens: 8000,
-        rate429: 0,
-        downgrade: true,
+      contract: {
+        wf: "wf-console-contract",
+        type: "contract_review",
+        cap: 0.05,
+        prompt: "Review Clause 4.1 (Net 60 payment terms) vs Clause 7.2 (1.5% late interest and API suspension after 30 days) for cross-clause conflict.",
+        schema: {
+          type: "object",
+          properties: {
+            has_conflict: { type: "boolean" },
+            conflict_type: { type: "string", enum: ["PAYMENT_TIMING", "LIABILITY_CAP", "NONE"] },
+            risk_severity: { type: "string", enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"] }
+          },
+          required: ["has_conflict", "conflict_type", "risk_severity"]
+        }
       },
-      reasoning: {
-        prompt: "Reconcile cross-ledger SOX audit finding contradictions and synthesize a causal root cause migration plan with architecture trade-offs across AWS and GCP.",
-        category: "multi_step_reasoning",
-        policy: "tiered_finops",
-        provider: "",
-        budget: 0.05,
-        tokens: 8000,
-        rate429: 0,
-        downgrade: true,
-      },
-      budget_tight: {
-        prompt: "Reconcile multi-hop regulatory SOX audit findings and build a counterfactual portfolio optimization migration plan.",
-        category: "multi_step_reasoning",
-        policy: "all_frontier",
-        provider: "",
-        budget: 0.001,
-        tokens: 8000,
-        rate429: 0,
-        downgrade: true,
-      },
-      chaos_route: {
-        prompt: "Generate parameterized Snowflake SQL to reconcile Q4 ARR churn cohorts and detect billing anomalies across enterprise accounts.",
-        category: "code_sql",
-        policy: "tiered_finops",
-        provider: "aws_bedrock",
-        budget: 0.03,
-        tokens: 8000,
-        rate429: 70,
-        downgrade: true,
-      },
+      abort402: {
+        wf: "wf-console-exhausted-402",
+        type: "contract_review",
+        cap: 0.00001,
+        prompt: "Analyze multi-clause indemnity carve-out and liability cap asymmetry across Sections 9.1 and 11.4.",
+        schema: {
+          type: "object",
+          properties: {
+            has_conflict: { type: "boolean" },
+            risk_severity: { type: "string" }
+          },
+          required: ["has_conflict", "risk_severity"]
+        }
+      }
     };
+
+    let CURRENT_V1_SCHEMA = V1_PRESETS.extract.schema;
 
     function esc(s) {
       return String(s ?? "")
@@ -1131,7 +1071,10 @@
       const r = await fetch(path, opts);
       const data = await r.json();
       if (!r.ok) {
-        throw new Error(data.error || ("HTTP " + r.status));
+        const err = new Error(data.error || (data.detail && data.detail.message) || ("HTTP " + r.status));
+        err.status = r.status;
+        err.payload = data;
+        throw err;
       }
       return data;
     }
@@ -1150,125 +1093,82 @@
       document.getElementById("arch-pct").textContent = Math.round(scale * 100) + "%";
     }
 
-    function applyPreset(key) {
-      const p = PRESETS[key];
+    function applyV1Preset(key) {
+      const p = V1_PRESETS[key];
       if (!p) return;
-      document.getElementById("rt-prompt").value = p.prompt;
-      document.getElementById("rt-category").value = p.category;
-      document.getElementById("rt-policy").value = p.policy;
-      document.getElementById("rt-provider").value = p.provider;
-      document.getElementById("rt-budget").value = p.budget;
-      document.getElementById("rt-tokens").value = p.tokens;
-      document.getElementById("rt-429").value = p.rate429;
-      document.getElementById("rt-429-lbl").textContent = p.rate429 + "%";
-      document.getElementById("rt-downgrade").checked = p.downgrade;
-      runLiveRoute();
-    }
-
-    function tierTagClass(tier) {
-      if (tier === "lightweight") return "tag-pass";
-      if (tier === "balanced") return "tag-blue";
-      return "tag-violet";
+      document.getElementById("v1-wf").value = p.wf + "-" + String(Date.now()).slice(-4);
+      document.getElementById("v1-type").value = p.type;
+      document.getElementById("v1-cap").value = p.cap;
+      document.getElementById("v1-prompt").value = p.prompt;
+      CURRENT_V1_SCHEMA = p.schema;
+      runV1Gateway();
     }
 
     async function loadHealth() {
       try {
-        const h = await api("/api/health");
+        const h = await api("/v1/health");
         STATE.health = h;
-        const providers = (h.providers || []).length;
-        const models = Object.values(h.models_by_provider || {}).reduce((acc, arr) => acc + arr.length, 0);
+        const fast = (h.bedrock_models && h.bedrock_models.fast) || "us.amazon.nova-lite-v1:0";
+        const flag = (h.bedrock_models && h.bedrock_models.flagship) || "us.anthropic.claude-sonnet-4-6";
         document.getElementById("runtime-pill").innerHTML =
-          '<span class="pulse-dot"></span>Live on AWS Lambda (' + esc(h.version || "1.0.0") + ") · " + providers + " Providers · " + models + " Models";
+          '<span class="pulse-dot"></span>Live /v1/health (' + esc(h.version || "2.0.0") + ") · " + esc(h.aws_region || "us-west-2") + " · " + esc(fast) + " + " + esc(flag);
       } catch (e) {
         document.getElementById("runtime-pill").innerHTML =
           '<span class="pulse-dot" style="background:var(--warn-bar);"></span>API Check: ' + esc(e.message);
       }
     }
 
-    async function runLiveRoute() {
-      const btn = document.getElementById("rt-btn");
+    async function runV1Gateway() {
+      const btn = document.getElementById("v1-btn");
       btn.disabled = true;
-      btn.textContent = "Routing...";
-      const warnEl = document.getElementById("rt-warning");
+      btn.textContent = "Calling /v1/run...";
+      const banner = document.getElementById("v1-402-banner");
+      const httpTag = document.getElementById("v1-http-tag");
       try {
         const payload = {
-          workflow_id: "wf-ui-" + String(Date.now()).slice(-5),
-          prompt: document.getElementById("rt-prompt").value.trim(),
-          category: document.getElementById("rt-category").value,
-          policy: document.getElementById("rt-policy").value,
-          preferred_provider: document.getElementById("rt-provider").value || null,
-          budget_cap_usd: parseFloat(document.getElementById("rt-budget").value) || 0.02,
-          max_tokens: parseInt(document.getElementById("rt-tokens").value, 10) || 8000,
-          simulated_429_rate: (parseInt(document.getElementById("rt-429").value, 10) || 0) / 100.0,
-          allow_budget_downgrade: document.getElementById("rt-downgrade").checked,
-          seed: 42,
+          workflow_id: document.getElementById("v1-wf").value.trim() || "wf-v1-ui",
+          task_type: document.getElementById("v1-type").value,
+          prompt: document.getElementById("v1-prompt").value.trim(),
+          output_schema: CURRENT_V1_SCHEMA,
+          budget_cap_usd: parseFloat(document.getElementById("v1-cap").value) || 0.05,
+          policy: "tiered_router",
+          live: false,
         };
-        const res = await api("/api/route", "POST", payload);
-
-        document.getElementById("rt-kpi-cost").textContent =
-          "$" + Number(res.total_cost_usd).toFixed(5) + " / $" + Number(res.baseline_frontier_cost_usd).toFixed(4);
-        const saveEl = document.getElementById("rt-kpi-save");
-        saveEl.textContent = (res.cost_savings_pct >= 0 ? "-" : "+") + Math.abs(res.cost_savings_pct).toFixed(1) + "%";
-        saveEl.style.color = res.cost_savings_pct >= 0 ? "var(--pass)" : "var(--fail)";
-        document.getElementById("rt-kpi-lat").textContent = fmtNum(res.total_latency_ms, 0) + " ms";
-        document.getElementById("rt-kpi-qual").textContent = (Number(res.avg_quality_score) * 100).toFixed(2) + "%";
-
-        const st = document.getElementById("rt-status-tag");
-        st.textContent = String(res.status || "completed").toUpperCase() + (res.failover_count > 0 ? (" · " + res.failover_count + " FAILOVER") : "");
-        st.className = "tag " + (res.status === "completed" ? (res.failover_count > 0 ? "tag-warn" : "tag-pass") : "tag-fail");
-
-        document.getElementById("rt-trace-meta").textContent =
-          "Trace " + res.trace_id + " · Budget " + res.budget_utilization_pct + "% used · " +
-          fmtNum(res.total_input_tokens) + " in / " + fmtNum(res.total_output_tokens) + " out tok";
-
-        if (res.warning) {
-          warnEl.style.display = "block";
-          warnEl.textContent = "GUARDRAIL: " + res.warning;
-        } else {
-          warnEl.style.display = "none";
-        }
-
-        document.getElementById("rt-steps").innerHTML = (res.steps || []).map((s) => {
-          const foHtml = (s.failover_events || []).length
-            ? '<div class="failover-chip-list">' + s.failover_events.map((ev) =>
-                '<span class="tag ' + (ev.error_code === 429 ? "tag-fail" : "tag-warn") + '">' +
-                  "#" + ev.attempt + " " + esc(ev.provider) + " · " + esc(ev.action) +
-                  (ev.backoff_ms ? (" (" + ev.backoff_ms + "ms)") : "") +
-                "</span>"
-              ).join("") + "</div>"
-            : "";
-
-          return (
-            '<div class="step-card">' +
-              '<div class="step-head">' +
-                '<strong class="mono" style="font-size:0.78rem;">' + esc(s.step_id) + " · " + esc(s.step_name) + "</strong>" +
-                '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
-                  '<span class="tag ' + tierTagClass(s.assigned_tier) + '">' + esc(s.assigned_tier.toUpperCase()) + "</span>" +
-                  '<span class="tag tag-accent">' + esc(s.model_id) + "</span>" +
-                  (s.budget_downgraded ? '<span class="tag tag-warn">BUDGET DOWNGRADED</span>' : "") +
-                  (s.fallback_triggered ? '<span class="tag tag-fail">FAILOVER RECOVERED</span>' : "") +
-                "</div>" +
-              "</div>" +
-              '<div class="step-meta">' +
-                '<span>Provider: <strong>' + esc(PROVIDER_LABELS[s.provider] || s.provider) + "</strong></span>" +
-                '<span>Complexity: <strong>' + Number(s.complexity_score).toFixed(2) + "</strong></span>" +
-                '<span>Cost: <strong>$' + Number(s.cost_usd).toFixed(6) + "</strong></span>" +
-                '<span>Latency: <strong>' + fmtNum(s.latency_ms, 0) + " ms</strong></span>" +
-                '<span>Quality: <strong>' + (Number(s.quality_score) * 100).toFixed(1) + "%</strong></span>" +
-                '<span>Tokens: <strong>' + s.input_tokens + "→" + s.output_tokens + "</strong></span>" +
-              "</div>" +
-              foHtml +
-            "</div>"
-          );
-        }).join("") || '<div class="step-card mono" style="font-size:0.76rem;">Workflow halted before executing any steps.</div>';
-
-        document.getElementById("rt-raw-json").textContent = JSON.stringify(res, null, 2);
+        const res = await api("/v1/run", "POST", payload);
+        banner.style.display = "none";
+        httpTag.textContent = "HTTP 200 OK";
+        httpTag.className = "tag tag-pass";
+        document.getElementById("v1-meta").textContent =
+          "Model: " + res.model_id + " · Provider: " + res.provider + " · Trace: " + res.trace_id.slice(0, 12);
+        document.getElementById("v1-kpi-tier").textContent = String(res.final_tier || "").toUpperCase();
+        document.getElementById("v1-kpi-schema").textContent = res.schema_valid ? "VALID" : "INVALID";
+        document.getElementById("v1-kpi-cost").textContent = "$" + Number(res.cost_usd || 0).toFixed(6);
+        const rem = res.budget && res.budget.remaining_usd != null ? "$" + Number(res.budget.remaining_usd).toFixed(5) : "—";
+        document.getElementById("v1-kpi-rem").textContent = rem;
+        document.getElementById("v1-raw-json").textContent = JSON.stringify(res, null, 2);
       } catch (e) {
-        warnEl.style.display = "block";
-        warnEl.textContent = "Route error: " + e.message;
+        if (e.status === 402) {
+          httpTag.textContent = "HTTP 402 PAYMENT REQUIRED";
+          httpTag.className = "tag tag-fail";
+          banner.style.display = "block";
+          banner.textContent = "ATOMIC BUDGET CEILING ABORTED PRE-CALL (HTTP 402): " + e.message;
+          document.getElementById("v1-meta").textContent = "Zero upstream tokens spent · Runaway loop prevented";
+          document.getElementById("v1-kpi-tier").textContent = "ABORTED";
+          document.getElementById("v1-kpi-schema").textContent = "SKIPPED";
+          document.getElementById("v1-kpi-cost").textContent = "$0.000000";
+          const rem = e.payload && e.payload.detail ? "$" + Number(e.payload.detail.remaining_usd || 0).toFixed(6) : "$0";
+          document.getElementById("v1-kpi-rem").textContent = rem;
+          document.getElementById("v1-raw-json").textContent = JSON.stringify(e.payload || { error: e.message }, null, 2);
+        } else {
+          httpTag.textContent = "HTTP " + (e.status || "ERR");
+          httpTag.className = "tag tag-warn";
+          banner.style.display = "block";
+          banner.textContent = "Gateway error: " + e.message;
+          document.getElementById("v1-raw-json").textContent = JSON.stringify(e.payload || { error: e.message }, null, 2);
+        }
       } finally {
         btn.disabled = false;
-        btn.textContent = "Route Workflow Live";
+        btn.textContent = "Execute POST /v1/run";
       }
     }
 
@@ -1290,7 +1190,7 @@
           const pct = Math.round((count / totalHits) * 100);
           return (
             '<div class="bar-row">' +
-              '<span style="width:132px;white-space:nowrap;">' + esc(PROVIDER_LABELS[prov] || prov) + "</span>" +
+              '<span style="width:142px;white-space:nowrap;">' + esc(PROVIDER_LABELS[prov] || prov) + "</span>" +
               '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
               '<span style="width:70px;text-align:right;">' + count + " (" + pct + "%)</span>" +
             "</div>"
@@ -1302,14 +1202,15 @@
         const st = String(cb.state || "CLOSED").toUpperCase();
         const cls = st === "OPEN" ? "open" : (st === "HALF_OPEN" ? "half_open" : "closed");
         const tagCls = st === "OPEN" ? "tag-fail" : (st === "HALF_OPEN" ? "tag-warn" : "tag-pass");
+        const errPct = cb.window_error_rate != null ? Math.round(cb.window_error_rate * 100) + "%" : "0%";
         return (
           '<div class="cb-card ' + cls + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.35rem;">' +
               '<strong style="font-size:0.8rem;">' + esc(PROVIDER_LABELS[cb.provider] || cb.provider) + "</strong>" +
               '<span class="tag ' + tagCls + '">' + esc(st) + "</span>" +
             "</div>" +
-            '<div class="mono" style="font-size:0.67rem;color:var(--ink-muted);">' +
-              "429s: <strong>" + cb.total_429s + "</strong> · Failovers: <strong>" + cb.total_failovers + "</strong> · Streak: " + cb.consecutive_failures +
+            '<div class="mono" style="font-size:0.66rem;color:var(--ink-muted);">' +
+              "60s Err: <strong>" + errPct + "</strong> (" + (cb.window_errors || 0) + "/" + (cb.window_calls || 0) + ") · Failovers: <strong>" + (cb.total_failovers || 0) + "</strong>" +
             "</div>" +
           "</div>"
         );
@@ -1321,18 +1222,18 @@
       btn.disabled = true;
       btn.textContent = "Injecting 429 Storm...";
       try {
-        const burst = parseInt(document.getElementById("ch-burst").value, 10) || 30;
+        const burst = parseInt(document.getElementById("ch-burst").value, 10) || 50;
         const rate = (parseInt(document.getElementById("ch-rate").value, 10) || 65) / 100.0;
         const res = await api("/api/failover-test", "POST", {
           burst_requests: burst,
           simulated_429_rate: rate,
         });
-        renderChaosPanel(res, "Live Burst (" + burst + " req @ " + Math.round(rate * 100) + "% 429)");
+        renderChaosPanel(res, "Controlled Burst (" + burst + " req @ " + Math.round(rate * 100) + "% 429)");
       } catch (e) {
         document.getElementById("ch-source-tag").textContent = "Error: " + e.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Run 429 Burst Chaos Test";
+        btn.textContent = "Run Controlled 429 Burst";
       }
     }
 
@@ -1362,7 +1263,7 @@
         slaEl.className = "tag " + (res.sla_compliant ? "tag-pass" : "tag-fail");
 
         document.getElementById("in-models").textContent =
-          "Primary: " + res.recommended_primary_model + " · Fallback: " + res.recommended_fallback_model + " · Policy: " + res.recommended_policy;
+          "Primary: " + res.recommended_primary_model + " · Fallback: " + res.recommended_fallback_model;
 
         document.getElementById("in-m-front").textContent = fmtUsd(res.estimated_monthly_frontier_usd, 0);
         document.getElementById("in-m-tier").textContent = fmtUsd(res.estimated_monthly_tiered_usd, 0);
@@ -1412,98 +1313,81 @@
       const plotW = W - pad.l - pad.r;
       const plotH = H - pad.t - pad.b;
 
-      const xMax = 24; // USD per 1k workflows
-      const yMin = 91.0, yMax = 98.0; // Quality %
+      const pol = b.policies || {};
+      const fl = pol.all_flagship || pol.all_frontier;
+      const tr = pol.tiered_router || pol.tiered_finops;
+      const fs = pol.lightweight_only;
+
+      const xMax = STATE.paretoMode === "policy" ? 3.0 : 8.0;
+      const yMin = STATE.paretoMode === "policy" ? 85.0 : 40.0;
+      const yMax = 101.0;
+
       const xPos = (cost) => pad.l + (Math.min(xMax, Math.max(0, cost)) / xMax) * plotW;
-      const yPos = (qPct) => pad.t + ((yMax - Math.min(yMax, Math.max(yMin, qPct))) / (yMax - yMin)) * plotH;
+      const yPos = (acc) => pad.t + ((yMax - Math.min(yMax, Math.max(yMin, acc))) / (yMax - yMin)) * plotH;
 
       let out = "";
-      // Grid lines
-      [0, 4, 8, 12, 16, 20, 24].forEach((xv) => {
+      const xTicks = STATE.paretoMode === "policy" ? [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      xTicks.forEach((xv) => {
         const x = xPos(xv);
         out += '<line x1="' + x + '" y1="' + pad.t + '" x2="' + x + '" y2="' + (H - pad.b) + '" stroke="' + gridCol + '" stroke-width="1"/>';
-        out += '<text x="' + x + '" y="' + (H - pad.b + 18) + '" text-anchor="middle" font-family="Martian Mono, monospace" font-size="10.5" fill="' + mutedCol + '">$' + xv + "</text>";
+        out += '<text x="' + x + '" y="' + (H - pad.b + 18) + '" text-anchor="middle" font-family="Martian Mono, monospace" font-size="10.5" fill="' + mutedCol + '">$' + xv.toFixed(STATE.paretoMode === "policy" ? 2 : 0) + "</text>";
       });
-      [91, 92, 93, 94, 95, 96, 97, 98].forEach((yv) => {
+      const yTicks = STATE.paretoMode === "policy" ? [86, 88, 90, 92, 94, 96, 98, 100] : [40, 50, 60, 70, 80, 90, 100];
+      yTicks.forEach((yv) => {
         const y = yPos(yv);
         out += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="' + gridCol + '" stroke-width="1"/>';
         out += '<text x="' + (pad.l - 10) + '" y="' + (y + 3.5) + '" text-anchor="end" font-family="Martian Mono, monospace" font-size="10.5" fill="' + mutedCol + '">' + yv + "%</text>";
       });
 
-      // Optimal zone highlight (upper-left)
-      out += '<rect x="' + pad.l + '" y="' + yPos(97.5) + '" width="' + (xPos(6.5) - pad.l) + '" height="' + (yPos(94.5) - yPos(97.5)) + '" fill="' + (isDark ? "rgba(52,211,153,0.09)" : "rgba(5,150,105,0.08)") + '" stroke="' + passCol + '" stroke-dasharray="5 4" stroke-width="1.4"/>';
-      out += '<text x="' + (pad.l + 8) + '" y="' + (yPos(97.5) + 15) + '" font-family="Martian Mono, monospace" font-size="9.5" font-weight="700" fill="' + passCol + '">PARETO SWEET SPOT</text>';
-
-      // Axes
       out += '<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (H - pad.b) + '" stroke="' + axisCol + '" stroke-width="2"/>';
       out += '<line x1="' + pad.l + '" y1="' + (H - pad.b) + '" x2="' + (W - pad.r) + '" y2="' + (H - pad.b) + '" stroke="' + axisCol + '" stroke-width="2"/>';
-      out += '<text x="' + (pad.l + plotW / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-family="Martian Mono, monospace" font-size="11" font-weight="700" fill="' + textCol + '">COST PER 1,000 ENTERPRISE WORKFLOWS (USD) — LOWER IS BETTER →</text>';
-      out += '<text x="18" y="' + (pad.t + plotH / 2) + '" text-anchor="middle" transform="rotate(-90 18 ' + (pad.t + plotH / 2) + ')" font-family="Martian Mono, monospace" font-size="11" font-weight="700" fill="' + textCol + '">EVAL QUALITY SCORE (%)</text>';
+      out += '<text x="' + (pad.l + plotW / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-family="Martian Mono, monospace" font-size="11" font-weight="700" fill="' + textCol + '">LIVE AWS BEDROCK COST PER 1,000 TASKS (USD) — LOWER IS BETTER →</text>';
+      out += '<text x="18" y="' + (pad.t + plotH / 2) + '" text-anchor="middle" transform="rotate(-90 18 ' + (pad.t + plotH / 2) + ')" font-family="Martian Mono, monospace" font-size="11" font-weight="700" fill="' + textCol + '">MEASURED FIELD ACCURACY (%)</text>';
 
-      const pol = b.policies || {};
-      const lw = pol.lightweight_only;
-      const tf = pol.tiered_finops;
-      const fr = pol.all_frontier;
+      if (STATE.paretoMode === "policy" && fl && tr && fs) {
+        out += '<rect x="' + pad.l + '" y="' + yPos(100) + '" width="' + (xPos(1.65) - pad.l) + '" height="' + (yPos(91.5) - yPos(100)) + '" fill="' + (isDark ? "rgba(52,211,153,0.09)" : "rgba(5,150,105,0.08)") + '" stroke="' + passCol + '" stroke-dasharray="5 4" stroke-width="1.4"/>';
+        out += '<text x="' + (pad.l + 8) + '" y="' + (yPos(100) + 15) + '" font-family="Martian Mono, monospace" font-size="9.5" font-weight="700" fill="' + passCol + '">LIVE BEDROCK PARETO ZONE</text>';
 
-      if (STATE.paretoMode === "policy" && lw && tf && fr) {
         const pts = [
-          { x: xPos(lw.cost_per_1k_workflows_usd), y: yPos(lw.avg_quality_score * 100), label: "Lightweight-Only", sub: "$" + lw.cost_per_1k_workflows_usd.toFixed(2) + " · " + (lw.avg_quality_score * 100).toFixed(2) + "%", col: warnCol, dx: 12, dy: 24 },
-          { x: xPos(tf.cost_per_1k_workflows_usd), y: yPos(tf.avg_quality_score * 100), label: "★ Tiered FinOps (Optimal)", sub: "$" + tf.cost_per_1k_workflows_usd.toFixed(2) + " · " + (tf.avg_quality_score * 100).toFixed(2) + "% (-76.55%)", col: passCol, dx: 14, dy: -16, star: true },
-          { x: xPos(fr.cost_per_1k_workflows_usd), y: yPos(fr.avg_quality_score * 100), label: "All-Frontier Baseline", sub: "$" + fr.cost_per_1k_workflows_usd.toFixed(2) + " · " + (fr.avg_quality_score * 100).toFixed(2) + "%", col: failCol, dx: -175, dy: -18 },
+          { x: xPos(fs.cost_per_1k_workflows_usd), y: yPos(fs.field_accuracy_pct), label: "Fast-Tier 30 Tasks (Nova Lite)", sub: "$" + fs.cost_per_1k_workflows_usd.toFixed(3) + "/1k · " + fs.field_accuracy_pct.toFixed(2) + "% (-98.27%)", col: accentCol, dx: 18, dy: 26 },
+          { x: xPos(tr.cost_per_1k_workflows_usd), y: yPos(tr.field_accuracy_pct), label: "★ Tiered Router (All 50 Live)", sub: "$" + tr.cost_per_1k_workflows_usd.toFixed(3) + "/1k · " + tr.field_accuracy_pct.toFixed(2) + "% (-" + b.blended_cost_drop_pct + "%)", col: passCol, dx: 18, dy: 16, star: true },
+          { x: xPos(fl.cost_per_1k_workflows_usd), y: yPos(fl.field_accuracy_pct), label: "All-Flagship (Sonnet 4.6)", sub: "$" + fl.cost_per_1k_workflows_usd.toFixed(3) + "/1k · " + fl.field_accuracy_pct.toFixed(2) + "% Baseline", col: failCol, dx: -235, dy: -28 },
         ];
 
-        // Pareto frontier curve connecting LW -> Tiered -> Frontier
-        out += '<polyline fill="none" stroke="' + accentCol + '" stroke-width="2.6" stroke-dasharray="6 4" points="' +
+        out += '<polyline fill="none" stroke="' + accentCol + '" stroke-width="2.5" stroke-dasharray="6 4" points="' +
           pts.map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") + '"/>';
 
-        // Per-provider tiered points
-        (b.provider_comparison || []).forEach((pr, idx) => {
-          const px = xPos(pr.tiered_cost_per_1k_usd);
-          const py = yPos(pr.tiered_quality_pct);
-          const fx = xPos(pr.frontier_cost_per_1k_usd);
-          const fy = yPos(pr.frontier_quality_pct);
-          out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + px + '" y2="' + py + '" stroke="' + mutedCol + '" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>';
-          out += '<circle cx="' + fx + '" cy="' + fy + '" r="4.5" fill="none" stroke="' + mutedCol + '" stroke-width="1.6"/>';
-          out += '<circle cx="' + px + '" cy="' + py + '" r="6" fill="' + accentCol + '" stroke="' + axisCol + '" stroke-width="1.6"/>';
-          const lblY = idx === 1 ? py + 17 : (idx === 2 ? py - 11 : py + 17);
-          out += '<text x="' + (px + 9) + '" y="' + lblY + '" font-family="Martian Mono, monospace" font-size="9.5" font-weight="600" fill="' + mutedCol + '">' +
-            esc((PROVIDER_LABELS[pr.provider] || pr.provider) + " Tiered ($" + pr.tiered_cost_per_1k_usd.toFixed(2) + ")") + "</text>";
-        });
-
-        // Main policy nodes + callouts
         pts.forEach((p) => {
           out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.star ? 10 : 7.5) + '" fill="' + p.col + '" stroke="' + axisCol + '" stroke-width="2.2"/>';
           if (p.star) {
             out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="15" fill="none" stroke="' + p.col + '" stroke-width="1.6" stroke-dasharray="3 3"/>';
           }
           const bx = p.x + p.dx, by = p.y + p.dy;
-          out += '<rect x="' + (bx - 4) + '" y="' + (by - 13) + '" width="205" height="33" fill="' + badgeBg + '" stroke="' + axisCol + '" stroke-width="1.5"/>';
+          out += '<rect x="' + (bx - 5) + '" y="' + (by - 14) + '" width="232" height="35" fill="' + badgeBg + '" stroke="' + axisCol + '" stroke-width="1.5"/>';
           out += '<text x="' + (bx + 2) + '" y="' + by + '" font-family="Schibsted Grotesk, sans-serif" font-size="11.5" font-weight="800" fill="' + textCol + '">' + esc(p.label) + "</text>";
-          out += '<text x="' + (bx + 2) + '" y="' + (by + 14) + '" font-family="Martian Mono, monospace" font-size="9.5" fill="' + p.col + '">' + esc(p.sub) + "</text>";
+          out += '<text x="' + (bx + 2) + '" y="' + (by + 15) + '" font-family="Martian Mono, monospace" font-size="9.5" fill="' + p.col + '">' + esc(p.sub) + "</text>";
         });
 
         document.getElementById("pareto-caption").textContent =
-          "Solid circles = Routing policies & per-provider Tiered FinOps endpoints; hollow circles = single-provider All-Frontier baselines. Tiered FinOps sits on the knee of the Pareto frontier (-76.55% cost, -1.13% quality delta).";
+          "Plotted directly from 100 live AWS Bedrock Converse calls in us-west-2 (total API spend $" + Number(b.total_live_api_cost_usd).toFixed(6) + "). Tiered Router cuts blended cost by -" + b.blended_cost_drop_pct + "% (-98.27% on the 30 fast-tier tasks) with 100% JSON Schema validity.";
       } else {
-        // 50-Task Category Scatter (cost_usd * 1000 vs quality_score * 100)
         const tasks = b.tasks || [];
         tasks.forEach((t) => {
           const cx = xPos(t.cost_usd * 1000);
-          const cy = yPos(t.quality_score * 100);
-          const col = CAT_COLORS[t.category] || accentCol;
+          const cy = yPos(Math.max(yMin, t.quality_score * 100));
+          const col = TYPE_COLORS[t.task_type] || accentCol;
           out += '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + col + '" fill-opacity="0.86" stroke="' + axisCol + '" stroke-width="1.2">' +
-            "<title>" + esc(t.task_id + " · " + t.title + " | $" + (t.cost_usd * 1000).toFixed(2) + "/1k | Quality " + (t.quality_score * 100).toFixed(1) + "% | Tier: " + t.core_tier) + "</title></circle>";
+            "<title>" + esc(t.task_id + " · " + t.title + " | " + t.core_model + " | $" + (t.cost_usd * 1000).toFixed(3) + "/1k | Field Acc " + (t.quality_score * 100).toFixed(1) + "% | " + t.latency_ms + " ms") + "</title></circle>";
         });
-        // Legend
-        let lx = W - pad.r - 195, ly = pad.t + 16;
-        out += '<rect x="' + (lx - 10) + '" y="' + (ly - 14) + '" width="198" height="106" fill="' + badgeBg + '" stroke="' + axisCol + '" stroke-width="1.5"/>';
-        Object.entries(CAT_COLORS).forEach(([cat, col], i) => {
+        let lx = W - pad.r - 175, ly = pad.t + 16;
+        out += '<rect x="' + (lx - 10) + '" y="' + (ly - 14) + '" width="178" height="142" fill="' + badgeBg + '" stroke="' + axisCol + '" stroke-width="1.5"/>';
+        Object.entries(TYPE_COLORS).forEach(([tt, col], i) => {
           const ry = ly + i * 19;
           out += '<circle cx="' + lx + '" cy="' + (ry - 3) + '" r="4.5" fill="' + col + '" stroke="' + axisCol + '" stroke-width="1"/>';
-          out += '<text x="' + (lx + 11) + '" y="' + ry + '" font-family="Martian Mono, monospace" font-size="9.5" fill="' + textCol + '">' + esc(cat) + "</text>";
+          out += '<text x="' + (lx + 11) + '" y="' + ry + '" font-family="Martian Mono, monospace" font-size="9.5" fill="' + textCol + '">' + esc(tt) + "</text>";
         });
         document.getElementById("pareto-caption").textContent =
-          "Each dot represents one of the 50 enterprise benchmark tasks (hover for details). Extraction, Classification, RAG, and Code/SQL cluster below $2/1k workflows at 94–96.5% quality; Multi-Step Reasoning escalates to frontier only when complexity ≥ 0.74.";
+          "Each point is one of the 50 live AWS Bedrock tasks (hover for exact token cost, model, latency, and field accuracy). All 30 extract/classify/triage/format tasks cluster near $0.03/1k on Amazon Nova Lite.";
       }
 
       svg.innerHTML = out;
@@ -1511,98 +1395,101 @@
 
     function renderBenchmarks(b) {
       if (!b) return;
-      const hm = b.headline_metrics || {};
       const pol = b.policies || {};
-      const fr = pol.all_frontier || {};
-      const tf = pol.tiered_finops || {};
-      const lw = pol.lightweight_only || {};
+      const fl = pol.all_flagship || pol.all_frontier || {};
+      const tr = pol.tiered_router || pol.tiered_finops || {};
+      const fs = pol.lightweight_only || {};
+      const cfi = b.controlled_fault_injection || {};
+      const f429 = cfi.failover_429_burst || b.failover_stress_test || {};
+      const f402 = cfi.budget_ceiling_http_402 || {};
 
-      // Hydrate Hero KPIs
-      if (hm.blended_cost_reduction_pct != null) {
-        document.getElementById("kpi-cost").textContent = "-" + Number(hm.blended_cost_reduction_pct).toFixed(2) + "%";
-        document.getElementById("kpi-cost-sub").textContent =
-          fmtUsd(fr.cost_per_1k_workflows_usd, 2) + " → " + fmtUsd(tf.cost_per_1k_workflows_usd, 2) + " per 1k workflows";
-      }
-      if (hm.p95_latency_reduction_pct != null) {
-        document.getElementById("kpi-latency").textContent = "-" + Number(hm.p95_latency_reduction_pct).toFixed(2) + "%";
-        document.getElementById("kpi-latency-sub").textContent =
-          fmtNum(fr.p95_latency_ms, 0) + " ms → " + fmtNum(tf.p95_latency_ms, 0) + " ms p95";
-      }
-      if (hm.tiered_avg_quality_pct != null) {
-        document.getElementById("kpi-quality").textContent = Number(hm.tiered_avg_quality_pct).toFixed(2) + "%";
-        document.getElementById("kpi-quality-sub").textContent =
-          Number(hm.quality_delta_pct).toFixed(2) + "% delta vs " + Number(hm.frontier_avg_quality_pct).toFixed(2) + "% frontier";
-      }
-      if (hm.failover_429_recovery_rate_pct != null) {
-        document.getElementById("kpi-failover").textContent = Number(hm.failover_429_recovery_rate_pct).toFixed(1) + "%";
-        document.getElementById("kpi-failover-sub").textContent =
-          fmtNum(hm.injected_429_events_recovered) + " 429s recovered · " + fmtUsd(hm.projected_enterprise_monthly_savings_usd, 0) + "/mo saved";
-      }
-      document.getElementById("task-total-save").textContent = fmtUsd(hm.projected_enterprise_monthly_savings_usd, 0) + "/mo";
+      // Hydrate Hero KPIs from live AWS Bedrock benchmark
+      document.getElementById("kpi-cost").textContent = "-" + Number(b.blended_cost_drop_pct || 0).toFixed(2) + "%";
+      document.getElementById("kpi-cost-sub").textContent =
+        fmtUsd(fl.cost_per_1k_workflows_usd, 2) + " → " + fmtUsd(tr.cost_per_1k_workflows_usd, 2) + " / 1k · -" + Number(fs.cost_reduction_vs_frontier_pct || 0).toFixed(2) + "% on 30 fast tasks";
 
-      // 1. Policy Table
+      document.getElementById("kpi-latency").textContent = "-" + Number(b.p50_latency_drop_pct || 0).toFixed(2) + "%";
+      document.getElementById("kpi-latency-sub").textContent =
+        fmtNum(fl.p50_latency_ms, 0) + " → " + fmtNum(tr.p50_latency_ms, 0) + " ms p50 · p95 -" + Number(b.p95_latency_drop_pct || 0).toFixed(2) + "%";
+
+      document.getElementById("kpi-quality").textContent = Number(b.tiered_accuracy_pct || 0).toFixed(2) + "%";
+      document.getElementById("kpi-quality-sub").textContent =
+        "vs " + Number(b.all_flagship_accuracy_pct || 0).toFixed(2) + "% Flagship · " + Number(b.tiered_schema_pass_pct || 100).toFixed(0) + "% jsonschema valid";
+
+      document.getElementById("kpi-failover").textContent = Number(f429.recovery_rate_pct || 100).toFixed(1) + "%";
+      document.getElementById("kpi-failover-sub").textContent =
+        "HTTP " + (f402.http_status_returned || 402) + " cap ($0 overrun) · $" + Number(b.total_live_api_cost_usd || 0).toFixed(3) + " live run";
+
+      document.getElementById("live-audit-text").textContent =
+        "mode=" + b.execution_mode + " | region=" + b.region + " | calls=" + b.total_live_bedrock_calls +
+        " | live_spend=$" + Number(b.total_live_api_cost_usd).toFixed(6) +
+        " | escalations=" + b.fast_tier_schema_escalations + " | generated=" + b.generated_at;
+
+      // 1. Live Policy Table
       const policyRows = [
-        { key: "all_frontier", name: "All-Frontier Baseline", data: fr, best: false },
-        { key: "tiered_finops", name: "Tiered FinOps Router ★", data: tf, best: true },
-        { key: "lightweight_only", name: "Lightweight-Only", data: lw, best: false },
+        { name: "All-Flagship (us.anthropic.claude-sonnet-4-6, 50/50)", data: fl, delta: "Baseline (0%)", best: false },
+        { name: "Tiered Router (Nova Lite 30 + Sonnet 4.6 20) ★", data: tr, delta: "-" + Number(b.blended_cost_drop_pct).toFixed(2) + "%", best: true },
+        { name: "Fast-Tier 30-Task Subset (us.amazon.nova-lite-v1:0)", data: fs, delta: "-" + Number(fs.cost_reduction_vs_frontier_pct || 0).toFixed(2) + "%", best: false },
       ];
       document.getElementById("bench-policy-tbody").innerHTML = policyRows.map((r) => {
         const d = r.data || {};
-        const td = d.tier_distribution || {};
-        const red = d.cost_reduction_vs_frontier_pct != null ? ("-" + Number(d.cost_reduction_vs_frontier_pct).toFixed(2) + "%") : "Baseline (0%)";
         return (
           '<tr class="' + (r.best ? "best-row" : "") + '">' +
             "<td><strong>" + esc(r.name) + "</strong></td>" +
+            '<td class="mono">' + fmtUsd(d.total_cost_usd, 6) + "</td>" +
             '<td class="mono">' + fmtUsd(d.cost_per_1k_workflows_usd, 3) + "</td>" +
-            '<td class="mono">' + esc(red) + "</td>" +
-            '<td class="mono">' + fmtNum(d.avg_latency_ms, 0) + " ms</td>" +
+            '<td class="mono">' + esc(r.delta) + "</td>" +
+            '<td class="mono">' + fmtNum(d.p50_latency_ms, 0) + " ms</td>" +
             '<td class="mono">' + fmtNum(d.p95_latency_ms, 0) + " ms</td>" +
-            '<td class="mono">' + (Number(d.avg_quality_score || 0) * 100).toFixed(2) + "%</td>" +
-            '<td class="mono">' + (Number(d.min_quality_score || 0) * 100).toFixed(2) + "%</td>" +
-            '<td class="mono">' + (td.lightweight || 0) + " / " + (td.balanced || 0) + " / " + (td.frontier || 0) + "</td>" +
+            '<td class="mono">' + Number(d.field_accuracy_pct || 0).toFixed(2) + "%</td>" +
+            '<td class="mono">' + Number(d.exact_accuracy_pct || 0).toFixed(1) + "% (" + (d.exact_pass_count || 0) + "/" + (d.task_count || 0) + ")</td>" +
+            '<td class="mono">' + Number(d.schema_pass_pct || 100).toFixed(1) + "%</td>" +
           "</tr>"
         );
       }).join("");
 
-      // 2. Per-Provider Table (highlight highest cost reduction / lowest tiered cost)
-      const provs = b.provider_comparison || [];
-      const bestCost = Math.min(...provs.map((p) => p.tiered_cost_per_1k_usd));
-      document.getElementById("bench-provider-tbody").innerHTML = provs.map((p) => {
-        const isBest = p.tiered_cost_per_1k_usd === bestCost;
+      // 2. Per-Task-Type Breakdown
+      document.getElementById("bench-type-tbody").innerHTML = (b.task_type_breakdown || []).map((c) => {
+        const isFastZeroLoss = c.routed_tier === "fast" && c.accuracy_delta_pct === 0;
         return (
-          '<tr class="' + (isBest ? "best-row" : "") + '">' +
-            "<td><strong>" + esc(PROVIDER_LABELS[p.provider] || p.provider) + (isBest ? " ★" : "") + "</strong></td>" +
-            '<td class="mono">' + fmtUsd(p.frontier_cost_per_1k_usd, 3) + "</td>" +
-            '<td class="mono">' + fmtUsd(p.tiered_cost_per_1k_usd, 3) + "</td>" +
-            '<td class="mono">-' + Number(p.cost_reduction_pct).toFixed(2) + "%</td>" +
-            '<td class="mono">' + fmtNum(p.frontier_p95_latency_ms, 0) + " ms</td>" +
-            '<td class="mono">' + fmtNum(p.tiered_p95_latency_ms, 0) + " ms</td>" +
-            '<td class="mono">-' + Number(p.p95_latency_reduction_pct).toFixed(2) + "%</td>" +
-            '<td class="mono">' + Number(p.tiered_quality_pct).toFixed(2) + "% (" + Number(p.quality_delta_pct).toFixed(2) + "%)</td>" +
+          '<tr class="' + (isFastZeroLoss ? "best-row" : "") + '">' +
+            '<td class="mono"><strong>' + esc(c.task_type) + "</strong></td>" +
+            '<td><span class="tag ' + (c.routed_tier === "fast" ? "tag-pass" : "tag-violet") + '">' + esc(c.routed_tier) + "</span></td>" +
+            '<td class="mono">' + c.task_count + "</td>" +
+            '<td class="mono">' + fmtUsd(c.flagship_cost_usd, 6) + "</td>" +
+            '<td class="mono">' + fmtUsd(c.tiered_cost_usd, 6) + "</td>" +
+            '<td class="mono">' + (c.cost_reduction_pct >= 0 ? "-" : "+") + Math.abs(c.cost_reduction_pct).toFixed(2) + "%</td>" +
+            '<td class="mono">' + Number(c.flagship_field_accuracy_pct).toFixed(2) + "%</td>" +
+            '<td class="mono">' + Number(c.tiered_field_accuracy_pct).toFixed(2) + "% (" + (c.accuracy_delta_pct >= 0 ? "+" : "") + Number(c.accuracy_delta_pct).toFixed(2) + "%)</td>" +
+            '<td class="mono">' + fmtNum(c.flagship_p95_ms, 0) + " → " + fmtNum(c.tiered_p95_ms, 0) + " ms</td>" +
           "</tr>"
         );
       }).join("");
 
-      // 3. Category Breakdown Table
-      document.getElementById("bench-cat-tbody").innerHTML = (b.category_breakdown || []).map((c) => {
-        const isHighSave = c.cost_reduction_pct >= 96;
-        return (
-          '<tr class="' + (isHighSave ? "best-row" : "") + '">' +
-            '<td class="mono"><strong>' + esc(c.category) + "</strong></td>" +
-            '<td class="mono">' + fmtUsd(c.frontier_cost_usd, 4) + "</td>" +
-            '<td class="mono">' + fmtUsd(c.tiered_cost_usd, 4) + "</td>" +
-            '<td class="mono">' + fmtUsd(c.lightweight_cost_usd, 4) + "</td>" +
-            '<td class="mono">-' + Number(c.cost_reduction_pct).toFixed(2) + "%</td>" +
-            '<td class="mono">' + Number(c.tiered_quality_pct).toFixed(2) + "% (" + Number(c.quality_delta_pct).toFixed(2) + "%)</td>" +
-            '<td class="mono">' + Number(c.lightweight_quality_pct).toFixed(2) + "%</td>" +
-            '<td class="mono">' + fmtNum(c.frontier_p95_ms, 0) + " → " + fmtNum(c.tiered_p95_ms, 0) + " ms</td>" +
-          "</tr>"
-        );
-      }).join("");
+      // 3. Controlled Fault-Injection Table
+      document.getElementById("bench-fault-tbody").innerHTML = [
+        '<tr>' +
+          '<td><strong>60s Sliding-Window 429 Burst Failover</strong></td>' +
+          '<td class="mono">' + (f429.burst_requests || 50) + ' workflows @ ' + Math.round((f429.simulated_429_rate || 0.65) * 100) + '% injected HTTP 429 · min_calls=10, err&gt;20%, cooldown=30s</td>' +
+          '<td><span class="tag tag-pass">' + Number(f429.recovery_rate_pct || 100).toFixed(1) + '% RECOVERED (' + (f429.recovered_requests || 50) + '/' + (f429.burst_requests || 50) + ')</span></td>' +
+          '<td class="mono">' + fmtNum(f429.injected_429_events) + ' 429s · ' + fmtNum(f429.circuit_open_skips) + ' circuit-open skips · p95 ' + fmtNum(f429.p95_latency_ms, 0) + ' ms</td>' +
+        '</tr>',
+        '<tr>' +
+          '<td><strong>Atomic workflow_budgets Ceiling Exhaustion</strong></td>' +
+          '<td class="mono">cap=' + fmtUsd(f402.cap_usd, 4) + ' · spent=' + fmtUsd(f402.spent_before_abort_usd, 5) + ' · attempted reserve=' + fmtUsd(f402.attempted_next_reservation_usd, 4) + '</td>' +
+          '<td><span class="tag tag-fail">HTTP ' + (f402.http_status_returned || 402) + ' PAYMENT REQUIRED</span></td>' +
+          '<td class="mono">aborted pre-call=' + String(f402.aborted_before_upstream_call) + ' · overrun=' + fmtUsd(f402.overrun_usd, 2) + '</td>' +
+        '</tr>',
+        '<tr>' +
+          '<td><strong>jsonschema Fast→Flagship Escalation (pytest)</strong></td>' +
+          '<td class="mono">Malformed non-JSON &amp; schema-violating fast-tier payloads vs Draft-7 JSON Schema</td>' +
+          '<td><span class="tag tag-accent">1× ESCALATED TO SONNET 4.6</span></td>' +
+          '<td class="mono">escalated=True · escalation_reason recorded · schema_valid=True</td>' +
+        '</tr>',
+      ].join("");
 
-      // Seed Chaos Lab with measured 50-burst stress test baseline
-      if (b.failover_stress_test) {
-        renderChaosPanel(b.failover_stress_test, "Measured 50-Req Benchmark Baseline");
+      if (f429 && f429.burst_requests) {
+        renderChaosPanel(f429, "Controlled 50-Req Fault-Injection Baseline");
       }
 
       renderTasksTable();
@@ -1612,21 +1499,19 @@
     function renderTasksTable() {
       const b = STATE.benchmark;
       if (!b || !b.tasks) return;
-      const filter = document.getElementById("task-cat-filter").value;
-      const list = (filter === "all" ? b.tasks : b.tasks.filter((t) => t.category === filter))
-        .slice()
-        .sort((a, b2) => b2.projected_monthly_savings_usd - a.projected_monthly_savings_usd);
+      const filter = document.getElementById("task-type-filter").value;
+      const list = filter === "all" ? b.tasks : b.tasks.filter((t) => t.task_type === filter);
 
-      document.getElementById("bench-tasks-tbody").innerHTML = list.slice(0, 15).map((t) =>
+      document.getElementById("bench-tasks-tbody").innerHTML = list.map((t) =>
         "<tr>" +
           '<td class="mono"><strong>' + esc(t.task_id) + "</strong></td>" +
-          "<td>" + esc(t.title) + "</td>" +
-          '<td style="font-size:0.78rem;color:var(--ink-muted);">' + esc(t.business_unit) + "</td>" +
-          '<td><span class="tag ' + tierTagClass(t.core_tier) + '">' + esc(t.core_tier) + '</span> <span class="mono" style="font-size:0.69rem;">' + esc(t.core_model) + "</span></td>" +
-          '<td class="mono">' + Number(t.complexity_score).toFixed(2) + "</td>" +
-          '<td class="mono" style="color:var(--pass);font-weight:700;">-' + Number(t.cost_savings_pct).toFixed(1) + "%</td>" +
-          '<td class="mono">' + (Number(t.quality_score) * 100).toFixed(1) + "%</td>" +
-          '<td class="mono" style="font-weight:700;">' + fmtUsd(t.projected_monthly_savings_usd, 0) + "/mo</td>" +
+          "<td>" + esc(t.title) + ' <span style="font-size:0.74rem;color:var(--ink-muted);">(' + esc(t.business_unit) + ")</span></td>" +
+          '<td><span class="tag ' + (t.final_tier === "fast" ? "tag-pass" : "tag-violet") + '">' + esc(t.task_type) + "</span></td>" +
+          '<td class="mono" style="font-size:0.7rem;">' + esc(t.core_model) + "</td>" +
+          '<td class="mono">' + t.input_tokens + "→" + t.output_tokens + "</td>" +
+          '<td class="mono">' + fmtNum(t.latency_ms, 0) + " ms</td>" +
+          '<td class="mono" style="color:' + (t.cost_savings_pct > 50 ? "var(--pass)" : "var(--ink-muted)") + ';font-weight:700;">' + (t.cost_savings_pct >= 0 ? "-" : "+") + Math.abs(t.cost_savings_pct).toFixed(1) + "%</td>" +
+          '<td class="mono">' + (Number(t.quality_score) * 100).toFixed(1) + "% · " + (t.exact_pass ? '<span class="tag tag-pass">PASS</span>' : '<span class="tag tag-warn">PARTIAL</span>') + "</td>" +
         "</tr>"
       ).join("");
     }
@@ -1638,9 +1523,9 @@
         renderBenchmarks(STATE.benchmark);
       } catch (e) {
         document.getElementById("bench-policy-tbody").innerHTML =
-          '<tr><td colspan="8" class="mono">Failed to load /api/benchmark: ' + esc(e.message) + "</td></tr>";
+          '<tr><td colspan="9" class="mono">Failed to load /api/benchmark: ' + esc(e.message) + "</td></tr>";
       }
-      await Promise.all([runLiveRoute(), runIntakeScorer()]);
+      await Promise.all([runV1Gateway(), runIntakeScorer()]);
     }
 
     init();

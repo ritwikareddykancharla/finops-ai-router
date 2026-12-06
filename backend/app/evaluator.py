@@ -1,11 +1,15 @@
-"""Deterministic quality evaluator and Enterprise Agent Use-Case Intake feasibility scorer."""
+"""Quality rubric helper and Enterprise Agent Use-Case Intake feasibility scorer."""
 
 from __future__ import annotations
 
 import random
 from typing import List
 
-from backend.app.providers import MODEL_CATALOG
+from backend.app.providers import (
+    BEDROCK_FAST_MODEL_ID,
+    BEDROCK_FLAGSHIP_MODEL_ID,
+    MODEL_CATALOG,
+)
 from backend.app.schemas import (
     IntakeAssessment,
     IntakeRequest,
@@ -22,16 +26,9 @@ def evaluate_step_quality(
     rng: random.Random,
     budget_downgraded: bool = False,
 ) -> float:
-    """Compute a rubric-grounded quality score in [0.50, 0.995].
-
-    Accounts for empirical category capability, complexity sensitivity
-    (lightweight models lose accuracy on high-complexity multi-step reasoning,
-    while matching frontier models on structured extraction and triage),
-    and small deterministic evaluation variance.
-    """
+    """Compute a rubric-grounded quality estimate in [0.55, 0.992] for sandbox previews."""
     base = model.capability_by_category.get(category.value, 0.90)
 
-    # High-complexity penalty primarily affects lightweight models on hard tasks
     complexity_penalty = 0.0
     if model.tier == ModelTier.LIGHTWEIGHT and complexity_score > 0.65:
         complexity_penalty = (complexity_score - 0.65) * 0.24
@@ -47,18 +44,18 @@ def evaluate_step_quality(
 
 
 def score_use_case_intake(req: IntakeRequest) -> IntakeAssessment:
-    """Score an enterprise GenAI/Agent use case for Deloitte AI Transformation intake."""
-    frontier_model = MODEL_CATALOG["anthropic.claude-3-5-sonnet"]
+    """Score an enterprise GenAI/Agent use case for AI Transformation intake."""
+    frontier_model = MODEL_CATALOG[BEDROCK_FLAGSHIP_MODEL_ID]
     if req.category in (TaskCategory.EXTRACTION, TaskCategory.CLASSIFICATION):
-        primary_model = MODEL_CATALOG["amazon.nova-lite-v1:0"]
+        primary_model = MODEL_CATALOG[BEDROCK_FAST_MODEL_ID]
         fallback_model = MODEL_CATALOG["gemini-2.5-flash"]
         frontier_share = 0.08
     elif req.category in (TaskCategory.RAG_SYNTHESIS, TaskCategory.CODE_SQL):
         primary_model = MODEL_CATALOG["gemini-2.5-flash"]
-        fallback_model = MODEL_CATALOG["qwen3-32b"]
+        fallback_model = MODEL_CATALOG["gpt-4.1-mini"]
         frontier_share = 0.28
     else:
-        primary_model = MODEL_CATALOG["anthropic.claude-3-5-sonnet"]
+        primary_model = MODEL_CATALOG[BEDROCK_FLAGSHIP_MODEL_ID]
         fallback_model = MODEL_CATALOG["gemini-2.5-pro"]
         frontier_share = 0.72
 
@@ -81,7 +78,6 @@ def score_use_case_intake(req: IntakeRequest) -> IntakeAssessment:
         else 0.0
     )
 
-    # Estimate p95 latency for tiered blend
     primary_p95 = (
         primary_model.base_latency_ms
         + req.avg_output_tokens * primary_model.ms_per_output_token
@@ -95,7 +91,6 @@ def score_use_case_intake(req: IntakeRequest) -> IntakeAssessment:
     )
     sla_compliant = blended_p95 <= req.latency_sla_ms
 
-    # Feasibility rubric (0 - 100)
     score = 62.0
     if req.monthly_requests >= 50_000:
         score += 12.0
@@ -127,20 +122,21 @@ def score_use_case_intake(req: IntakeRequest) -> IntakeAssessment:
     feasibility_score = round(max(35.0, min(98.0, score)), 1)
 
     governance_controls: List[str] = [
-        "OpenTelemetry GenAI span + LangFuse cost attribution per workflow",
-        "Hard per-workflow USD & token budget cap with safe downgrade policy",
-        "Multi-provider circuit breaker with automated 429 exponential-backoff failover",
+        "OpenTelemetry GenAI span + Langfuse v3 cost attribution per workflow",
+        "Atomic PostgreSQL/SQLite workflow_budgets USD ceiling with HTTP 402 abort",
+        "60s sliding-window circuit breaker (>20% error rate / min 10 calls) across Bedrock -> Vertex -> OpenAI",
+        "Strict jsonschema validation with automatic 1x fast-to-flagship escalation",
     ]
     risk_flags: List[str] = []
 
     if req.contains_pii:
         governance_controls.append(
-            "Zero-retention VPC endpoint (AWS Bedrock / private Open-Weight vLLM) + PII redaction middleware"
+            "Zero-retention VPC endpoint (AWS Bedrock PrivateLink) + PII redaction middleware"
         )
         risk_flags.append("PII/regulated payload requires zero-data-retention provider allowlist")
     if req.requires_audit_trail:
         governance_controls.append(
-            "Immutable prompt/decision trace ledger in DynamoDB + S3 audit archive"
+            "Immutable prompt/decision trace ledger in PostgreSQL + Langfuse audit archive"
         )
     if not req.existing_eval_dataset:
         risk_flags.append("No golden evaluation dataset yet — create 50-task baseline before prod rollout")

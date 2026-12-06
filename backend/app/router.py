@@ -1,23 +1,40 @@
-"""Tiered FinOps Model Router with complexity classification, hard budget caps,
-and circuit-breaker exponential-backoff failover across LLM providers.
+"""Tiered FinOps Model Router with:
+  1. Complexity-based tiered routing (fast vs flagship) + 1x jsonschema escalation
+  2. Atomic workflow_budgets USD ceiling (PostgreSQL + SQLite parity -> HTTP 402)
+  3. 60-second sliding-window circuit breaker (min_calls=10, error_threshold=20%,
+     cooldown=30s) with cross-provider failover (bedrock -> vertex -> openai)
+  4. OpenTelemetry GenAI + Langfuse v3 trace instrumentation
 """
 
 from __future__ import annotations
 
 import hashlib
 import random
-import time
-from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
+from backend.app.budget_store import (
+    BudgetCeilingExceededError,
+    WorkflowBudgetStore,
+)
+from backend.app.circuit_breaker import (
+    CircuitBreakerRegistry,
+    canonical_provider_key,
+)
 from backend.app.evaluator import evaluate_step_quality
 from backend.app.providers import (
+    BEDROCK_FAST_MODEL_ID,
+    BEDROCK_FLAGSHIP_MODEL_ID,
     MODEL_CATALOG,
+    STRUCTURED_PROVIDER_MODELS,
     ProviderRateLimitError,
+    ProviderUpstreamError,
+    UnifiedProviderProxy,
     get_adapter_registry,
     resolve_candidate_chain,
 )
+from backend.app.schema_validator import parse_and_validate_json
 from backend.app.schemas import (
+    FAST_TIER_TASK_TYPES,
     FailoverEvent,
     ModelSpec,
     ModelTier,
@@ -26,6 +43,9 @@ from backend.app.schemas import (
     RouteResponse,
     RoutingPolicy,
     StepTraceSpan,
+    StructuredRunRequest,
+    StructuredRunResponse,
+    StructuredTaskType,
     TaskCategory,
     WorkflowStep,
 )
@@ -39,52 +59,7 @@ from backend.app.telemetry import (
 
 
 class BudgetExceededError(RuntimeError):
-    """Raised when a workflow step exceeds its hard USD or token budget cap."""
-
-
-@dataclass
-class ProviderCircuitBreaker:
-    provider: str
-    failure_threshold: int = 2
-    cooldown_seconds: float = 15.0
-    consecutive_failures: int = 0
-    total_429s: int = 0
-    total_failovers: int = 0
-    state: str = "CLOSED"  # CLOSED | OPEN | HALF_OPEN
-    opened_at: float = 0.0
-
-    def allow_request(self, now: Optional[float] = None) -> bool:
-        now = now if now is not None else time.monotonic()
-        if self.state == "CLOSED":
-            return True
-        if self.state == "OPEN":
-            if (now - self.opened_at) >= self.cooldown_seconds:
-                self.state = "HALF_OPEN"
-                return True
-            return False
-        return True  # HALF_OPEN probe
-
-    def record_success(self) -> None:
-        self.consecutive_failures = 0
-        self.state = "CLOSED"
-
-    def record_429(self, now: Optional[float] = None) -> str:
-        now = now if now is not None else time.monotonic()
-        self.consecutive_failures += 1
-        self.total_429s += 1
-        if self.consecutive_failures >= self.failure_threshold:
-            self.state = "OPEN"
-            self.opened_at = now
-        return self.state
-
-    def snapshot(self) -> Dict[str, Any]:
-        return {
-            "provider": self.provider,
-            "state": self.state,
-            "consecutive_failures": self.consecutive_failures,
-            "total_429s": self.total_429s,
-            "total_failovers": self.total_failovers,
-        }
+    """Raised when a legacy /api/route step exceeds its USD or token cap."""
 
 
 HIGH_COMPLEXITY_KEYWORDS = (
@@ -104,6 +79,8 @@ HIGH_COMPLEXITY_KEYWORDS = (
     "causal",
     "edge case",
     "migration plan",
+    "indemnity",
+    "contract",
 )
 
 LOW_COMPLEXITY_KEYWORDS = (
@@ -123,7 +100,7 @@ LOW_COMPLEXITY_KEYWORDS = (
 
 
 def classify_step_complexity(step: WorkflowStep) -> Tuple[float, ModelTier]:
-    """Score workflow step complexity in [0.05, 0.99] and map to FinOps tier."""
+    """Score workflow step complexity in [0.08, 0.98] and map to FinOps tier."""
     category_base = {
         TaskCategory.EXTRACTION: 0.24,
         TaskCategory.CLASSIFICATION: 0.27,
@@ -156,6 +133,17 @@ def classify_step_complexity(step: WorkflowStep) -> Tuple[float, ModelTier]:
         tier = ModelTier.FRONTIER
 
     return score, tier
+
+
+def select_structured_tier(task_type: StructuredTaskType, policy: str = "tiered_router") -> str:
+    """Map structured task_type to 'fast' (Nova Lite) or 'flagship' (Claude Sonnet 4.6)."""
+    if policy in ("all_flagship", "all_frontier"):
+        return "flagship"
+    if policy == "fast_only":
+        return "fast"
+    if task_type in FAST_TIER_TASK_TYPES:
+        return "fast"
+    return "flagship"
 
 
 def decompose_prompt_into_steps(req: RouteRequest) -> List[WorkflowStep]:
@@ -220,7 +208,6 @@ def decompose_prompt_into_steps(req: RouteRequest) -> List[WorkflowStep]:
             ),
         ]
 
-    # Multi-step reasoning workflow: triage (lightweight) -> deep synthesis (frontier) -> format (lightweight)
     return [
         WorkflowStep(
             step_id="step-1",
@@ -251,31 +238,276 @@ def decompose_prompt_into_steps(req: RouteRequest) -> List[WorkflowStep]:
 
 
 class FinOpsRouter:
-    """Multi-provider FinOps model router with budget enforcement & 429 failover."""
+    """Multi-provider FinOps model router with atomic budget ceiling, jsonschema escalation,
+    and 60s sliding-window circuit-breaker failover."""
 
     def __init__(
         self,
         trace_collector: Optional[TraceCollector] = None,
-        failure_threshold: int = 2,
-        cooldown_seconds: float = 15.0,
-    ):
+        budget_store: Optional[WorkflowBudgetStore] = None,
+        circuit_breakers: Optional[CircuitBreakerRegistry] = None,
+        proxy: Optional[UnifiedProviderProxy] = None,
+        window_seconds: float = 60.0,
+        min_calls: int = 10,
+        error_threshold: float = 0.20,
+        cooldown_seconds: float = 30.0,
+    ) -> None:
+        self.proxy = proxy or UnifiedProviderProxy()
         self.adapters = get_adapter_registry()
         self.trace_collector = trace_collector or TraceCollector()
-        self.breakers: Dict[str, ProviderCircuitBreaker] = {
-            p.value: ProviderCircuitBreaker(
-                provider=p.value,
-                failure_threshold=failure_threshold,
-                cooldown_seconds=cooldown_seconds,
-            )
-            for p in ProviderName
-        }
+        self.budget_store = budget_store or WorkflowBudgetStore()
+        self.circuit_breakers = circuit_breakers or CircuitBreakerRegistry(
+            window_seconds=window_seconds,
+            min_calls=min_calls,
+            error_threshold=error_threshold,
+            cooldown_seconds=cooldown_seconds,
+        )
 
     def reset_circuit_breakers(self) -> None:
-        for breaker in self.breakers.values():
-            breaker.consecutive_failures = 0
-            breaker.state = "CLOSED"
-            breaker.opened_at = 0.0
+        self.circuit_breakers.reset_all()
 
+    # ------------------------------------------------------------------
+    # /v1/run Structured JSON Execution Engine (Bedrock / Vertex / OpenAI)
+    # ------------------------------------------------------------------
+    def _estimate_structured_cost(
+        self, model_id: str, prompt: str, max_output_tokens: int, est_input_override: Optional[int]
+    ) -> float:
+        spec = MODEL_CATALOG.get(model_id)
+        est_in = est_input_override if est_input_override is not None else max(64, len(prompt) // 4 + 80)
+        est_out = max(64, min(max_output_tokens, 512))
+        if spec is None:
+            return round((est_in * 3.0 + est_out * 15.0) / 1_000_000.0, 7)
+        return spec.estimate_cost_usd(est_in, est_out)
+
+    def _invoke_tier_with_failover(
+        self,
+        *,
+        tier: str,
+        req: StructuredRunRequest,
+        failover_events: List[FailoverEvent],
+    ) -> Tuple[Any, str]:
+        """Reserve budget atomically, invoke tier across bedrock -> vertex -> openai, reconcile."""
+        chain = self.circuit_breakers.failover_chain(req.preferred_provider)
+        primary_model_id = STRUCTURED_PROVIDER_MODELS[chain[0]][tier]
+        estimated_cost = self._estimate_structured_cost(
+            primary_model_id, req.prompt, req.max_output_tokens, req.estimated_input_tokens
+        )
+
+        # Atomic conditional reservation BEFORE any upstream LLM call
+        self.budget_store.reserve(
+            workflow_id=req.workflow_id,
+            estimated_usd=estimated_cost,
+            cap_usd=req.budget_cap_usd,
+        )
+
+        last_err: Optional[Exception] = None
+        for attempt_idx, provider_key in enumerate(chain, start=1):
+            breaker = self.circuit_breakers.get(provider_key)
+            model_id = STRUCTURED_PROVIDER_MODELS[provider_key][tier]
+            if not breaker.allow_request():
+                breaker.total_failovers += 1
+                failover_events.append(
+                    FailoverEvent(
+                        attempt=attempt_idx,
+                        provider=provider_key,
+                        model_id=model_id,
+                        error_code=503,
+                        backoff_ms=0.0,
+                        circuit_state=breaker.state,
+                        action="circuit_open_skip",
+                    )
+                )
+                continue
+
+            try:
+                result = self.proxy.invoke_structured(
+                    provider=provider_key,
+                    model_id=model_id,
+                    prompt=req.prompt,
+                    output_schema=req.output_schema,
+                    system_prompt=req.system_prompt,
+                    max_output_tokens=req.max_output_tokens,
+                    temperature=req.temperature,
+                    live=req.live,
+                )
+                breaker.record_success()
+                self.budget_store.reconcile(
+                    workflow_id=req.workflow_id,
+                    estimated_usd=estimated_cost,
+                    actual_usd=result.cost_usd,
+                )
+                return result, provider_key
+            except ProviderUpstreamError as exc:
+                last_err = exc
+                c_state = breaker.record_error(status_code=exc.status_code)
+                breaker.total_failovers += 1
+                failover_events.append(
+                    FailoverEvent(
+                        attempt=attempt_idx,
+                        provider=provider_key,
+                        model_id=model_id,
+                        error_code=exc.status_code,
+                        backoff_ms=0.0,
+                        circuit_state=c_state,
+                        action="failover_next_provider",
+                    )
+                )
+                continue
+
+        # Release reservation if all providers failed without returning tokens
+        self.budget_store.release(req.workflow_id, estimated_usd=estimated_cost)
+        if last_err is not None:
+            raise last_err
+        raise ProviderUpstreamError(
+            provider=chain[0],
+            model_id=primary_model_id,
+            status_code=503,
+            message="All providers unavailable (circuits OPEN).",
+        )
+
+    def execute_structured_task(self, req: StructuredRunRequest) -> StructuredRunResponse:
+        """Execute a structured JSON task via /v1/run with atomic budget ceiling,
+        60s sliding-window circuit breaker failover, and automatic 1x jsonschema escalation."""
+        trace_id = new_trace_id(f"{req.workflow_id}:{req.task_type.value}:{req.policy}")
+        span_id = new_span_id(trace_id, req.task_type.value, salt=0)
+
+        initial_tier = select_structured_tier(req.task_type, req.policy)
+        final_tier = initial_tier
+        failover_events: List[FailoverEvent] = []
+
+        # Initial model invocation (raises BudgetCeilingExceededError -> HTTP 402 if over cap)
+        first_res, used_provider = self._invoke_tier_with_failover(
+            tier=initial_tier,
+            req=req,
+            failover_events=failover_events,
+        )
+
+        total_in = first_res.input_tokens
+        total_out = first_res.output_tokens
+        total_cost = first_res.cost_usd
+        total_latency = first_res.latency_ms
+        final_res = first_res
+
+        parsed, schema_valid, schema_err = parse_and_validate_json(
+            first_res.output_text, req.output_schema
+        )
+
+        escalated = False
+        escalation_reason: Optional[str] = None
+
+        # Automatic 1x escalation from fast tier to flagship tier on invalid JSON or jsonschema failure
+        if initial_tier == "fast" and not schema_valid and req.allow_escalation:
+            escalated = True
+            escalation_reason = schema_err or "fast_tier_schema_validation_failed"
+            final_tier = "flagship"
+            esc_res, used_provider = self._invoke_tier_with_failover(
+                tier="flagship",
+                req=req,
+                failover_events=failover_events,
+            )
+            total_in += esc_res.input_tokens
+            total_out += esc_res.output_tokens
+            total_cost = round(total_cost + esc_res.cost_usd, 7)
+            total_latency = round(total_latency + esc_res.latency_ms, 2)
+            final_res = esc_res
+            parsed, schema_valid, _ = parse_and_validate_json(
+                esc_res.output_text, req.output_schema
+            )
+
+        budget_snap = self.budget_store.get_budget(req.workflow_id)
+        budget_dict = budget_snap.to_dict() if budget_snap else {}
+        c_state = self.circuit_breakers.get(used_provider).state
+
+        otel_attrs = build_otel_attributes(
+            provider=used_provider,
+            model_id=final_res.model_id,
+            tier=final_tier,
+            category=req.task_type.value,
+            complexity_score=0.25 if final_tier == "fast" else 0.88,
+            input_tokens=total_in,
+            output_tokens=total_out,
+            cost_usd=total_cost,
+            latency_ms=total_latency,
+            quality_score=1.0 if schema_valid else 0.0,
+            fallback_triggered=len(failover_events) > 0,
+            budget_downgraded=False,
+            circuit_state=c_state,
+            escalated=escalated,
+            escalation_reason=escalation_reason,
+        )
+        lf_meta = build_langfuse_metadata(
+            trace_id=trace_id,
+            span_id=span_id,
+            workflow_id=req.workflow_id,
+            step_name=req.task_type.value,
+            model_id=final_res.model_id,
+            cost_usd=total_cost,
+            quality_score=1.0 if schema_valid else 0.0,
+            fallback_triggered=len(failover_events) > 0,
+            escalated=escalated,
+            provider=used_provider,
+            input_tokens=total_in,
+            output_tokens=total_out,
+            latency_ms=total_latency,
+        )
+
+        span = StepTraceSpan(
+            trace_id=trace_id,
+            span_id=span_id,
+            parent_span_id=None,
+            step_id=f"{req.workflow_id}-v1",
+            step_name=req.task_type.value,
+            category=req.task_type.value,
+            complexity_score=0.25 if final_tier == "fast" else 0.88,
+            assigned_tier=final_tier,
+            provider=used_provider,
+            model_id=final_res.model_id,
+            execution_mode=final_res.execution_mode,
+            input_tokens=total_in,
+            output_tokens=total_out,
+            latency_ms=total_latency,
+            cost_usd=total_cost,
+            quality_score=1.0 if schema_valid else 0.0,
+            fallback_triggered=len(failover_events) > 0,
+            budget_downgraded=False,
+            failover_events=failover_events,
+            otel_attributes=otel_attrs,
+            langfuse_metadata=lf_meta,
+            output_preview=final_res.output_text[:480],
+            escalated=escalated,
+            escalation_reason=escalation_reason,
+        )
+        self.trace_collector.record(span)
+
+        return StructuredRunResponse(
+            workflow_id=req.workflow_id,
+            trace_id=trace_id,
+            span_id=span_id,
+            task_type=req.task_type.value,
+            policy=req.policy,
+            initial_tier=initial_tier,
+            final_tier=final_tier,
+            provider=used_provider,
+            model_id=final_res.model_id,
+            execution_mode=final_res.execution_mode,
+            output_json=parsed,
+            raw_text=final_res.output_text,
+            schema_valid=schema_valid,
+            escalated=escalated,
+            escalation_reason=escalation_reason,
+            input_tokens=total_in,
+            output_tokens=total_out,
+            latency_ms=round(total_latency, 2),
+            cost_usd=round(total_cost, 7),
+            budget=budget_dict,
+            failover_events=failover_events,
+            otel_attributes=otel_attrs,
+            langfuse_metadata=lf_meta,
+        )
+
+    # ------------------------------------------------------------------
+    # Legacy /api/route & /api/failover-test Workflow Sandbox Compatibility
+    # ------------------------------------------------------------------
     def _resolve_target_tier(
         self, policy: RoutingPolicy, classified_tier: ModelTier
     ) -> ModelTier:
@@ -292,7 +524,6 @@ class FinOpsRouter:
         remaining_budget_usd: float,
         allow_downgrade: bool,
     ) -> Tuple[List[ModelSpec], bool]:
-        """Ensure the selected model chain respects the remaining USD budget cap."""
         primary = candidates[0]
         est_cost = primary.estimate_cost_usd(
             step.input_tokens, step.expected_output_tokens
@@ -306,7 +537,6 @@ class FinOpsRouter:
                 f"budget ${remaining_budget_usd:.6f}."
             )
 
-        # Downgrade to cheapest candidates that fit within remaining budget
         affordable = sorted(
             MODEL_CATALOG.values(),
             key=lambda m: m.estimate_cost_usd(
@@ -348,13 +578,12 @@ class FinOpsRouter:
         warning: Optional[str] = None
         spans: List[StepTraceSpan] = []
 
-        frontier_ref = MODEL_CATALOG["anthropic.claude-3-5-sonnet"]
+        frontier_ref = MODEL_CATALOG[BEDROCK_FLAGSHIP_MODEL_ID]
 
         for idx, step in enumerate(steps):
             complexity_score, classified_tier = classify_step_complexity(step)
             assigned_tier = self._resolve_target_tier(req.policy, classified_tier)
 
-            # Enforce hard token cap
             projected_tokens = step.input_tokens + step.expected_output_tokens
             if spent_tokens + projected_tokens > req.max_tokens:
                 warning = (
@@ -432,7 +661,6 @@ class FinOpsRouter:
                     f"${req.budget_cap_usd:.4f} cap."
                 )
 
-            # Execute with exponential-backoff retry + multi-provider circuit-breaker failover
             failover_events: List[FailoverEvent] = []
             backoff_total_ms = 0.0
             result = None
@@ -440,14 +668,14 @@ class FinOpsRouter:
             fallback_triggered = False
 
             for cand_idx, model in enumerate(candidates):
-                breaker = self.breakers[model.provider.value]
+                breaker = self.circuit_breakers.get(model.provider.value)
                 if not breaker.allow_request():
                     fallback_triggered = True
                     breaker.total_failovers += 1
                     failover_events.append(
                         FailoverEvent(
                             attempt=cand_idx + 1,
-                            provider=model.provider.value,
+                            provider=canonical_provider_key(model.provider.value),
                             model_id=model.model_id,
                             error_code=503,
                             backoff_ms=0.0,
@@ -458,9 +686,7 @@ class FinOpsRouter:
                     continue
 
                 adapter = self.adapters[model.provider]
-                # Try primary + 1 exponential-backoff retry before failing over to next provider
                 for retry_num in range(1, 3):
-                    # Standby open-weight pool on last candidate guarantees provisioned capacity
                     effective_429_rate = (
                         0.0
                         if (cand_idx == len(candidates) - 1 and retry_num == 2)
@@ -483,7 +709,7 @@ class FinOpsRouter:
                             fallback_triggered = True
                         break
                     except ProviderRateLimitError:
-                        c_state = breaker.record_429()
+                        c_state = breaker.record_error(status_code=429)
                         backoff_ms = round(
                             (65.0 * (2 ** (retry_num - 1))) + rng.uniform(8.0, 28.0),
                             1,
@@ -498,7 +724,7 @@ class FinOpsRouter:
                         failover_events.append(
                             FailoverEvent(
                                 attempt=retry_num,
-                                provider=model.provider.value,
+                                provider=canonical_provider_key(model.provider.value),
                                 model_id=model.model_id,
                                 error_code=429,
                                 backoff_ms=backoff_ms,
@@ -512,7 +738,6 @@ class FinOpsRouter:
                 if result is not None:
                     break
 
-            # Dedicated provisioned standby guarantees 100% burst recovery even if all breakers opened
             if result is None:
                 standby_model = MODEL_CATALOG["qwen3-32b"]
                 standby_adapter = self.adapters[standby_model.provider]
@@ -531,7 +756,7 @@ class FinOpsRouter:
                 failover_events.append(
                     FailoverEvent(
                         attempt=len(candidates) + 1,
-                        provider=standby_model.provider.value,
+                        provider=canonical_provider_key(standby_model.provider.value),
                         model_id=standby_model.model_id,
                         error_code=200,
                         backoff_ms=15.0,
@@ -564,7 +789,7 @@ class FinOpsRouter:
 
             span_id = new_span_id(trace_id, step.step_id, salt=idx)
             parent_span_id = spans[-1].span_id if spans else None
-            c_state = self.breakers[selected_model.provider.value].state
+            c_state = self.circuit_breakers.get(selected_model.provider.value).state
 
             span = StepTraceSpan(
                 trace_id=trace_id,
@@ -610,6 +835,10 @@ class FinOpsRouter:
                     cost_usd=result.cost_usd,
                     quality_score=quality_score,
                     fallback_triggered=fallback_triggered,
+                    provider=canonical_provider_key(selected_model.provider.value),
+                    input_tokens=result.input_tokens,
+                    output_tokens=result.output_tokens,
+                    latency_ms=step_latency,
                 ),
                 output_preview=result.output_text,
             )
@@ -642,8 +871,14 @@ class FinOpsRouter:
     def run_failover_stress_test(
         self, burst_requests: int = 20, simulated_429_rate: float = 0.65
     ) -> Dict[str, Any]:
-        """Inject a controlled 429 burst and verify circuit-breaker failover recovery."""
-        self.reset_circuit_breakers()
+        """Controlled fault-injection test: inject 429 burst on an isolated router instance
+        so synthetic chaos testing never pollutes live /v1/run circuit breakers."""
+        isolated = FinOpsRouter(
+            window_seconds=self.circuit_breakers.window_seconds,
+            min_calls=self.circuit_breakers.min_calls,
+            error_threshold=self.circuit_breakers.error_threshold,
+            cooldown_seconds=self.circuit_breakers.cooldown_seconds,
+        )
         recovered = 0
         total_429_events = 0
         circuit_open_skips = 0
@@ -664,7 +899,7 @@ class FinOpsRouter:
                 simulated_429_rate=simulated_429_rate,
                 seed=9000 + i,
             )
-            resp = self.route_workflow(req)
+            resp = isolated.route_workflow(req)
             if resp.status == "completed" and resp.failover_recovered:
                 recovered += 1
             total_failovers += resp.failover_count
@@ -681,6 +916,14 @@ class FinOpsRouter:
         latencies.sort()
         p95_idx = min(len(latencies) - 1, int(round(0.95 * (len(latencies) - 1))))
         return {
+            "test_type": "controlled_fault_injection",
+            "breaker_policy": {
+                "window_seconds": isolated.circuit_breakers.window_seconds,
+                "min_calls": isolated.circuit_breakers.min_calls,
+                "error_threshold": isolated.circuit_breakers.error_threshold,
+                "cooldown_seconds": isolated.circuit_breakers.cooldown_seconds,
+                "failover_order": ["bedrock", "vertex", "openai"],
+            },
             "burst_requests": burst_requests,
             "simulated_429_rate": simulated_429_rate,
             "recovered_requests": recovered,
@@ -690,11 +933,11 @@ class FinOpsRouter:
             "steps_with_failover": total_failovers,
             "p95_latency_ms": round(latencies[p95_idx], 2) if latencies else 0.0,
             "provider_distribution": provider_hits,
-            "circuit_breakers": self.get_circuit_snapshot(),
+            "circuit_breakers": isolated.get_circuit_snapshot(),
         }
 
     def get_circuit_snapshot(self) -> Dict[str, Any]:
-        return {k: v.snapshot() for k, v in self.breakers.items()}
+        return self.circuit_breakers.snapshot()
 
     @staticmethod
     def _calc_savings_pct(baseline: float, actual: float) -> float:

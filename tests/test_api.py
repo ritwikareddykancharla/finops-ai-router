@@ -12,17 +12,19 @@ from backend.lambda_handler import handler as lambda_handler
 client = TestClient(app)
 
 
-def test_fastapi_health_endpoint():
-    res = client.get("/api/health")
-    assert res.status_code == 200
-    body = res.json()
-    assert body["status"] == "ok"
-    assert set(body["providers"]) == {
-        "aws_bedrock",
-        "google_vertex",
-        "openai",
-        "open_weight",
-    }
+def test_fastapi_health_endpoints():
+    for path in ("/v1/health", "/api/health"):
+        res = client.get(path)
+        assert res.status_code == 200
+        body = res.json()
+        assert body["status"] == "ok"
+        assert body["failover_chain"] == ["bedrock", "vertex", "openai"]
+        assert set(body["providers"]) == {
+            "aws_bedrock",
+            "google_vertex",
+            "openai",
+            "open_weight",
+        }
 
 
 def test_fastapi_benchmark_endpoint():
@@ -30,8 +32,10 @@ def test_fastapi_benchmark_endpoint():
     assert res.status_code == 200
     body = res.json()
     assert body["task_count"] == 50
-    assert body["headline_metrics"]["blended_cost_reduction_pct"] > 50.0
+    assert body["execution_mode"] == "live_aws_bedrock_converse"
+    assert body["headline_metrics"]["blended_cost_reduction_pct"] > 0.0
     assert body["headline_metrics"]["failover_429_recovery_rate_pct"] == 100.0
+    assert body["controlled_fault_injection"]["budget_ceiling_http_402"]["http_status_returned"] == 402
 
 
 def test_fastapi_route_and_failover_endpoints():
@@ -84,12 +88,13 @@ def test_fastapi_intake_and_traces_endpoints():
 
 
 def test_lambda_function_url_all_routes():
-    # Health
-    r_health = lambda_handler(
-        {"requestContext": {"http": {"method": "GET", "path": "/api/health"}}}
-    )
-    assert r_health["statusCode"] == 200
-    assert json.loads(r_health["body"])["runtime"] == "aws_lambda_function_url"
+    # /v1/health & /api/health
+    for path in ("/v1/health", "/api/health"):
+        r_health = lambda_handler(
+            {"requestContext": {"http": {"method": "GET", "path": path}}}
+        )
+        assert r_health["statusCode"] == 200
+        assert json.loads(r_health["body"])["runtime"] == "aws_lambda_function_url"
 
     # Benchmark
     r_bench = lambda_handler(

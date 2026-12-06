@@ -37,7 +37,7 @@ if ! aws iam get-role --role-name "$ROLE_NAME" >/dev/null 2>&1; then
 fi
 ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}"
 
-# 2. Package lightweight stdlib + boto3 Lambda zip (backend/ + benchmarks/results.json)
+# 2. Package Python 3.12 Lambda deployment archive (backend/ + benchmarks/results.json)
 TMP_ZIP="/tmp/finops_router_lambda.zip"
 rm -f "$TMP_ZIP"
 (cd "$REPO_ROOT" && zip -qr "$TMP_ZIP" backend benchmarks/results.json -x "*/__pycache__/*" "*.pyc")

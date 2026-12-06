@@ -27,7 +27,7 @@ locals {
   }
 }
 
-# 1. DynamoDB Hard Per-Workflow Budget Ledger
+# 1. Per-Workflow Budget & Audit Ledger (DynamoDB companion alongside PostgreSQL workflow_budgets)
 resource "aws_dynamodb_table" "workflow_budgets" {
   name         = "${var.project_prefix}-workflow-budgets-${var.environment}"
   billing_mode = "PAY_PER_REQUEST"
@@ -60,7 +60,7 @@ resource "aws_dynamodb_table" "workflow_budgets" {
   tags = local.common_tags
 }
 
-# 2. Least-Privilege IAM Role for Lambda + Bedrock Converse + DynamoDB
+# 2. Least-Privilege IAM Role for Lambda + AWS Bedrock Converse + Budget Ledger
 resource "aws_iam_role" "lambda_exec" {
   name = "${var.project_prefix}-lambda-role"
 
@@ -111,7 +111,7 @@ resource "aws_iam_role_policy" "bedrock_and_budget_ledger" {
   })
 }
 
-# 3. Lightweight Lambda Function URL (stdlib + boto3)
+# 3. Serverless Gateway Origin (Python 3.12 Lambda Function URL)
 data "archive_file" "lambda_bundle" {
   type        = "zip"
   output_path = "${path.module}/build/finops_router_lambda.zip"
@@ -134,9 +134,10 @@ resource "aws_lambda_function" "api_origin" {
 
   environment {
     variables = {
-      FINOPS_BUDGET_TABLE   = aws_dynamodb_table.workflow_budgets.name
-      FINOPS_LIVE_BEDROCK   = var.enable_live_bedrock ? "1" : "0"
-      FINOPS_BEDROCK_MODEL  = var.bedrock_lightweight_model
+      FINOPS_BUDGET_TABLE          = aws_dynamodb_table.workflow_budgets.name
+      FINOPS_LIVE_BEDROCK          = var.enable_live_bedrock ? "1" : "0"
+      FINOPS_BEDROCK_FAST_MODEL    = "us.amazon.nova-lite-v1:0"
+      FINOPS_BEDROCK_FLAGSHIP_MODEL = "us.anthropic.claude-sonnet-4-6"
     }
   }
 
@@ -157,14 +158,14 @@ resource "aws_lambda_permission" "public_url_invoke" {
 }
 
 resource "aws_lambda_permission" "public_fn_invoke_via_url" {
-  statement_id           = "PublicFnInvokeViaUrl"
-  action                 = "lambda:InvokeFunction"
-  function_name          = aws_lambda_function.api_origin.function_name
-  principal              = "*"
+  statement_id             = "PublicFnInvokeViaUrl"
+  action                   = "lambda:InvokeFunction"
+  function_name            = aws_lambda_function.api_origin.function_name
+  principal                = "*"
   invoked_via_function_url = true
 }
 
-# 4. Private S3 Origin for Ocean Create UI Pro Static Assets
+# 4. Private S3 Origin for Static Web Assets (Served via CloudFront OAC)
 resource "aws_s3_bucket" "frontend" {
   bucket = local.bucket_name
   tags   = local.common_tags
@@ -188,7 +189,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "frontend" {
   }
 }
 
-# 5. CloudFront OAC + Distribution routing / -> S3 and /api/* -> Lambda URL
+# 5. CloudFront OAC + Distribution routing / -> S3, /v1/* and /api/* -> Lambda API Origin
 resource "aws_cloudfront_origin_access_control" "web_oac" {
   name                              = "${var.project_prefix}-oac"
   description                       = "SigV4 OAC for FinOps AI Router private S3 origin"
@@ -228,6 +229,17 @@ resource "aws_cloudfront_distribution" "web" {
     cached_methods         = ["GET", "HEAD"]
     compress               = true
     cache_policy_id        = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+  }
+
+  ordered_cache_behavior {
+    path_pattern             = "/v1/*"
+    target_origin_id         = "LambdaApiOrigin"
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods           = ["GET", "HEAD"]
+    compress                 = true
+    cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+    origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac"
   }
 
   ordered_cache_behavior {

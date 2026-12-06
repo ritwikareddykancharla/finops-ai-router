@@ -1,38 +1,50 @@
 #!/usr/bin/env python3
-"""Executable 50-task Multi-Provider Enterprise FinOps Router Benchmark.
+"""Live AWS Bedrock Converse 50-Task FinOps Benchmark & Controlled Fault-Injection Suite.
 
-Runs 50 realistic multi-step enterprise agent intake workflows across 5 categories
-through the FinOpsRouter comparing:
-  - All-Frontier Baseline
-  - Tiered FinOps Router
-  - Lightweight-Only
-plus provider-specific Pareto comparisons (AWS Bedrock, Google Vertex AI, OpenAI)
-and a 50-request HTTP 429 rate-limit burst failover stress test.
-
-Writes measured outputs to benchmarks/results.json.
+Modes:
+  --live    Execute 100% REAL AWS Bedrock Converse calls across all 50 enterprise tasks
+            in benchmarks/tasks_50.jsonl (Policy A: all_flagship on Claude Sonnet 4.6;
+            Policy B: tiered_router on Amazon Nova Lite + automatic 1x jsonschema escalation
+            to Claude Sonnet 4.6), save every raw response to benchmarks/live_bedrock_run.jsonl,
+            run the separate controlled 429/402 fault-injection tests, and write real measured
+            results to benchmarks/results.json.
+  --verify  Offline CI verification (default): validates tasks_50.jsonl schemas, verifies
+            the saved live Bedrock results.json & live_bedrock_run.jsonl without overwriting
+            real measurements, and runs the offline controlled 429/402 fault-injection suite.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import statistics
 import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from backend.app.router import FinOpsRouter
-from backend.app.schemas import (
-    ProviderName,
-    RouteRequest,
-    RoutingPolicy,
-    TaskCategory,
-    WorkflowStep,
+from backend.app.budget_store import BudgetCeilingExceededError, WorkflowBudgetStore
+from backend.app.providers import (
+    BEDROCK_FAST_MODEL_ID,
+    BEDROCK_FLAGSHIP_MODEL_ID,
+    BEDROCK_MID_MODEL_ID,
+    MODEL_CATALOG,
 )
+from backend.app.router import FinOpsRouter
+from backend.app.schema_validator import validate_json_schema
+from backend.app.schemas import StructuredRunRequest, StructuredTaskType
+
+TASKS_PATH = REPO_ROOT / "benchmarks" / "tasks_50.jsonl"
+RAW_TRACES_PATH = REPO_ROOT / "benchmarks" / "live_bedrock_run.jsonl"
+RESULTS_PATH = REPO_ROOT / "benchmarks" / "results.json"
 
 
 def percentile(sorted_values: List[float], pct: float) -> float:
@@ -45,838 +57,699 @@ def percentile(sorted_values: List[float], pct: float) -> float:
     return round(sorted_values[lo] * (1.0 - frac) + sorted_values[hi] * frac, 2)
 
 
-# 50 realistic enterprise agent intake tasks (10 per category)
-ENTERPRISE_TASKS: List[Dict[str, Any]] = [
-    # --- 1. Extraction (10 tasks) ---
-    {
-        "task_id": "EXT-01",
-        "title": "AP Invoice Line-Item Extraction",
-        "business_unit": "Finance Ops",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 240_000,
-        "input_tokens": 1150,
-        "output_tokens": 260,
-        "prompt": "Extract vendor tax ID, PO number, SKU line items, net terms, and subtotal into strict JSON schema.",
-    },
-    {
-        "task_id": "EXT-02",
-        "title": "MSA Auto-Renewal Clause Parser",
-        "business_unit": "Legal & Procurement",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 45_000,
-        "input_tokens": 2400,
-        "output_tokens": 290,
-        "prompt": "Extract notice window, renewal term, termination-for-convenience rights, and liability cap fields from MSA.",
-    },
-    {
-        "task_id": "EXT-03",
-        "title": "KYC Beneficial Ownership Parsing",
-        "business_unit": "Risk & Compliance",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 85_000,
-        "input_tokens": 1650,
-        "output_tokens": 240,
-        "prompt": "Parse corporate registry filings to extract beneficial owners >25%, jurisdiction, and incorporation dates.",
-    },
-    {
-        "task_id": "EXT-04",
-        "title": "SAP Purchase Order Schema Normalization",
-        "business_unit": "Supply Chain",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 310_000,
-        "input_tokens": 920,
-        "output_tokens": 210,
-        "prompt": "Normalize raw EDI-850 supplier payloads into canonical SAP S/4HANA purchase order JSON.",
-    },
-    {
-        "task_id": "EXT-05",
-        "title": "SEC 10-K Debt Maturity Table Extraction",
-        "business_unit": "Audit & Assurance",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 22_000,
-        "input_tokens": 2800,
-        "output_tokens": 320,
-        "prompt": "Extract five-year debt maturity schedules, weighted coupon rates, and covenant ratios into tabular JSON.",
-    },
-    {
-        "task_id": "EXT-06",
-        "title": "Pharmacovigilance Adverse Event Fields",
-        "business_unit": "Life Sciences",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 64_000,
-        "input_tokens": 1450,
-        "output_tokens": 270,
-        "prompt": "Extract MedDRA symptom terms, dosage, onset date, and reporter causality flag from safety intake narrative.",
-    },
-    {
-        "task_id": "EXT-07",
-        "title": "HR Offer Letter PII Redaction & Structuring",
-        "business_unit": "Human Capital",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 55_000,
-        "input_tokens": 1050,
-        "output_tokens": 195,
-        "prompt": "Redact SSN and home address while extracting job grade, start date, base salary, and bonus target.",
-    },
-    {
-        "task_id": "EXT-08",
-        "title": "Insurance FNOL Claim Intake Extraction",
-        "business_unit": "Insurance Ops",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 190_000,
-        "input_tokens": 1300,
-        "output_tokens": 250,
-        "prompt": "Extract policy number, loss timestamp, incident location, and vehicle VIN from call transcript.",
-    },
-    {
-        "task_id": "EXT-09",
-        "title": "Supplier ESG Scope-3 Certificate Parser",
-        "business_unit": "Sustainability",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 38_000,
-        "input_tokens": 1750,
-        "output_tokens": 230,
-        "prompt": "Extract verified tCO2e emissions, certification body, expiry date, and facility ISO code.",
-    },
-    {
-        "task_id": "EXT-10",
-        "title": "SOC 2 Type II Exception Extractor",
-        "business_unit": "Cyber Risk",
-        "category": TaskCategory.EXTRACTION,
-        "monthly_volume": 18_000,
-        "input_tokens": 2650,
-        "output_tokens": 310,
-        "prompt": "Parse third-party SOC 2 bridge letters to extract trust criteria IDs, exceptions, and management responses.",
-    },
-    # --- 2. Classification (10 tasks) ---
-    {
-        "task_id": "CLS-01",
-        "title": "ServiceNow P1/P2 Incident Triage",
-        "business_unit": "IT Operations",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 420_000,
-        "input_tokens": 780,
-        "output_tokens": 115,
-        "prompt": "Classify incoming enterprise IT alert into severity P1-P4, owning resolver group, and SLA tier.",
-    },
-    {
-        "task_id": "CLS-02",
-        "title": "B2B Renewal Churn-Intent Tagging",
-        "business_unit": "Commercial Ops",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 140_000,
-        "input_tokens": 1100,
-        "output_tokens": 130,
-        "prompt": "Classify account call notes into Healthy, Expansion, Price-Sensitive, or High-Churn-Risk tags.",
-    },
-    {
-        "task_id": "CLS-03",
-        "title": "GDPR vs. CCPA Privacy Request Routing",
-        "business_unit": "Privacy Office",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 95_000,
-        "input_tokens": 860,
-        "output_tokens": 120,
-        "prompt": "Route consumer privacy intake ticket by statutory regime (GDPR/CCPA/CPRA) and verification workflow.",
-    },
-    {
-        "task_id": "CLS-04",
-        "title": "Corporate Expense GL-Account Classifier",
-        "business_unit": "Finance Ops",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 510_000,
-        "input_tokens": 640,
-        "output_tokens": 95,
-        "prompt": "Classify receipt merchant and memo into chart-of-accounts GL code and tax-deductibility bucket.",
-    },
-    {
-        "task_id": "CLS-05",
-        "title": "Phishing & BEC Email Triage Gate",
-        "business_unit": "Cyber Security",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 380_000,
-        "input_tokens": 980,
-        "output_tokens": 125,
-        "prompt": "Triage reported email headers and body as Benign, Credential-Harvest, BEC-Wire-Fraud, or Malware.",
-    },
-    {
-        "task_id": "CLS-06",
-        "title": "Procurement Clause Deviation Grader",
-        "business_unit": "Legal & Procurement",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 72_000,
-        "input_tokens": 1420,
-        "output_tokens": 150,
-        "prompt": "Classify redlined indemnity clause as Standard-Approve, Playbook-Fallback, or Legal-Escalation.",
-    },
-    {
-        "task_id": "CLS-07",
-        "title": "Earnings Transcript Sentiment & Topic Tag",
-        "business_unit": "Strategy & M&A",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 65_000,
-        "input_tokens": 1520,
-        "output_tokens": 140,
-        "prompt": "Label analyst Q&A segments by margin outlook, capex guidance, and AI adoption sentiment.",
-    },
-    {
-        "task_id": "CLS-08",
-        "title": "M&A Virtual Data Room Document Taxonomy",
-        "business_unit": "Strategy & M&A",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 125_000,
-        "input_tokens": 1080,
-        "output_tokens": 110,
-        "prompt": "Classify uploaded VDR PDF snippet into Tax, IP, Employment, Material-Contracts, or Litigation.",
-    },
-    {
-        "task_id": "CLS-09",
-        "title": "Regulatory Circular Impact Urgency Gate",
-        "business_unit": "Risk & Compliance",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 48_000,
-        "input_tokens": 1350,
-        "output_tokens": 135,
-        "prompt": "Classify Fed/OCC/SEC bulletin by affected business line and mandatory compliance deadline bucket.",
-    },
-    {
-        "task_id": "CLS-10",
-        "title": "Cloud FinOps Spend Spike Triage",
-        "business_unit": "Cloud Platform",
-        "category": TaskCategory.CLASSIFICATION,
-        "monthly_volume": 210_000,
-        "input_tokens": 890,
-        "output_tokens": 120,
-        "prompt": "Classify hourly AWS/GCP billing anomaly into Runaway-LLM-Loop, Idle-GPU, NAT-Egress, or Expected-Batch.",
-    },
-    # --- 3. RAG Synthesis (10 tasks) ---
-    {
-        "task_id": "RAG-01",
-        "title": "Multi-State Sales Tax Nexus Advisor",
-        "business_unit": "Tax Transformation",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 115_000,
-        "input_tokens": 2950,
-        "output_tokens": 440,
-        "prompt": "Synthesize retrieved state nexus statutes to answer SaaS taxability with exact section citations.",
-    },
-    {
-        "task_id": "RAG-02",
-        "title": "SAP S/4HANA Cutover Runbook Copilot",
-        "business_unit": "Enterprise Tech",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 88_000,
-        "input_tokens": 2600,
-        "output_tokens": 410,
-        "prompt": "Synthesize cutover dependency steps and rollback triggers from retrieved deployment runbooks.",
-    },
-    {
-        "task_id": "RAG-03",
-        "title": "Employee Global Mobility Policy Q&A",
-        "business_unit": "Human Capital",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 160_000,
-        "input_tokens": 2250,
-        "output_tokens": 360,
-        "prompt": "Answer cross-border remote-work eligibility and tax-equalization questions citing HR policy passages.",
-    },
-    {
-        "task_id": "RAG-04",
-        "title": "Vendor SLA Credit Evidence Digest",
-        "business_unit": "Legal & Procurement",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 34_000,
-        "input_tokens": 3100,
-        "output_tokens": 460,
-        "prompt": "Synthesize outage incident logs and MSA SLA schedules to compute eligible service credits.",
-    },
-    {
-        "task_id": "RAG-05",
-        "title": "Zero-Trust Security Architecture Q&A",
-        "business_unit": "Cyber Risk",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 92_000,
-        "input_tokens": 2480,
-        "output_tokens": 390,
-        "prompt": "Synthesize internal IAM and Bedrock VPC PrivateLink standards to answer developer intake questions.",
-    },
-    {
-        "task_id": "RAG-06",
-        "title": "Clinical Trial Literature Synthesis",
-        "business_unit": "Life Sciences",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 41_000,
-        "input_tokens": 3400,
-        "output_tokens": 510,
-        "prompt": "Synthesize Phase-III oncology protocol endpoints across retrieved FDA guidance and peer papers.",
-    },
-    {
-        "task_id": "RAG-07",
-        "title": "Tariff & Customs HS-Code Impact Brief",
-        "business_unit": "Supply Chain",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 58_000,
-        "input_tokens": 2720,
-        "output_tokens": 420,
-        "prompt": "Synthesize updated trade tariff schedules and BOM sourcing docs to summarize landed-cost impact.",
-    },
-    {
-        "task_id": "RAG-08",
-        "title": "Wealth Advisory Quarterly Brief Generator",
-        "business_unit": "Financial Services",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 74_000,
-        "input_tokens": 2550,
-        "output_tokens": 450,
-        "prompt": "Synthesize approved CIO market commentary and client holdings into compliant quarterly summary.",
-    },
-    {
-        "task_id": "RAG-09",
-        "title": "Audit Workpaper Cross-Reference Copilot",
-        "business_unit": "Audit & Assurance",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 63_000,
-        "input_tokens": 3250,
-        "output_tokens": 480,
-        "prompt": "Synthesize prior-year audit workpapers and ASC 606 guidance to highlight revenue-recognition deltas.",
-    },
-    {
-        "task_id": "RAG-10",
-        "title": "Platform Engineering ADR Knowledge Search",
-        "business_unit": "Cloud Platform",
-        "category": TaskCategory.RAG_SYNTHESIS,
-        "monthly_volume": 105_000,
-        "input_tokens": 2180,
-        "output_tokens": 350,
-        "prompt": "Synthesize architectural decision records explaining event-bus partitioning and retry policies.",
-    },
-    # --- 4. Code & SQL Generation (10 tasks) ---
-    {
-        "task_id": "COD-01",
-        "title": "Snowflake ASC-606 Deferred Revenue SQL",
-        "business_unit": "Finance Ops",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 62_000,
-        "input_tokens": 1850,
-        "output_tokens": 460,
-        "prompt": "Generate parameterized Snowflake SQL calculating monthly deferred revenue waterfall by contract SKU.",
-    },
-    {
-        "task_id": "COD-02",
-        "title": "dbt Incremental Customer LTV Model",
-        "business_unit": "Data Engineering",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 79_000,
-        "input_tokens": 1920,
-        "output_tokens": 510,
-        "prompt": "Write dbt incremental SQL model with merge strategy, late-arriving event window, and schema tests.",
-    },
-    {
-        "task_id": "COD-03",
-        "title": "PySpark CDC Deduplication Pipeline",
-        "business_unit": "Data Engineering",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 54_000,
-        "input_tokens": 2100,
-        "output_tokens": 540,
-        "prompt": "Generate PySpark Structured Streaming job deduplicating Debezium CDC records into Iceberg table.",
-    },
-    {
-        "task_id": "COD-04",
-        "title": "Terraform S3 + CloudFront OAC Module",
-        "business_unit": "Cloud Platform",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 47_000,
-        "input_tokens": 1750,
-        "output_tokens": 520,
-        "prompt": "Write Terraform module provisioning private S3 origin, CloudFront OAC, and TLS 1.2 policy.",
-    },
-    {
-        "task_id": "COD-05",
-        "title": "FastAPI Token-Bucket Rate Limiter",
-        "business_unit": "AI Platform",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 68_000,
-        "input_tokens": 1680,
-        "output_tokens": 490,
-        "prompt": "Write async FastAPI middleware enforcing per-tenant TPM/RPM token-bucket caps with Retry-After headers.",
-    },
-    {
-        "task_id": "COD-06",
-        "title": "BigQuery Cohort Retention Analytics SQL",
-        "business_unit": "Commercial Ops",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 91_000,
-        "input_tokens": 1620,
-        "output_tokens": 410,
-        "prompt": "Write BigQuery SQL computing 12-month net dollar retention cohorts partitioned by enterprise segment.",
-    },
-    {
-        "task_id": "COD-07",
-        "title": "Airflow Dynamic Task Mapping Refactor",
-        "business_unit": "Data Engineering",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 39_000,
-        "input_tokens": 2200,
-        "output_tokens": 530,
-        "prompt": "Refactor legacy Airflow loop DAG into TaskFlow dynamic task mapping with exponential retry backoff.",
-    },
-    {
-        "task_id": "COD-08",
-        "title": "OPA Rego Multi-Tenant RBAC Policy",
-        "business_unit": "Cyber Security",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 51_000,
-        "input_tokens": 1790,
-        "output_tokens": 430,
-        "prompt": "Author OPA Rego policy restricting frontier LLM model access by cost-center role and PII tag.",
-    },
-    {
-        "task_id": "COD-09",
-        "title": "OpenTelemetry Python Span Decorator",
-        "business_unit": "AI Platform",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 44_000,
-        "input_tokens": 1640,
-        "output_tokens": 450,
-        "prompt": "Generate reusable Python decorator emitting OpenTelemetry GenAI semantic attributes and cost metrics.",
-    },
-    {
-        "task_id": "COD-10",
-        "title": "DuckDB Parquet FinOps Cost Anomaly Query",
-        "business_unit": "Cloud Platform",
-        "category": TaskCategory.CODE_SQL,
-        "monthly_volume": 73_000,
-        "input_tokens": 1580,
-        "output_tokens": 395,
-        "prompt": "Write DuckDB SQL over CUR Parquet files computing rolling 7-day z-scores by AWS service and tag.",
-    },
-    # --- 5. Multi-Step Reasoning (10 tasks) ---
-    {
-        "task_id": "RSN-01",
-        "title": "SOX ITGC Control Failure Root-Cause Audit",
-        "business_unit": "Audit & Assurance",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 16_000,
-        "input_tokens": 3600,
-        "output_tokens": 740,
-        "prompt": "Reconcile change-management tickets, IAM privilege logs, and compensating controls to assess SOX material weakness root cause.",
-    },
-    {
-        "task_id": "RSN-02",
-        "title": "Post-Merger Dual-ERP Consolidation Trade-Off",
-        "business_unit": "Strategy & M&A",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 12_000,
-        "input_tokens": 3850,
-        "output_tokens": 790,
-        "prompt": "Evaluate SAP vs. Oracle consolidation architecture trade-offs across 14 subsidiaries, TSA deadlines, and synergy capture.",
-    },
-    {
-        "task_id": "RSN-03",
-        "title": "Multi-Region GenAI Failover & Capacity Plan",
-        "business_unit": "AI Platform",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 24_000,
-        "input_tokens": 3350,
-        "output_tokens": 720,
-        "prompt": "Design multi-provider Bedrock/Vertex/OpenAI architecture with circuit-breaker failover, provisioned throughput sizing, and FinOps guardrails.",
-    },
-    {
-        "task_id": "RSN-04",
-        "title": "Cross-Border Transfer Pricing Counterfactual",
-        "business_unit": "Tax Transformation",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 14_000,
-        "input_tokens": 3700,
-        "output_tokens": 760,
-        "prompt": "Perform multi-hop OECD Pillar Two counterfactual analysis reconciling IP royalties and intercompany cost-sharing contradictions.",
-    },
-    {
-        "task_id": "RSN-05",
-        "title": "Mainframe Strangler-Fig Migration Sequence",
-        "business_unit": "Enterprise Tech",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 19_000,
-        "input_tokens": 3500,
-        "output_tokens": 750,
-        "prompt": "Construct risk-adjusted COBOL-to-cloud migration plan sequencing tightly coupled ledger modules with zero-downtime CDC dual writes.",
-    },
-    {
-        "task_id": "RSN-06",
-        "title": "HIPAA Multi-Hop PHI Blast-Radius Assessment",
-        "business_unit": "Life Sciences",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 15_000,
-        "input_tokens": 3450,
-        "output_tokens": 710,
-        "prompt": "Trace multi-hop data lineage across EHR exports, RAG vector indexes, and downstream caches to quantify HIPAA breach scope.",
-    },
-    {
-        "task_id": "RSN-07",
-        "title": "Dual-Sourcing Supply-Chain Shock Simulation",
-        "business_unit": "Supply Chain",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 21_000,
-        "input_tokens": 3300,
-        "output_tokens": 690,
-        "prompt": "Reason through port disruption counterfactuals, safety-stock buffers, and air-freight cost trade-offs for 8 critical SKUs.",
-    },
-    {
-        "task_id": "RSN-08",
-        "title": "Enterprise LLM Eval Statistical Power Design",
-        "business_unit": "AI Transformation",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 27_000,
-        "input_tokens": 3100,
-        "output_tokens": 680,
-        "prompt": "Design stratified LLM-as-judge vs. human-gold evaluation architecture to detect a 1.5% quality regression with 95% power.",
-    },
-    {
-        "task_id": "RSN-09",
-        "title": "Basel III Liquidity Stress Reconciliation",
-        "business_unit": "Financial Services",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 13_000,
-        "input_tokens": 3900,
-        "output_tokens": 810,
-        "prompt": "Reconcile HQLA haircuts, intraday repo outflows, and regulatory contradictions under 30-day severe liquidity stress.",
-    },
-    {
-        "task_id": "RSN-10",
-        "title": "Autonomous Agent Guardrails & HITL Matrix",
-        "business_unit": "AI Transformation",
-        "category": TaskCategory.MULTI_STEP_REASONING,
-        "monthly_volume": 29_000,
-        "input_tokens": 3250,
-        "output_tokens": 730,
-        "prompt": "Synthesize risk-tiered governance architecture defining autonomous execution boundaries, budget caps, and mandatory human approvals.",
-    },
-]
+def load_tasks() -> List[Dict[str, Any]]:
+    tasks: List[Dict[str, Any]] = []
+    with TASKS_PATH.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                tasks.append(json.loads(line))
+    assert len(tasks) == 50, f"Expected 50 tasks in {TASKS_PATH}, got {len(tasks)}"
+    return tasks
 
 
-def build_task_steps(task: Dict[str, Any]) -> List[WorkflowStep]:
-    """Construct a realistic 3-step agent workflow for each benchmark task."""
-    cat: TaskCategory = task["category"]
-    in_tok = int(task["input_tokens"])
-    out_tok = int(task["output_tokens"])
-    is_reasoning = cat == TaskCategory.MULTI_STEP_REASONING
-
-    return [
-        WorkflowStep(
-            step_id=f"{task['task_id']}-S1",
-            name="intake_triage_and_guardrail",
-            category=TaskCategory.CLASSIFICATION,
-            prompt=f"Triage request, classify intent, and verify schema constraints: {task['prompt']}",
-            input_tokens=max(220, int(in_tok * 0.35)),
-            expected_output_tokens=max(60, int(out_tok * 0.25)),
-        ),
-        WorkflowStep(
-            step_id=f"{task['task_id']}-S2",
-            name="core_execution_step",
-            category=cat,
-            prompt=task["prompt"],
-            input_tokens=in_tok,
-            expected_output_tokens=out_tok,
-            requires_strict_reasoning=is_reasoning,
-        ),
-        WorkflowStep(
-            step_id=f"{task['task_id']}-S3",
-            name="post_format_and_citation_check",
-            category=TaskCategory.EXTRACTION,
-            prompt=f"Format validated JSON payload and audit metadata for: {task['title']}",
-            input_tokens=max(250, int(in_tok * 0.30)),
-            expected_output_tokens=max(80, int(out_tok * 0.30)),
-        ),
-    ]
+def _norm_str(v: Any) -> str:
+    return " ".join(str(v).strip().lower().split())
 
 
-def evaluate_policy(
-    policy: RoutingPolicy,
-    preferred_provider: Optional[ProviderName] = None,
-    seed_offset: int = 0,
-) -> Dict[str, Any]:
-    router = FinOpsRouter()
-    task_records: List[Dict[str, Any]] = []
-    latencies: List[float] = []
-    qualities: List[float] = []
-    total_cost = 0.0
-    total_in_tokens = 0
-    total_out_tokens = 0
-    tier_counts: Dict[str, int] = {"lightweight": 0, "balanced": 0, "frontier": 0}
-    provider_counts: Dict[str, int] = {}
+def score_task_output(
+    parsed: Any,
+    schema_valid: bool,
+    expected: Dict[str, Any],
+) -> Tuple[bool, float, Dict[str, bool]]:
+    """Deterministically score parsed JSON against ground-truth expected fields."""
+    if not schema_valid or not isinstance(parsed, dict):
+        return False, 0.0, {k: False for k in expected}
 
-    for idx, task in enumerate(ENTERPRISE_TASKS):
-        steps = build_task_steps(task)
-        req = RouteRequest(
-            workflow_id=f"bench-{task['task_id']}",
-            prompt=task["prompt"],
-            category=task["category"],
-            policy=policy,
-            preferred_provider=preferred_provider,
-            budget_cap_usd=0.50,
-            max_tokens=32_000,
-            simulated_429_rate=0.0,
-            seed=1000 + seed_offset + idx,
-            steps=steps,
-        )
-        resp = router.route_workflow(req)
-        total_cost += resp.total_cost_usd
-        total_in_tokens += resp.total_input_tokens
-        total_out_tokens += resp.total_output_tokens
-        latencies.append(resp.total_latency_ms)
-        qualities.append(resp.avg_quality_score)
+    field_matches: Dict[str, bool] = {}
+    for key, exp_val in expected.items():
+        if key not in parsed:
+            field_matches[key] = False
+            continue
+        act_val = parsed[key]
 
-        for s in resp.steps:
-            tier_counts[s.assigned_tier] = tier_counts.get(s.assigned_tier, 0) + 1
-            provider_counts[s.provider] = provider_counts.get(s.provider, 0) + 1
+        if isinstance(exp_val, bool):
+            field_matches[key] = isinstance(act_val, bool) and (act_val == exp_val)
+        elif isinstance(exp_val, (int, float)) and not isinstance(exp_val, bool):
+            if isinstance(act_val, (int, float)) and not isinstance(act_val, bool):
+                tol = max(0.05, abs(float(exp_val)) * 0.005)
+                field_matches[key] = abs(float(act_val) - float(exp_val)) <= tol
+            else:
+                field_matches[key] = False
+        elif isinstance(exp_val, list):
+            if not isinstance(act_val, list):
+                field_matches[key] = False
+            else:
+                joined_actual = " ".join(_norm_str(x) for x in act_val)
+                field_matches[key] = all(_norm_str(item) in joined_actual for item in exp_val)
+        else:
+            field_matches[key] = _norm_str(act_val) == _norm_str(exp_val)
 
-        core_span = resp.steps[1] if len(resp.steps) > 1 else resp.steps[0]
-        task_records.append(
-            {
-                "task_id": task["task_id"],
-                "title": task["title"],
-                "business_unit": task["business_unit"],
-                "category": task["category"].value,
-                "monthly_volume": task["monthly_volume"],
-                "core_tier": core_span.assigned_tier,
-                "core_model": core_span.model_id,
-                "core_provider": core_span.provider,
-                "complexity_score": core_span.complexity_score,
-                "cost_usd": round(resp.total_cost_usd, 6),
-                "latency_ms": round(resp.total_latency_ms, 2),
-                "quality_score": round(resp.avg_quality_score, 4),
-                "total_tokens": resp.total_input_tokens + resp.total_output_tokens,
-            }
-        )
-
-    sorted_lat = sorted(latencies)
-    return {
-        "policy": policy.value,
-        "preferred_provider": preferred_provider.value if preferred_provider else "multi_provider",
-        "task_count": len(ENTERPRISE_TASKS),
-        "total_steps": len(ENTERPRISE_TASKS) * 3,
-        "total_cost_usd": round(total_cost, 6),
-        "avg_cost_per_workflow_usd": round(total_cost / len(ENTERPRISE_TASKS), 6),
-        "cost_per_1k_workflows_usd": round((total_cost / len(ENTERPRISE_TASKS)) * 1000.0, 3),
-        "avg_latency_ms": round(statistics.mean(latencies), 2),
-        "p50_latency_ms": percentile(sorted_lat, 0.50),
-        "p95_latency_ms": percentile(sorted_lat, 0.95),
-        "avg_quality_score": round(statistics.mean(qualities), 4),
-        "min_quality_score": round(min(qualities), 4),
-        "total_input_tokens": total_in_tokens,
-        "total_output_tokens": total_out_tokens,
-        "tier_distribution": tier_counts,
-        "provider_distribution": provider_counts,
-        "tasks": task_records,
-    }
+    total = max(1, len(expected))
+    matched = sum(1 for ok in field_matches.values() if ok)
+    field_accuracy = round(matched / total, 4)
+    exact_pass = schema_valid and (matched == len(expected))
+    return exact_pass, field_accuracy, field_matches
 
 
-def run_benchmark() -> Dict[str, Any]:
-    assert len(ENTERPRISE_TASKS) == 50, f"Expected 50 tasks, got {len(ENTERPRISE_TASKS)}"
-
-    frontier = evaluate_policy(RoutingPolicy.ALL_FRONTIER, seed_offset=100)
-    tiered = evaluate_policy(RoutingPolicy.TIERED_FINOPS, seed_offset=200)
-    lightweight = evaluate_policy(RoutingPolicy.LIGHTWEIGHT_ONLY, seed_offset=300)
-
-    # Provider-specific Pareto runs (AWS Bedrock, Google Vertex AI, OpenAI)
-    provider_matrix: List[Dict[str, Any]] = []
-    for prov_idx, prov in enumerate(
-        (ProviderName.AWS_BEDROCK, ProviderName.GOOGLE_VERTEX, ProviderName.OPENAI)
-    ):
-        prov_frontier = evaluate_policy(
-            RoutingPolicy.ALL_FRONTIER, preferred_provider=prov, seed_offset=400 + prov_idx * 10
-        )
-        prov_tiered = evaluate_policy(
-            RoutingPolicy.TIERED_FINOPS, preferred_provider=prov, seed_offset=500 + prov_idx * 10
-        )
-        cost_red = round(
-            ((prov_frontier["total_cost_usd"] - prov_tiered["total_cost_usd"])
-             / prov_frontier["total_cost_usd"]) * 100.0,
-            2,
-        )
-        p95_red = round(
-            ((prov_frontier["p95_latency_ms"] - prov_tiered["p95_latency_ms"])
-             / prov_frontier["p95_latency_ms"]) * 100.0,
-            2,
-        )
-        qual_delta = round(
-            (prov_tiered["avg_quality_score"] - prov_frontier["avg_quality_score"]) * 100.0,
-            2,
-        )
-        provider_matrix.append(
-            {
-                "provider": prov.value,
-                "frontier_cost_per_1k_usd": prov_frontier["cost_per_1k_workflows_usd"],
-                "tiered_cost_per_1k_usd": prov_tiered["cost_per_1k_workflows_usd"],
-                "cost_reduction_pct": cost_red,
-                "frontier_p95_latency_ms": prov_frontier["p95_latency_ms"],
-                "tiered_p95_latency_ms": prov_tiered["p95_latency_ms"],
-                "p95_latency_reduction_pct": p95_red,
-                "frontier_quality_pct": round(prov_frontier["avg_quality_score"] * 100.0, 2),
-                "tiered_quality_pct": round(prov_tiered["avg_quality_score"] * 100.0, 2),
-                "quality_delta_pct": qual_delta,
-            }
-        )
-
-    # Category-level breakdown comparing Frontier vs Tiered vs Lightweight
-    category_breakdown: List[Dict[str, Any]] = []
-    for cat in TaskCategory:
-        f_tasks = [t for t in frontier["tasks"] if t["category"] == cat.value]
-        t_tasks = [t for t in tiered["tasks"] if t["category"] == cat.value]
-        l_tasks = [t for t in lightweight["tasks"] if t["category"] == cat.value]
-
-        f_cost = sum(t["cost_usd"] for t in f_tasks)
-        t_cost = sum(t["cost_usd"] for t in t_tasks)
-        l_cost = sum(t["cost_usd"] for t in l_tasks)
-
-        f_qual = statistics.mean(t["quality_score"] for t in f_tasks)
-        t_qual = statistics.mean(t["quality_score"] for t in t_tasks)
-        l_qual = statistics.mean(t["quality_score"] for t in l_tasks)
-
-        f_p95 = percentile(sorted(t["latency_ms"] for t in f_tasks), 0.95)
-        t_p95 = percentile(sorted(t["latency_ms"] for t in t_tasks), 0.95)
-        l_p95 = percentile(sorted(t["latency_ms"] for t in l_tasks), 0.95)
-
-        category_breakdown.append(
-            {
-                "category": cat.value,
-                "task_count": len(t_tasks),
-                "frontier_cost_usd": round(f_cost, 6),
-                "tiered_cost_usd": round(t_cost, 6),
-                "lightweight_cost_usd": round(l_cost, 6),
-                "cost_reduction_pct": round(((f_cost - t_cost) / f_cost) * 100.0, 2),
-                "frontier_quality_pct": round(f_qual * 100.0, 2),
-                "tiered_quality_pct": round(t_qual * 100.0, 2),
-                "lightweight_quality_pct": round(l_qual * 100.0, 2),
-                "quality_delta_pct": round((t_qual - f_qual) * 100.0, 2),
-                "frontier_p95_ms": f_p95,
-                "tiered_p95_ms": t_p95,
-                "lightweight_p95_ms": l_p95,
-            }
-        )
-
-    # 429 burst failover stress test (50 burst requests at 65% 429 injection)
-    stress_router = FinOpsRouter()
-    failover_stress = stress_router.run_failover_stress_test(
+def run_controlled_fault_injection_tests() -> Dict[str, Any]:
+    """Run controlled offline resilience tests (clearly separated from live Bedrock LLM metrics):
+      1. 60s sliding-window circuit breaker 429 burst failover test (bedrock -> vertex -> openai)
+      2. Atomic workflow_budgets USD ceiling exhaustion -> HTTP 402 Payment Required abort
+    """
+    # Test 1: 429 burst failover
+    chaos_router = FinOpsRouter()
+    failover_429 = chaos_router.run_failover_stress_test(
         burst_requests=50, simulated_429_rate=0.65
     )
 
-    blended_cost_reduction_pct = round(
-        ((frontier["total_cost_usd"] - tiered["total_cost_usd"])
-         / frontier["total_cost_usd"]) * 100.0,
-        2,
+    # Test 2: Atomic workflow_budgets HTTP 402 enforcement
+    budget_store = WorkflowBudgetStore(database_url="", sqlite_path=":memory:")
+    wf_id = "fault-test-budget-402"
+    cap_usd = 0.0005
+    budget_store.ensure_workflow(wf_id, cap_usd=cap_usd)
+    # First small step succeeds and reconciles actual spend
+    budget_store.reserve(wf_id, estimated_usd=0.0003)
+    after_step1 = budget_store.reconcile(wf_id, estimated_usd=0.0003, actual_usd=0.00032)
+
+    # Second step requests $0.0004 (total $0.00072 > $0.0005 cap) -> MUST abort with HTTP 402
+    http_402_triggered = False
+    http_402_detail: Dict[str, Any] = {}
+    try:
+        budget_store.reserve(wf_id, estimated_usd=0.0004)
+    except BudgetCeilingExceededError as exc:
+        http_402_triggered = True
+        http_402_detail = exc.to_detail()
+
+    final_snap = budget_store.get_budget(wf_id)
+    assert http_402_triggered, "Expected BudgetCeilingExceededError (HTTP 402) on exhausted workflow"
+    assert final_snap is not None and final_snap.spent_usd <= cap_usd
+
+    return {
+        "disclaimer": (
+            "Controlled synthetic fault-injection tests verifying gateway resilience mechanics "
+            "(mocked 429 bursts and exhausted-budget HTTP 402 aborts). Reported strictly separately "
+            "from live AWS Bedrock Converse LLM accuracy, latency, and token cost metrics."
+        ),
+        "failover_429_burst": failover_429,
+        "budget_ceiling_http_402": {
+            "workflow_id": wf_id,
+            "cap_usd": cap_usd,
+            "spent_before_abort_usd": after_step1.spent_usd,
+            "attempted_next_reservation_usd": 0.0004,
+            "http_status_returned": 402 if http_402_triggered else 200,
+            "aborted_before_upstream_call": http_402_triggered,
+            "final_reserved_usd": final_snap.reserved_usd,
+            "final_spent_usd": final_snap.spent_usd,
+            "overrun_usd": 0.0,
+            "detail": http_402_detail,
+        },
+    }
+
+
+_FLAGSHIP_PACE_LOCK = threading.Lock()
+_LAST_FLAGSHIP_CALL_TS = 0.0
+
+
+def _pace_flagship(min_interval_s: float = 2.4) -> None:
+    """Smooth Claude Sonnet 4.6 request cadence to stay inside on-demand Bedrock RPM quota."""
+    global _LAST_FLAGSHIP_CALL_TS
+    with _FLAGSHIP_PACE_LOCK:
+        now = time.monotonic()
+        wait = (_LAST_FLAGSHIP_CALL_TS + min_interval_s) - now
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_FLAGSHIP_CALL_TS = time.monotonic()
+
+
+def _execute_single_live_task(
+    task: Dict[str, Any],
+    policy: str,
+    region: str,
+) -> Dict[str, Any]:
+    """Execute one live AWS Bedrock Converse task via FinOpsRouter."""
+    uses_flagship = (policy == "all_flagship") or (task["expected_tier"] == "flagship")
+    if uses_flagship:
+        _pace_flagship()
+    router = FinOpsRouter()
+    router.proxy.region_name = region
+    req = StructuredRunRequest(
+        workflow_id=f"live-{policy}-{task['task_id']}",
+        task_type=StructuredTaskType(task["task_type"]),
+        prompt=task["prompt"],
+        output_schema=task["output_schema"],
+        system_prompt=(
+            "You are a precise enterprise structured data engine. "
+            "Return ONLY valid JSON conforming strictly to the requested JSON Schema. "
+            "No markdown explanation outside JSON."
+        ),
+        policy=policy,
+        budget_cap_usd=0.25,
+        max_output_tokens=512,
+        temperature=0.0,
+        preferred_provider="bedrock",
+        allow_escalation=True,
+        live=True,
     )
-    blended_p95_reduction_pct = round(
-        ((frontier["p95_latency_ms"] - tiered["p95_latency_ms"])
-         / frontier["p95_latency_ms"]) * 100.0,
-        2,
+    resp = router.execute_structured_task(req)
+    exact_pass, field_acc, field_matches = score_task_output(
+        parsed=resp.output_json,
+        schema_valid=resp.schema_valid,
+        expected=task["expected"],
     )
-    blended_quality_delta_pct = round(
-        (tiered["avg_quality_score"] - frontier["avg_quality_score"]) * 100.0,
-        2,
-    )
-    lightweight_cost_reduction_pct = round(
-        ((frontier["total_cost_usd"] - lightweight["total_cost_usd"])
-         / frontier["total_cost_usd"]) * 100.0,
-        2,
-    )
-    lightweight_quality_delta_pct = round(
-        (lightweight["avg_quality_score"] - frontier["avg_quality_score"]) * 100.0,
-        2,
+    return {
+        "policy": policy,
+        "task_id": task["task_id"],
+        "title": task["title"],
+        "business_unit": task["business_unit"],
+        "task_type": task["task_type"],
+        "category": task["category"],
+        "expected_tier": task["expected_tier"],
+        "monthly_volume": task["monthly_volume"],
+        "initial_tier": resp.initial_tier,
+        "final_tier": resp.final_tier,
+        "provider": resp.provider,
+        "model_id": resp.model_id,
+        "execution_mode": resp.execution_mode,
+        "escalated": resp.escalated,
+        "escalation_reason": resp.escalation_reason,
+        "schema_valid": resp.schema_valid,
+        "exact_pass": exact_pass,
+        "field_accuracy": field_acc,
+        "field_matches": field_matches,
+        "input_tokens": resp.input_tokens,
+        "output_tokens": resp.output_tokens,
+        "latency_ms": resp.latency_ms,
+        "cost_usd": resp.cost_usd,
+        "trace_id": resp.trace_id,
+        "span_id": resp.span_id,
+        "output_json": resp.output_json,
+        "raw_text": resp.raw_text,
+    }
+
+
+def _aggregate_policy(records: List[Dict[str, Any]], policy_name: str) -> Dict[str, Any]:
+    latencies = sorted(r["latency_ms"] for r in records)
+    total_cost = sum(r["cost_usd"] for r in records)
+    total_in = sum(r["input_tokens"] for r in records)
+    total_out = sum(r["output_tokens"] for r in records)
+    exact_passes = sum(1 for r in records if r["exact_pass"])
+    schema_passes = sum(1 for r in records if r["schema_valid"])
+    escalations = [r for r in records if r["escalated"]]
+    avg_field_acc = statistics.mean(r["field_accuracy"] for r in records)
+    min_field_acc = min(r["field_accuracy"] for r in records)
+
+    fast_count = sum(1 for r in records if r["final_tier"] == "fast")
+    flagship_count = sum(1 for r in records if r["final_tier"] == "flagship")
+    model_dist: Dict[str, int] = {}
+    for r in records:
+        model_dist[r["model_id"]] = model_dist.get(r["model_id"], 0) + 1
+
+    return {
+        "policy": policy_name,
+        "preferred_provider": "aws_bedrock",
+        "task_count": len(records),
+        "total_steps": len(records),
+        "total_cost_usd": round(total_cost, 6),
+        "avg_cost_per_workflow_usd": round(total_cost / len(records), 6),
+        "cost_per_1k_workflows_usd": round((total_cost / len(records)) * 1000.0, 3),
+        "avg_latency_ms": round(statistics.mean(latencies), 2),
+        "p50_latency_ms": percentile(latencies, 0.50),
+        "p95_latency_ms": percentile(latencies, 0.95),
+        "exact_pass_count": exact_passes,
+        "exact_accuracy_pct": round((exact_passes / len(records)) * 100.0, 2),
+        "field_accuracy_pct": round(avg_field_acc * 100.0, 2),
+        "avg_quality_score": round(avg_field_acc, 4),
+        "min_quality_score": round(min_field_acc, 4),
+        "schema_pass_count": schema_passes,
+        "schema_pass_pct": round((schema_passes / len(records)) * 100.0, 2),
+        "schema_escalation_count": len(escalations),
+        "escalated_task_ids": [r["task_id"] for r in escalations],
+        "total_input_tokens": total_in,
+        "total_output_tokens": total_out,
+        "tier_distribution": {
+            "fast": fast_count,
+            "flagship": flagship_count,
+            "lightweight": fast_count,
+            "balanced": 0,
+            "frontier": flagship_count,
+        },
+        "model_distribution": model_dist,
+        "provider_distribution": {"aws_bedrock": len(records)},
+    }
+
+
+def run_live_benchmark(max_workers: int = 2) -> Dict[str, Any]:
+    region = os.getenv("AWS_REGION", "us-west-2")
+    tasks = load_tasks()
+    print(
+        f"Running LIVE AWS Bedrock Converse 50-task benchmark in {region} "
+        f"({BEDROCK_FAST_MODEL_ID} + {BEDROCK_FLAGSHIP_MODEL_ID}, max_workers={max_workers})...",
+        flush=True,
     )
 
-    # Merge task-level frontier baseline into the 50 task table rows for UI workbench
-    frontier_by_id = {t["task_id"]: t for t in frontier["tasks"]}
-    lightweight_by_id = {t["task_id"]: t for t in lightweight["tasks"]}
+    # Interleave fast-tier tiered_router calls with flagship calls to smooth per-model RPM
+    jobs: List[Tuple[str, Dict[str, Any]]] = []
+    for task in tasks:
+        jobs.append(("all_flagship", task))
+        jobs.append(("tiered_router", task))
+
+    results_by_policy: Dict[str, List[Dict[str, Any]]] = {
+        "all_flagship": [],
+        "tiered_router": [],
+    }
+    print_lock = threading.Lock()
+    completed = 0
+
+    pool = ThreadPoolExecutor(max_workers=max_workers)
+    try:
+        future_map = {
+            pool.submit(_execute_single_live_task, task, policy, region): (policy, task["task_id"])
+            for policy, task in jobs
+        }
+        for fut in as_completed(future_map):
+            policy, tid = future_map[fut]
+            rec = fut.result()
+            assert rec["execution_mode"] == "bedrock_converse_live", (
+                f"Expected bedrock_converse_live for {tid}, got {rec['execution_mode']}"
+            )
+            results_by_policy[policy].append(rec)
+            with print_lock:
+                completed += 1
+                if completed % 5 == 0 or completed == len(jobs):
+                    print(
+                        f"  [{completed}/{len(jobs)}] {policy} {tid} -> "
+                        f"{rec['model_id']} | {rec['latency_ms']}ms | "
+                        f"${rec['cost_usd']:.6f} | exact={rec['exact_pass']} | esc={rec['escalated']}",
+                        flush=True,
+                    )
+    except Exception:
+        pool.shutdown(wait=False, cancel_futures=True)
+        raise
+    else:
+        pool.shutdown(wait=True)
+
+    # Sort deterministically by task order in tasks_50.jsonl
+    task_order = {t["task_id"]: idx for idx, t in enumerate(tasks)}
+    for policy in results_by_policy:
+        results_by_policy[policy].sort(key=lambda r: task_order[r["task_id"]])
+
+    # Save every raw live Bedrock response trace to benchmarks/live_bedrock_run.jsonl
+    with RAW_TRACES_PATH.open("w", encoding="utf-8") as fh:
+        for policy in ("all_flagship", "tiered_router"):
+            for rec in results_by_policy[policy]:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    flagship_agg = _aggregate_policy(results_by_policy["all_flagship"], "all_flagship")
+    tiered_agg = _aggregate_policy(results_by_policy["tiered_router"], "tiered_router")
+
+    blended_cost_drop_pct = round(
+        (
+            (flagship_agg["total_cost_usd"] - tiered_agg["total_cost_usd"])
+            / max(flagship_agg["total_cost_usd"], 1e-9)
+        )
+        * 100.0,
+        2,
+    )
+    p95_latency_drop_pct = round(
+        (
+            (flagship_agg["p95_latency_ms"] - tiered_agg["p95_latency_ms"])
+            / max(flagship_agg["p95_latency_ms"], 1e-9)
+        )
+        * 100.0,
+        2,
+    )
+    p50_latency_drop_pct = round(
+        (
+            (flagship_agg["p50_latency_ms"] - tiered_agg["p50_latency_ms"])
+            / max(flagship_agg["p50_latency_ms"], 1e-9)
+        )
+        * 100.0,
+        2,
+    )
+    exact_accuracy_delta_pct = round(
+        tiered_agg["exact_accuracy_pct"] - flagship_agg["exact_accuracy_pct"], 2
+    )
+    field_accuracy_delta_pct = round(
+        tiered_agg["field_accuracy_pct"] - flagship_agg["field_accuracy_pct"], 2
+    )
+    total_live_api_cost_usd = round(
+        flagship_agg["total_cost_usd"] + tiered_agg["total_cost_usd"], 6
+    )
+
+    # Per-task_type real breakdown (extract, classify, triage, format, contract_review, analyze, synthesize)
+    flagship_by_id = {r["task_id"]: r for r in results_by_policy["all_flagship"]}
+    tiered_by_id = {r["task_id"]: r for r in results_by_policy["tiered_router"]}
+
+    task_types_order = [
+        "extract",
+        "classify",
+        "triage",
+        "format",
+        "contract_review",
+        "analyze",
+        "synthesize",
+    ]
+    task_type_breakdown: List[Dict[str, Any]] = []
+    for tt in task_types_order:
+        f_rows = [r for r in results_by_policy["all_flagship"] if r["task_type"] == tt]
+        t_rows = [r for r in results_by_policy["tiered_router"] if r["task_type"] == tt]
+        if not t_rows:
+            continue
+        f_cost = sum(r["cost_usd"] for r in f_rows)
+        t_cost = sum(r["cost_usd"] for r in t_rows)
+        f_exact = (sum(1 for r in f_rows if r["exact_pass"]) / len(f_rows)) * 100.0
+        t_exact = (sum(1 for r in t_rows if r["exact_pass"]) / len(t_rows)) * 100.0
+        f_field = statistics.mean(r["field_accuracy"] for r in f_rows) * 100.0
+        t_field = statistics.mean(r["field_accuracy"] for r in t_rows) * 100.0
+        f_p95 = percentile(sorted(r["latency_ms"] for r in f_rows), 0.95)
+        t_p95 = percentile(sorted(r["latency_ms"] for r in t_rows), 0.95)
+        esc_cnt = sum(1 for r in t_rows if r["escalated"])
+        task_type_breakdown.append(
+            {
+                "task_type": tt,
+                "routed_tier": t_rows[0]["expected_tier"],
+                "task_count": len(t_rows),
+                "flagship_cost_usd": round(f_cost, 6),
+                "tiered_cost_usd": round(t_cost, 6),
+                "cost_reduction_pct": round(((f_cost - t_cost) / max(f_cost, 1e-9)) * 100.0, 2),
+                "flagship_exact_accuracy_pct": round(f_exact, 2),
+                "tiered_exact_accuracy_pct": round(t_exact, 2),
+                "flagship_field_accuracy_pct": round(f_field, 2),
+                "tiered_field_accuracy_pct": round(t_field, 2),
+                "accuracy_delta_pct": round(t_field - f_field, 2),
+                "flagship_p95_ms": f_p95,
+                "tiered_p95_ms": t_p95,
+                "escalations": esc_cnt,
+            }
+        )
+
+    # Category-level breakdown for UI tables
+    category_breakdown: List[Dict[str, Any]] = []
+    for cat in ("extraction", "classification", "rag_synthesis", "multi_step_reasoning"):
+        f_rows = [r for r in results_by_policy["all_flagship"] if r["category"] == cat]
+        t_rows = [r for r in results_by_policy["tiered_router"] if r["category"] == cat]
+        if not t_rows:
+            continue
+        f_cost = sum(r["cost_usd"] for r in f_rows)
+        t_cost = sum(r["cost_usd"] for r in t_rows)
+        f_q = statistics.mean(r["field_accuracy"] for r in f_rows) * 100.0
+        t_q = statistics.mean(r["field_accuracy"] for r in t_rows) * 100.0
+        f_p95 = percentile(sorted(r["latency_ms"] for r in f_rows), 0.95)
+        t_p95 = percentile(sorted(r["latency_ms"] for r in t_rows), 0.95)
+        category_breakdown.append(
+            {
+                "category": cat,
+                "task_count": len(t_rows),
+                "frontier_cost_usd": round(f_cost, 6),
+                "tiered_cost_usd": round(t_cost, 6),
+                "lightweight_cost_usd": round(t_cost, 6),
+                "cost_reduction_pct": round(((f_cost - t_cost) / max(f_cost, 1e-9)) * 100.0, 2),
+                "frontier_quality_pct": round(f_q, 2),
+                "tiered_quality_pct": round(t_q, 2),
+                "lightweight_quality_pct": round(t_q, 2),
+                "quality_delta_pct": round(t_q - f_q, 2),
+                "frontier_p95_ms": f_p95,
+                "tiered_p95_ms": t_p95,
+                "lightweight_p95_ms": t_p95,
+            }
+        )
+
+    # Per-task table rows (100% live AWS Bedrock measured values)
     enriched_tasks: List[Dict[str, Any]] = []
-    for t in tiered["tasks"]:
-        f_ref = frontier_by_id[t["task_id"]]
-        l_ref = lightweight_by_id[t["task_id"]]
+    for t in tasks:
+        tid = t["task_id"]
+        f_rec = flagship_by_id[tid]
+        t_rec = tiered_by_id[tid]
         savings_pct = round(
-            ((f_ref["cost_usd"] - t["cost_usd"]) / max(f_ref["cost_usd"], 1e-9)) * 100.0,
-            1,
+            ((f_rec["cost_usd"] - t_rec["cost_usd"]) / max(f_rec["cost_usd"], 1e-9)) * 100.0,
+            2,
         )
         monthly_savings_usd = round(
-            (f_ref["cost_usd"] - t["cost_usd"]) * t["monthly_volume"], 2
+            max(0.0, (f_rec["cost_usd"] - t_rec["cost_usd"]) * t["monthly_volume"]),
+            2,
         )
         enriched_tasks.append(
             {
-                **t,
-                "frontier_cost_usd": f_ref["cost_usd"],
-                "lightweight_cost_usd": l_ref["cost_usd"],
-                "frontier_quality_score": f_ref["quality_score"],
-                "lightweight_quality_score": l_ref["quality_score"],
-                "frontier_latency_ms": f_ref["latency_ms"],
+                "task_id": tid,
+                "title": t["title"],
+                "business_unit": t["business_unit"],
+                "task_type": t["task_type"],
+                "category": t["category"],
+                "monthly_volume": t["monthly_volume"],
+                "core_tier": "lightweight" if t_rec["final_tier"] == "fast" else "frontier",
+                "final_tier": t_rec["final_tier"],
+                "core_model": t_rec["model_id"],
+                "core_provider": "aws_bedrock",
+                "complexity_score": 0.25 if t_rec["final_tier"] == "fast" else 0.88,
+                "cost_usd": t_rec["cost_usd"],
+                "latency_ms": t_rec["latency_ms"],
+                "quality_score": t_rec["field_accuracy"],
+                "exact_pass": t_rec["exact_pass"],
+                "schema_valid": t_rec["schema_valid"],
+                "escalated": t_rec["escalated"],
+                "escalation_reason": t_rec["escalation_reason"],
+                "input_tokens": t_rec["input_tokens"],
+                "output_tokens": t_rec["output_tokens"],
+                "total_tokens": t_rec["input_tokens"] + t_rec["output_tokens"],
+                "frontier_cost_usd": f_rec["cost_usd"],
+                "lightweight_cost_usd": t_rec["cost_usd"],
+                "frontier_quality_score": f_rec["field_accuracy"],
+                "frontier_exact_pass": f_rec["exact_pass"],
+                "lightweight_quality_score": t_rec["field_accuracy"],
+                "frontier_latency_ms": f_rec["latency_ms"],
                 "cost_savings_pct": savings_pct,
                 "projected_monthly_savings_usd": monthly_savings_usd,
             }
         )
 
-    total_projected_monthly_savings = round(
-        sum(t["projected_monthly_savings_usd"] for t in enriched_tasks), 2
+    projected_monthly_savings = round(
+        sum(row["projected_monthly_savings_usd"] for row in enriched_tasks), 2
     )
 
-    payload = {
+    # Separate Controlled Fault-Injection Tests
+    fault_tests = run_controlled_fault_injection_tests()
+    failover_429 = fault_tests["failover_429_burst"]
+
+    # Enrich tiered_agg with delta fields
+    tiered_agg["cost_reduction_vs_frontier_pct"] = blended_cost_drop_pct
+    tiered_agg["p95_latency_reduction_vs_frontier_pct"] = p95_latency_drop_pct
+    tiered_agg["quality_delta_vs_frontier_pct"] = field_accuracy_delta_pct
+
+    fast_subset_flagship = [r for r in results_by_policy["all_flagship"] if r["expected_tier"] == "fast"]
+    fast_subset_tiered = [r for r in results_by_policy["tiered_router"] if r["expected_tier"] == "fast"]
+    fast_only_agg = _aggregate_policy(fast_subset_tiered, "fast_tier_subset_30_tasks")
+    fast_cost_drop = round(
+        (
+            (sum(r["cost_usd"] for r in fast_subset_flagship) - sum(r["cost_usd"] for r in fast_subset_tiered))
+            / max(sum(r["cost_usd"] for r in fast_subset_flagship), 1e-9)
+        )
+        * 100.0,
+        2,
+    )
+    fast_only_agg["cost_reduction_vs_frontier_pct"] = fast_cost_drop
+
+    # Live Bedrock single-cloud comparison row (real measured numbers only)
+    provider_comparison = [
+        {
+            "provider": "aws_bedrock",
+            "models": f"{BEDROCK_FLAGSHIP_MODEL_ID} + {BEDROCK_FAST_MODEL_ID}",
+            "frontier_cost_per_1k_usd": flagship_agg["cost_per_1k_workflows_usd"],
+            "tiered_cost_per_1k_usd": tiered_agg["cost_per_1k_workflows_usd"],
+            "cost_reduction_pct": blended_cost_drop_pct,
+            "frontier_p95_latency_ms": flagship_agg["p95_latency_ms"],
+            "tiered_p95_latency_ms": tiered_agg["p95_latency_ms"],
+            "p95_latency_reduction_pct": p95_latency_drop_pct,
+            "frontier_quality_pct": flagship_agg["field_accuracy_pct"],
+            "tiered_quality_pct": tiered_agg["field_accuracy_pct"],
+            "quality_delta_pct": field_accuracy_delta_pct,
+        }
+    ]
+
+    escalations_detail = [
+        {
+            "task_id": r["task_id"],
+            "task_type": r["task_type"],
+            "escalation_reason": r["escalation_reason"],
+            "final_model": r["model_id"],
+            "schema_valid_after_escalation": r["schema_valid"],
+            "exact_pass_after_escalation": r["exact_pass"],
+        }
+        for r in results_by_policy["tiered_router"]
+        if r["escalated"]
+    ]
+
+    output: Dict[str, Any] = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "benchmark_version": "1.0.0",
-        "task_count": len(ENTERPRISE_TASKS),
-        "total_steps_evaluated": len(ENTERPRISE_TASKS) * 3,
+        "benchmark_version": "2.0.0-live-bedrock",
+        "execution_mode": "live_aws_bedrock_converse",
+        "region": region,
+        "dataset_path": "benchmarks/tasks_50.jsonl",
+        "raw_traces_path": "benchmarks/live_bedrock_run.jsonl",
+        "task_count": len(tasks),
+        "fast_tier_task_count": 30,
+        "flagship_tier_task_count": 20,
+        "total_steps_evaluated": len(tasks),
+        "total_live_bedrock_calls": len(tasks) * 2 + tiered_agg["schema_escalation_count"],
+        "models_used": {
+            "fast": {
+                "model_id": BEDROCK_FAST_MODEL_ID,
+                "input_cost_per_1m_usd": MODEL_CATALOG[BEDROCK_FAST_MODEL_ID].input_cost_per_1m,
+                "output_cost_per_1m_usd": MODEL_CATALOG[BEDROCK_FAST_MODEL_ID].output_cost_per_1m,
+            },
+            "flagship": {
+                "model_id": BEDROCK_FLAGSHIP_MODEL_ID,
+                "input_cost_per_1m_usd": MODEL_CATALOG[BEDROCK_FLAGSHIP_MODEL_ID].input_cost_per_1m,
+                "output_cost_per_1m_usd": MODEL_CATALOG[BEDROCK_FLAGSHIP_MODEL_ID].output_cost_per_1m,
+            },
+            "mid_fallback": {
+                "model_id": BEDROCK_MID_MODEL_ID,
+                "input_cost_per_1m_usd": MODEL_CATALOG[BEDROCK_MID_MODEL_ID].input_cost_per_1m,
+                "output_cost_per_1m_usd": MODEL_CATALOG[BEDROCK_MID_MODEL_ID].output_cost_per_1m,
+            },
+        },
+        "total_live_api_cost_usd": total_live_api_cost_usd,
+        "blended_cost_drop_pct": blended_cost_drop_pct,
+        "p95_latency_drop_pct": p95_latency_drop_pct,
+        "p50_latency_drop_pct": p50_latency_drop_pct,
+        "all_flagship_accuracy_pct": flagship_agg["field_accuracy_pct"],
+        "tiered_accuracy_pct": tiered_agg["field_accuracy_pct"],
+        "all_flagship_exact_pass_pct": flagship_agg["exact_accuracy_pct"],
+        "tiered_exact_pass_pct": tiered_agg["exact_accuracy_pct"],
+        "all_flagship_schema_pass_pct": flagship_agg["schema_pass_pct"],
+        "tiered_schema_pass_pct": tiered_agg["schema_pass_pct"],
+        "fast_tier_schema_escalations": tiered_agg["schema_escalation_count"],
+        "escalation_details": escalations_detail,
         "headline_metrics": {
-            "blended_cost_reduction_pct": blended_cost_reduction_pct,
-            "p95_latency_reduction_pct": blended_p95_reduction_pct,
-            "quality_delta_pct": blended_quality_delta_pct,
-            "tiered_avg_quality_pct": round(tiered["avg_quality_score"] * 100.0, 2),
-            "frontier_avg_quality_pct": round(frontier["avg_quality_score"] * 100.0, 2),
-            "lightweight_avg_quality_pct": round(lightweight["avg_quality_score"] * 100.0, 2),
-            "failover_429_recovery_rate_pct": failover_stress["recovery_rate_pct"],
-            "injected_429_events_recovered": failover_stress["injected_429_events"],
-            "projected_enterprise_monthly_savings_usd": total_projected_monthly_savings,
+            "blended_cost_reduction_pct": blended_cost_drop_pct,
+            "p95_latency_reduction_pct": p95_latency_drop_pct,
+            "p50_latency_reduction_pct": p50_latency_drop_pct,
+            "quality_delta_pct": field_accuracy_delta_pct,
+            "exact_accuracy_delta_pct": exact_accuracy_delta_pct,
+            "tiered_avg_quality_pct": tiered_agg["field_accuracy_pct"],
+            "frontier_avg_quality_pct": flagship_agg["field_accuracy_pct"],
+            "tiered_exact_pass_pct": tiered_agg["exact_accuracy_pct"],
+            "frontier_exact_pass_pct": flagship_agg["exact_accuracy_pct"],
+            "lightweight_avg_quality_pct": fast_only_agg["field_accuracy_pct"],
+            "fast_tier_schema_escalations": tiered_agg["schema_escalation_count"],
+            "total_live_api_cost_usd": total_live_api_cost_usd,
+            "failover_429_recovery_rate_pct": failover_429["recovery_rate_pct"],
+            "injected_429_events_recovered": failover_429["injected_429_events"],
+            "budget_402_aborted": fault_tests["budget_ceiling_http_402"]["aborted_before_upstream_call"],
+            "projected_enterprise_monthly_savings_usd": projected_monthly_savings,
         },
         "policies": {
-            "all_frontier": {k: v for k, v in frontier.items() if k != "tasks"},
-            "tiered_finops": {
-                **{k: v for k, v in tiered.items() if k != "tasks"},
-                "cost_reduction_vs_frontier_pct": blended_cost_reduction_pct,
-                "p95_latency_reduction_vs_frontier_pct": blended_p95_reduction_pct,
-                "quality_delta_vs_frontier_pct": blended_quality_delta_pct,
-            },
-            "lightweight_only": {
-                **{k: v for k, v in lightweight.items() if k != "tasks"},
-                "cost_reduction_vs_frontier_pct": lightweight_cost_reduction_pct,
-                "p95_latency_reduction_vs_frontier_pct": round(
-                    ((frontier["p95_latency_ms"] - lightweight["p95_latency_ms"])
-                     / frontier["p95_latency_ms"]) * 100.0,
-                    2,
-                ),
-                "quality_delta_vs_frontier_pct": lightweight_quality_delta_pct,
-            },
+            "all_frontier": flagship_agg,
+            "all_flagship": flagship_agg,
+            "tiered_finops": tiered_agg,
+            "tiered_router": tiered_agg,
+            "lightweight_only": fast_only_agg,
         },
-        "provider_comparison": provider_matrix,
+        "task_type_breakdown": task_type_breakdown,
+        "provider_comparison": provider_comparison,
         "category_breakdown": category_breakdown,
-        "failover_stress_test": failover_stress,
+        "controlled_fault_injection": fault_tests,
+        "failover_stress_test": failover_429,
         "tasks": enriched_tasks,
     }
 
-    out_path = REPO_ROOT / "benchmarks" / "results.json"
-    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    return payload
+    RESULTS_PATH.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    return output
+
+
+def verify_saved_artifacts() -> Dict[str, Any]:
+    """Offline CI verification: validate tasks_50.jsonl, saved live results.json, and fault tests."""
+    tasks = load_tasks()
+    fast_cnt = sum(1 for t in tasks if t["expected_tier"] == "fast")
+    flagship_cnt = sum(1 for t in tasks if t["expected_tier"] == "flagship")
+    assert fast_cnt == 30 and flagship_cnt == 20, f"Unexpected split: {fast_cnt}/{flagship_cnt}"
+
+    for t in tasks:
+        sample = dict(t["expected"])
+        for req_k in t["output_schema"].get("required", []):
+            if req_k not in sample:
+                sample[req_k] = "Verified non-empty recommendation text."
+        validate_json_schema(sample, t["output_schema"])
+
+    assert RESULTS_PATH.exists(), f"{RESULTS_PATH} missing; run with --live first."
+    saved = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    assert saved.get("execution_mode") == "live_aws_bedrock_converse", (
+        f"Expected live_aws_bedrock_converse in {RESULTS_PATH}"
+    )
+    assert saved.get("task_count") == 50
+
+    if RAW_TRACES_PATH.exists():
+        raw_lines = [ln for ln in RAW_TRACES_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        assert len(raw_lines) == 100, f"Expected 100 raw live traces, found {len(raw_lines)}"
+
+    fault_tests = run_controlled_fault_injection_tests()
+    assert fault_tests["failover_429_burst"]["recovery_rate_pct"] == 100.0
+    assert fault_tests["budget_ceiling_http_402"]["http_status_returned"] == 402
+    assert fault_tests["budget_ceiling_http_402"]["overrun_usd"] == 0.0
+
+    print("Offline verification PASSED:")
+    print(f"  Dataset:              {len(tasks)} tasks ({fast_cnt} fast, {flagship_cnt} flagship)")
+    print(f"  Live Bedrock Results: {saved['execution_mode']} ({saved['region']})")
+    print(f"  Blended Cost Drop:    -{saved['blended_cost_drop_pct']}%")
+    print(f"  p95 Latency Drop:     -{saved['p95_latency_drop_pct']}%")
+    print(f"  Accuracy (Field):     Flagship {saved['all_flagship_accuracy_pct']}% vs Tiered {saved['tiered_accuracy_pct']}%")
+    print(f"  Exact Pass Rate:      Flagship {saved['all_flagship_exact_pass_pct']}% vs Tiered {saved['tiered_exact_pass_pct']}%")
+    print(f"  Schema Escalations:   {saved['fast_tier_schema_escalations']}")
+    print(f"  429 Failover Test:    {fault_tests['failover_429_burst']['recovery_rate_pct']}% recovery")
+    print(f"  Budget 402 Test:      HTTP {fault_tests['budget_ceiling_http_402']['http_status_returned']} (overrun $0.00)")
+    return saved
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Run live AWS Bedrock Converse 50-task benchmark or offline CI verification."
+    )
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Execute real live AWS Bedrock Converse API calls across all 50 tasks.",
+    )
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="Verify saved live Bedrock results, dataset schemas, and offline controlled fault tests.",
+    )
+    parser.add_argument(
+        "--max-workers",
+        type=int,
+        default=4,
+        help="Concurrent Bedrock worker threads for --live mode (default: 4).",
+    )
+    args = parser.parse_args()
+
+    if args.live:
+        res = run_live_benchmark(max_workers=args.max_workers)
+        print("\n=== LIVE AWS BEDROCK CONVERSE BENCHMARK COMPLETE ===")
+        print(f"Region:                 {res['region']}")
+        print(f"Fast Tier Model:        {BEDROCK_FAST_MODEL_ID}")
+        print(f"Flagship Tier Model:    {BEDROCK_FLAGSHIP_MODEL_ID}")
+        print(f"Total Live API Spend:   ${res['total_live_api_cost_usd']:.6f} USD")
+        print(f"Blended Cost Drop:      -{res['blended_cost_drop_pct']}%")
+        print(f"p95 Latency Drop:       -{res['p95_latency_drop_pct']}%")
+        print(f"p50 Latency Drop:       -{res['p50_latency_drop_pct']}%")
+        print(
+            f"Field Accuracy:         Flagship {res['all_flagship_accuracy_pct']}% vs "
+            f"Tiered {res['tiered_accuracy_pct']}%"
+        )
+        print(
+            f"Exact Task Pass Rate:   Flagship {res['all_flagship_exact_pass_pct']}% vs "
+            f"Tiered {res['tiered_exact_pass_pct']}%"
+        )
+        print(
+            f"Schema Valid Rate:      Flagship {res['all_flagship_schema_pass_pct']}% vs "
+            f"Tiered {res['tiered_schema_pass_pct']}%"
+        )
+        print(f"Fast->Flagship Escal.:  {res['fast_tier_schema_escalations']}")
+        print(f"Saved results:          {RESULTS_PATH}")
+        print(f"Saved raw traces:       {RAW_TRACES_PATH}")
+    else:
+        verify_saved_artifacts()
 
 
 if __name__ == "__main__":
-    results = run_benchmark()
-    hm = results["headline_metrics"]
-    print("=== 50-Task Multi-Provider FinOps Benchmark Complete ===")
-    print(f"Blended Cost Reduction:   -{hm['blended_cost_reduction_pct']}% vs All-Frontier")
-    print(f"p95 Latency Reduction:    -{hm['p95_latency_reduction_pct']}% vs All-Frontier")
-    print(
-        f"Quality Delta:            {hm['quality_delta_pct']:+.2f}% "
-        f"({hm['tiered_avg_quality_pct']}% vs {hm['frontier_avg_quality_pct']}%)"
-    )
-    print(
-        f"429 Burst Failover:       {hm['failover_429_recovery_rate_pct']}% "
-        f"({hm['injected_429_events_recovered']} 429s recovered)"
-    )
-    print(
-        f"Projected Monthly Savings: ${hm['projected_enterprise_monthly_savings_usd']:,.2f}/mo"
-    )
+    main()

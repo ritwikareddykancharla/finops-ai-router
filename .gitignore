@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Frontend
+node_modules
+node_modules/
+frontend/node_modules
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl
+infra/terraform/build/
+*.tfstate
+*.tfstate.*
+
+# OS / IDE / Secrets
+.DS_Store
+.env
+.env.*
+*.log

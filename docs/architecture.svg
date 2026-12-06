@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 440" width="1300" height="440">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1300" height="440" rx="10" fill="#F8FAFC"/>
+  <text x="36" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#141413">FinOps AI Router — Multi-Provider Tiered Routing &amp; Intake Sandbox</text>
+  <text x="36" y="65" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#52514E">AWS Bedrock (Claude/Nova) + Vertex AI (Gemini) + OpenAI + Open-Weight | Budget Caps &amp; 429 Failover</text>
+  <text x="36" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">1. INTAKE &amp; CLASSIFIER</text>
+  <text x="340" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">2. FINOPS ROUTER &amp; FAILOVER</text>
+  <text x="674" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">3. MULTI-PROVIDER ADAPTERS</text>
+  <text x="1010" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">4. TELEMETRY &amp; CLOUDFRONT</text>
+  <path d="M 272.0 173.0 C 306.0 173.0, 306.0 173.0, 336.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="267.0" y="156.0" width="78.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="306.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">step + cap</text>
+  <path d="M 272.0 309.5 C 306.0 309.5, 306.0 173.0, 336.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="268.0" y="224.2" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="306.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">tier</text>
+  <path d="M 604.0 173.0 C 639.0 173.0, 639.0 173.0, 670.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="601.0" y="156.0" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="639.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">primary</text>
+  <path d="M 604.0 173.0 C 639.0 173.0, 639.0 309.5, 670.0 309.5" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="601.0" y="224.2" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="639.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">failover</text>
+  <path d="M 604.0 309.5 C 807.0 309.5, 807.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="764.8" y="224.2" width="84.4" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="807.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">Pareto JSON</text>
+  <path d="M 940.0 173.0 C 975.0 173.0, 975.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="936.0" y="156.0" width="78.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="975.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">OTel spans</text>
+  <line x1="154.0" y1="231.0" x2="154.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="1136.0" y1="231.0" x2="1136.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="40" y="119" width="236" height="116" rx="8" fill="#18181B"/>
+  <rect x="36" y="115" width="236" height="116" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
+  <text x="50" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Use-Case Intake API</text>
+  <text x="50" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">FastAPI + Lambda URL</text>
+  <text x="50" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">50 enterprise workflow tasks</text>
+  <text x="50" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">5 complexity strata</text>
+  <text x="50" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Per-workflow USD budget cap</text>
+  <rect x="40" y="266" width="236" height="95" rx="8" fill="#18181B"/>
+  <rect x="36" y="262" width="236" height="95" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="2.2"/>
+  <text x="50" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Step Complexity Classifier</text>
+  <text x="50" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Extract / Classify -&gt; Light tier</text>
+  <text x="50" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">SQL / Synthesis -&gt; Mid tier</text>
+  <text x="50" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Multi-step Reason -&gt; Frontier</text>
+  <rect x="344" y="119" width="264" height="116" rx="8" fill="#18181B"/>
+  <rect x="340" y="115" width="264" height="116" rx="8" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
+  <text x="354" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Tiered FinOps Router</text>
+  <text x="354" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Hard token &amp; USD cap guard</text>
+  <text x="354" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">429/529 circuit breaker</text>
+  <text x="354" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Exponential backoff failover</text>
+  <text x="354" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">50/50 burst requests recovered</text>
+  <rect x="344" y="266" width="264" height="95" rx="8" fill="#18181B"/>
+  <rect x="340" y="262" width="264" height="95" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
+  <text x="354" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Pareto Benchmark Runner</text>
+  <text x="354" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">All-Frontier vs Tiered vs Light</text>
+  <text x="354" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Cost / Quality / p95 curves</text>
+  <text x="354" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">$61.6k/mo modeled savings</text>
+  <rect x="678" y="119" width="266" height="116" rx="8" fill="#18181B"/>
+  <rect x="674" y="115" width="266" height="116" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
+  <text x="688" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">AWS Bedrock &amp; Vertex AI</text>
+  <text x="688" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Claude 3.5 Sonnet / Nova Lite</text>
+  <text x="688" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Gemini 2.5 Pro / 2.5 Flash</text>
+  <text x="688" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Unified Converse schema</text>
+  <text x="688" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">-52.8% to -71.7% provider cost</text>
+  <rect x="678" y="266" width="266" height="95" rx="8" fill="#18181B"/>
+  <rect x="674" y="262" width="266" height="95" rx="8" fill="#FCE7F3" stroke="#BE185D" stroke-width="2.2"/>
+  <text x="688" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">OpenAI &amp; Open-Weight</text>
+  <text x="688" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GPT-4.1 / GPT-4.1 Mini</text>
+  <text x="688" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Qwen3-32B / Llama-3.3-70B</text>
+  <text x="688" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Automatic cross-cloud fallback</text>
+  <rect x="1014" y="119" width="252" height="116" rx="8" fill="#18181B"/>
+  <rect x="1010" y="115" width="252" height="116" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
+  <text x="1024" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Create UI Pro (Ocean)</text>
+  <text x="1024" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Pareto Scatter &amp; KPI Sparklines</text>
+  <text x="1024" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live Router + 429 Chaos Lab</text>
+  <text x="1024" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">50-Task Intake Workbench</text>
+  <text x="1024" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">OTel / LangFuse span traces</text>
+  <rect x="1014" y="266" width="252" height="95" rx="8" fill="#18181B"/>
+  <rect x="1010" y="262" width="252" height="95" rx="8" fill="#F1F5F9" stroke="#18181B" stroke-width="2.2"/>
+  <text x="1024" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Terraform + AWS Deploy</text>
+  <text x="1024" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">S3 OAC + CloudFront + Lambda</text>
+  <text x="1024" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">DynamoDB budget guard table</text>
+  <text x="1024" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">12/12 Pytest + GitHub CI</text>
+  <rect x="36" y="388" width="1226" height="32" rx="6" fill="#0369A1"/>
+  <text x="54" y="409" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#F0F9FF">Measured (50 workflows / 150 steps): -76.55% Blended Cost ($4.78 vs $20.38/1k) | -39.08% p95 Latency | 100% 429 Burst Recovery</text>
+</svg>

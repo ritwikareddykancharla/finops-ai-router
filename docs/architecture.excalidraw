@@ -1,0 +1,242 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "finops-ai-router",
+  "elements": [
+    {
+      "id": "in",
+      "type": "rectangle",
+      "x": 36,
+      "y": 115,
+      "width": 236,
+      "height": 116,
+      "strokeColor": "#0284C7",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5000
+    },
+    {
+      "id": "in_t",
+      "type": "text",
+      "x": 48,
+      "y": 127,
+      "width": 212,
+      "height": 96,
+      "text": "Use-Case Intake API\nFastAPI + Lambda URL\n50 enterprise workflow tasks\n5 complexity strata\nPer-workflow USD budget cap",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "cls",
+      "type": "rectangle",
+      "x": 36,
+      "y": 262,
+      "width": 236,
+      "height": 95,
+      "strokeColor": "#0D9488",
+      "backgroundColor": "#CCFBF1",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5001
+    },
+    {
+      "id": "cls_t",
+      "type": "text",
+      "x": 48,
+      "y": 274,
+      "width": 212,
+      "height": 75,
+      "text": "Step Complexity Classifier\nExtract / Classify -> Light tier\nSQL / Synthesis -> Mid tier\nMulti-step Reason -> Frontier",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "rtr",
+      "type": "rectangle",
+      "x": 340,
+      "y": 115,
+      "width": 264,
+      "height": 116,
+      "strokeColor": "#1D4ED8",
+      "backgroundColor": "#DBEAFE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5002
+    },
+    {
+      "id": "rtr_t",
+      "type": "text",
+      "x": 352,
+      "y": 127,
+      "width": 240,
+      "height": 96,
+      "text": "Tiered FinOps Router\nHard token & USD cap guard\n429/529 circuit breaker\nExponential backoff failover\n50/50 burst requests recovered",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "par",
+      "type": "rectangle",
+      "x": 340,
+      "y": 262,
+      "width": 264,
+      "height": 95,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5003
+    },
+    {
+      "id": "par_t",
+      "type": "text",
+      "x": 352,
+      "y": 274,
+      "width": 240,
+      "height": 75,
+      "text": "Pareto Benchmark Runner\nAll-Frontier vs Tiered vs Light\nCost / Quality / p95 curves\n$61.6k/mo modeled savings",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "bed",
+      "type": "rectangle",
+      "x": 674,
+      "y": 115,
+      "width": 266,
+      "height": 116,
+      "strokeColor": "#4338CA",
+      "backgroundColor": "#E0E7FF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5004
+    },
+    {
+      "id": "bed_t",
+      "type": "text",
+      "x": 686,
+      "y": 127,
+      "width": 242,
+      "height": 96,
+      "text": "AWS Bedrock & Vertex AI\nClaude 3.5 Sonnet / Nova Lite\nGemini 2.5 Pro / 2.5 Flash\nUnified Converse schema\n-52.8% to -71.7% provider cost",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "oai",
+      "type": "rectangle",
+      "x": 674,
+      "y": 262,
+      "width": 266,
+      "height": 95,
+      "strokeColor": "#BE185D",
+      "backgroundColor": "#FCE7F3",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5005
+    },
+    {
+      "id": "oai_t",
+      "type": "text",
+      "x": 686,
+      "y": 274,
+      "width": 242,
+      "height": 75,
+      "text": "OpenAI & Open-Weight\nGPT-4.1 / GPT-4.1 Mini\nQwen3-32B / Llama-3.3-70B\nAutomatic cross-cloud fallback",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "ui",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 115,
+      "width": 252,
+      "height": 116,
+      "strokeColor": "#0284C7",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5006
+    },
+    {
+      "id": "ui_t",
+      "type": "text",
+      "x": 1022,
+      "y": 127,
+      "width": 228,
+      "height": 96,
+      "text": "Create UI Pro (Ocean)\nPareto Scatter & KPI Sparklines\nLive Router + 429 Chaos Lab\n50-Task Intake Workbench\nOTel / LangFuse span traces",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "iac",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 262,
+      "width": 252,
+      "height": 95,
+      "strokeColor": "#18181B",
+      "backgroundColor": "#F1F5F9",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5007
+    },
+    {
+      "id": "iac_t",
+      "type": "text",
+      "x": 1022,
+      "y": 274,
+      "width": 228,
+      "height": 75,
+      "text": "Terraform + AWS Deploy\nS3 OAC + CloudFront + Lambda\nDynamoDB budget guard table\n12/12 Pytest + GitHub CI",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#F8FAFC"
+  }
+}

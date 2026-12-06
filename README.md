@@ -2,6 +2,13 @@
 
 A production-ready **Multi-Provider LLM FinOps Control Plane & Enterprise Agent Intake Sandbox** built for enterprise AI Transformation engineering teams. Dynamically routes multi-step agent workflows across **AWS Bedrock**, **Google Vertex AI**, **OpenAI**, and **Open-Weight (vLLM)** endpoints with hard per-workflow USD/token budget guardrails, circuit-breaker HTTP 429 failover, OpenTelemetry/LangFuse trace instrumentation, and an **Ocean-themed Create UI Pro** interactive workbench.
 
+
+## System Architecture (Excalidraw)
+
+![Architecture Diagram](./docs/architecture.svg)
+
+> Editable Excalidraw source: [`docs/architecture.excalidraw`](./docs/architecture.excalidraw)
+
 ## Measured 50-Task Enterprise Benchmark Results
 
 All metrics below are **directly measured** by executing [`benchmarks/run_benchmark.py`](benchmarks/run_benchmark.py) across **50 multi-step enterprise workflows (150 total LLM steps)** spanning 5 categories (`extraction`, `classification`, `rag_synthesis`, `code_sql`, `multi_step_reasoning`) and saved in [`benchmarks/results.json`](benchmarks/results.json).

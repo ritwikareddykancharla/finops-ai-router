@@ -380,18 +380,18 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">Applied AI Engineering · Use-Case Intake · Multi-Cloud FinOps · IaC &amp; Architecture Handoff</span>
-        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Connecting to /v1/health...</span>
+        <span class="eyebrow">Multi-Cloud FinOps Gateway · Bedrock · Vertex AI · OpenAI · PostgreSQL · Langfuse</span>
+        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Live API Online</span>
       </div>
-      <h1>From enterprise AI intake to a cost-governed, multi-cloud production gateway — benchmarked live on AWS Bedrock.</h1>
+      <h1>A cost-governed, multi-cloud LLM gateway built for real enterprise traffic.</h1>
       <p class="hero-sub">
-        Enterprise AI teams routinely overpay 30–50× by sending every extraction, classification, and formatting step to a flagship reasoning model, then get caught off guard by runaway retry loops, vendor rate limits, and undocumented handoffs. <strong>FinOps AI Router</strong> is a full engineering control plane covering <strong>use-case feasibility intake</strong>, <strong>multi-provider normalization</strong> (AWS Bedrock, Google Vertex AI, OpenAI), <strong>tiered routing with automatic JSON Schema escalation</strong>, <strong>atomic PostgreSQL spend ceilings (HTTP 402)</strong>, <strong>60-second sliding-window failover</strong>, and <strong>Langfuse v3 / Terraform handoff artifacts</strong>.
+        Routes simple extraction and triage to fast, low-cost models while reserving flagship reasoning for complex analysis. Enforces pre-call PostgreSQL spend ceilings (<strong>HTTP 402</strong>), automatic JSON Schema escalation, and 60-second cross-cloud failover — with live AWS Bedrock benchmarks and Terraform handoffs.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#workbench">Test /v1/run &amp; HTTP 402 Budget Gate</a>
+        <a class="btn btn-primary" href="#workbench">Test /v1/run &amp; HTTP 402 Cap</a>
         <a class="btn btn-blue" href="#intake-lab">Run Use-Case Feasibility Intake</a>
-        <a class="btn btn-secondary" href="#architecture">Inspect 3 Excalidraw Diagrams</a>
-        <a class="btn btn-secondary" href="#benchmarks">View 50-Task Live Bedrock Run</a>
+        <a class="btn btn-secondary" href="#architecture">View 3 Excalidraw Diagrams</a>
+        <a class="btn btn-secondary" href="#benchmarks">Inspect 50-Task Live Bedrock Run</a>
       </div>
 
       <div class="kpi-strip">
@@ -431,17 +431,17 @@
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail);">
-          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Real Enterprise Failure Mode (Before)</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Single-model pilots burn budget and stall before production handoff</h3>
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without FinOps AI Router</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Simple invoice parsing pays flagship prices — and one retry loop blows the budget</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Consider a consulting Operations &amp; Finance platform processing <strong>250,000 monthly tasks</strong>: AP invoice parsing, support ticket routing, report formatting, and multi-clause MSA contract review. When teams hardcode a single flagship model across every step, 60% of traffic overpays 50× for simple extraction, unbounded agent loops blow past monthly budgets before billing alerts fire, a regional <strong>HTTP 429</strong> spike halts the entire pipeline, and downstream SRE teams inherit an undocumented prototype with no IaC or cost attribution.
+            Suppose an operations team processes <strong>250,000 invoices, support tickets, and vendor contracts</strong> a month. Hardcoding one flagship model for every step means 60% of calls overpay 50× just to pull invoice numbers into JSON. Worse, a buggy retry loop burns through monthly spend hours before billing alerts fire, and a single vendor <strong>HTTP 429</strong> spike takes down the whole workflow.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Production Control Plane (After)</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Qualified intake, tiered multi-cloud routing &amp; fail-closed spend ceilings</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With FinOps AI Router</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Right-sized models, pre-call spend caps, and automatic cross-cloud failover</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            <strong>FinOps AI Router</strong> qualifies each workload before build (scoring volume, latency SLA, PII controls, and eval coverage), routes commodity extraction/triage steps to a fast low-cost tier (<strong>Nova Lite</strong>) while keeping complex contract synthesis on the flagship tier (<strong>Claude Sonnet</strong>), escalates once automatically if a fast-tier response violates JSON Schema, reserves spend atomically in PostgreSQL before calling any provider, and ships with Docker, Terraform IaC, Langfuse v3 traces, and Excalidraw handoff diagrams.
+            First, teams qualify the workload's volume, latency SLA, and PII posture upfront. At runtime, simple extraction and triage hit a fast tier (<strong>Nova Lite</strong>) — escalating once to <strong>Claude Sonnet</strong> if JSON Schema fails — while contract review goes straight to flagship. PostgreSQL reserves spend <em>before</em> each call (aborting with <strong>HTTP 402</strong> at the cap), and a 60s breaker fails over seamlessly across <strong>Bedrock, Vertex AI, and OpenAI</strong>.
           </p>
         </div>
       </div>
@@ -449,51 +449,35 @@
 
     <!-- §01 ENTERPRISE USE CASE & PROBLEM -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Enterprise Use Case &amp; Engineering Scope</div>
-      <h2>What breaks between a GenAI prototype and a client-ready production platform</h2>
+      <div class="section-kicker">01 · The Problem</div>
+      <h2>Why GenAI pilots stall between a working notebook and production handoff</h2>
       <p class="section-intro">
-        In enterprise applied AI engagements, building a working prompt takes an afternoon — passing architecture review, FinOps governance, multi-cloud resilience, and clean engineering handoff is where projects stall. This system directly implements the five core capabilities required for production Applied AI delivery:
+        Getting a prompt to work on 10 examples takes an afternoon. Passing FinOps review, surviving rate-limit storms, and handing clean infrastructure to platform engineers is where real deployments break.
       </p>
       <div class="problem-grid">
         <div class="problem-card">
           <div>
-            <span class="tag tag-accent">01 · Use-Case Intake &amp; Solution Design</span>
-            <h3>Feasibility Qualification Before Writing Code</h3>
-            <p>Business units often request GenAI automation without defining latency SLAs, PII residency, or ground-truth evals. The <span class="mono">/api/intake</span> engine evaluates monthly volume, token profile, compliance posture, and dataset readiness to select the optimal fast/flagship model mix, project monthly ROI, and flag governance blockers upfront.</p>
+            <span class="tag tag-fail">Gap 01 · Over-Provisioned Models</span>
+            <h3>Paying $15/1M Tokens to Parse an Invoice Date</h3>
+            <p>Most production workflows mix trivial steps (extracting a PO number, tagging a ticket) with hard reasoning (spotting a conflicting indemnity clause). Sending both to the same flagship model wastes up to 98% of token spend on commodity steps.</p>
           </div>
-          <div class="problem-stat" style="background:var(--accent-soft);color:var(--accent);">Output: Readiness Score · Wave 1/2/3 Plan · Monthly ROI Model</div>
-        </div>
-        <div class="problem-card" style="border-top-color:var(--pass);">
-          <div>
-            <span class="tag tag-pass">02 · FinOps Routing &amp; Schema Safety</span>
-            <h3>Right-Sizing Models Without Silent JSON Corruption</h3>
-            <p>Routing <span class="mono">extract</span>, <span class="mono">classify</span>, <span class="mono">triage</span>, and <span class="mono">format</span> steps to a fast tier cuts spend dramatically, but cheaper models occasionally drift from strict output schemas. Every response is validated with <span class="mono">jsonschema</span>; any fast-tier validation failure automatically escalates once to the flagship tier so downstream parsers never crash.</p>
-          </div>
-          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Live AWS Bedrock: -40.41% blended cost · -98.27% on fast tasks · 100% schema valid</div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Live Bedrock: -40.41% blended cost (-98.27% on fast tasks)</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn-bar);">
           <div>
-            <span class="tag tag-warn">03 · Atomic Pre-Call Spend Ceilings</span>
-            <h3>Stopping Runaway Loops Before Spend Happens</h3>
-            <p>Cloud billing dashboards lag by hours — useless when a buggy agent retries in a tight loop. Before calling any LLM, <span class="mono">budget_store.py</span> executes a single atomic conditional PostgreSQL <span class="mono">UPDATE workflow_budgets</span> reserving estimated spend. If the cap would be breached, zero rows update and the gateway aborts with <strong>HTTP 402</strong> before any token is billed.</p>
+            <span class="tag tag-warn">Gap 02 · Lagging Billing Alerts</span>
+            <h3>Alarms Fire Hours After a Runaway Loop Drains the Budget</h3>
+            <p>Read-then-write budget checks race under concurrent traffic, and cloud cost dashboards lag behind real traffic. A single atomic PostgreSQL conditional <span class="mono">UPDATE</span> reserves estimated cost pre-call and returns <strong>HTTP 402</strong> before any overage is billed.</p>
           </div>
-          <div class="problem-stat">Verified Under 20-Thread Concurrency: Exact 5/20 grants · $0.00 overrun</div>
+          <div class="problem-stat">20-Thread Concurrency Test: Exact 5/20 grants · $0.00 overrun</div>
         </div>
-      </div>
-      <div class="story-grid" style="margin-top:1.25rem;">
-        <div class="card" style="border-top:5px solid var(--blue);">
-          <span class="tag tag-blue" style="margin-bottom:0.45rem;">04 · Multi-Cloud Failover (Bedrock · Vertex · OpenAI)</span>
-          <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:0.45rem;">Eliminating Single-Vendor Rate-Limit Outages</h3>
-          <p style="font-size:0.9rem;color:var(--ink-muted);line-height:1.6;">
-            Enterprise clients operate across AWS, GCP, and OpenAI accounts and hit regional RPM/TPM quotas during month-end batch spikes. Our unified adapter normalizes structured JSON requests across <strong>AWS Bedrock</strong>, <strong>Google Vertex AI</strong>, and <strong>OpenAI</strong> behind a <strong>60-second sliding-window circuit breaker</strong> (<span class="mono">min_calls=10</span>, <span class="mono">&gt;20%</span> error rate trips a 30s <span class="mono">OPEN</span> circuit) that shifts traffic automatically across clouds without changing caller code.
-          </p>
-        </div>
-        <div class="card" style="border-top:5px solid var(--violet);">
-          <span class="tag tag-violet" style="margin-bottom:0.45rem;">05 · Observability, IaC &amp; Clean Engineering Handoff</span>
-          <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:0.45rem;">Built to Hand Off to Client SRE &amp; Platform Teams</h3>
-          <p style="font-size:0.9rem;color:var(--ink-muted);line-height:1.6;">
-            Every request emits structured <strong>Langfuse v3</strong> generation traces and <strong>OpenTelemetry</strong> <span class="mono">gen_ai.*</span> attributes (workflow ID, provider, tier, token counts, latency, escalation flag, and exact reconciled USD cost). The repository packages the FastAPI gateway with a multi-stage <span class="mono">Dockerfile</span>, application-level <strong>Terraform IaC</strong> (<span class="mono">infra/main.tf</span>), an automated 21-test GitHub Actions CI suite, and Excalidraw Business Context, Data-Flow, and Sequence diagrams.
-          </p>
+        <div class="problem-card" style="border-top-color:var(--blue);">
+          <div>
+            <span class="tag tag-blue">Gap 03 · Single-Vendor Fragility</span>
+            <h3>One Regional 429 Storm Halts Downstream Pipelines</h3>
+            <p>Batch peaks routinely hit per-minute token quotas on a single provider. Tracking rolling 60-second error rates (<span class="mono">&gt;20%</span> over <span class="mono">≥10</span> calls) opens a 30s circuit and routes cleanly across <strong>Bedrock → Vertex AI → OpenAI</strong>.</p>
+          </div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Controlled 65% 429 Burst: 100% recovery (50/50 workflows)</div>
         </div>
       </div>
     </section>

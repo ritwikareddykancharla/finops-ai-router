@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinOps AI Router — Multi-Provider Tiered LLM Gateway &amp; Circuit Breaker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Cobalt Blueprint — Light Mode */
+      --bg-paper: #F4F8FB;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #E6F0F7;
+      --bg-code: #0D1520;
+      --text-code: #E2E8F0;
+      --ink: #0F172A;
+      --ink-muted: #334155;
+      --border: #0F172A;
+      --shadow: 4px 4px 0px #0F172A;
+      --shadow-sm: 2px 2px 0px #0F172A;
+      --accent: #0369A1;
+      --accent-soft: #E0F2FE;
+      --accent-ink: #FFFFFF;
+      --blue: #0D9488;
+      --blue-soft: #CCFBF1;
+      --blue-ink: #FFFFFF;
+      --pass: #059669;
+      --pass-soft: #D1FAE5;
+      --warn: #B45309;
+      --warn-bar: #D97706;
+      --warn-soft: #FEF3C7;
+      --fail: #DC2626;
+      --fail-soft: #FEE2E2;
+      --violet: #4F46E5;
+      --violet-soft: #EEF2FF;
+      --grid-line: rgba(3, 105, 161, 0.08);
+      --chart-bg: #FFFFFF;
+      --chart-grid: rgba(3, 105, 161, 0.14);
+      --chart-axis: #0F172A;
+      --chart-label: #334155;
+    }
+
+    [data-theme="dark"] {
+      /* Cobalt Blueprint — Deep Blueprint Navy */
+      --bg-paper: #0B111A;
+      --bg-card: #131C2A;
+      --bg-subtle: #1B2738;
+      --bg-code: #070C13;
+      --text-code: #E2E8F0;
+      --ink: #F1F5F9;
+      --ink-muted: #B6C5D8;
+      --border: #334155;
+      --shadow: 4px 4px 0px #020617;
+      --shadow-sm: 2px 2px 0px #020617;
+      --accent: #38BDF8;
+      --accent-soft: #0C2D48;
+      --accent-ink: #04131F;
+      --blue: #2DD4BF;
+      --blue-soft: #0F3B3A;
+      --blue-ink: #041F1E;
+      --pass: #34D399;
+      --pass-soft: #064E3B;
+      --warn: #FBBF24;
+      --warn-bar: #F59E0B;
+      --warn-soft: #451A03;
+      --fail: #F87171;
+      --fail-soft: #450A0A;
+      --violet: #A5B4FC;
+      --violet-soft: #1E1B4B;
+      --grid-line: rgba(56, 189, 248, 0.08);
+      --chart-bg: #0F1724;
+      --chart-grid: rgba(56, 189, 248, 0.16);
+      --chart-axis: #94A3B8;
+      --chart-label: #CBD5E1;
+    }
+
+    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      line-height: 1.65;
+      padding-bottom: 5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif { font-family: "Newsreader", Georgia, serif; }
+    .mono { font-family: "Martian Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 1.6rem; }
+
+    /* Topbar & Sticky TOC */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-paper); border-bottom: 2px solid var(--border); padding: 0.78rem 0;
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand {
+      display: flex; align-items: center; gap: 0.7rem;
+      font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; text-decoration: none; color: var(--ink);
+    }
+    .brand-badge {
+      background: var(--accent); color: var(--accent-ink); font-family: "Martian Mono", monospace;
+      font-size: 0.7rem; padding: 0.2rem 0.52rem; border: 2px solid var(--border); box-shadow: var(--shadow-sm); font-weight: 700;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.48rem; flex-wrap: wrap; }
+
+    .btn, .nav-pill {
+      font-family: "Schibsted Grotesk", sans-serif; font-weight: 700; font-size: 0.82rem;
+      padding: 0.45rem 0.84rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      box-shadow: var(--shadow-sm); cursor: pointer; text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease; display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;
+    }
+    .btn:hover, .nav-pill:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow); }
+    .btn:active, .nav-pill:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-secondary { background: var(--bg-subtle); color: var(--ink); }
+    .btn-blue { background: var(--blue); color: var(--blue-ink); }
+    .btn-danger { background: var(--fail); color: #FFFFFF; }
+    .btn-sm { font-size: 0.74rem; padding: 0.32rem 0.64rem; }
+
+    .sticky-toc {
+      position: sticky; top: 58px; z-index: 90;
+      background: var(--bg-subtle); border-bottom: 2px solid var(--border); padding: 0.52rem 0;
+    }
+    .sticky-toc-inner { display: flex; align-items: center; gap: 0.42rem; overflow-x: auto; }
+    .toc-label { font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; margin-right: 0.25rem; }
+    .toc-chip {
+      font-family: "Martian Mono", monospace; font-size: 0.69rem; font-weight: 700;
+      padding: 0.32rem 0.62rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      text-decoration: none; white-space: nowrap; box-shadow: var(--shadow-sm);
+    }
+    .toc-chip:hover { background: var(--accent); color: var(--accent-ink); }
+
+    /* Hero */
+    .hero { padding: 2.4rem 0 2rem; border-bottom: 2px solid var(--border); }
+    .hero-top-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .eyebrow {
+      display: inline-flex; align-items: center; font-family: "Martian Mono", monospace; font-size: 0.71rem; font-weight: 700;
+      text-transform: uppercase; padding: 0.28rem 0.7rem; background: var(--accent-soft); color: var(--accent);
+      border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .runtime-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 600;
+      padding: 0.28rem 0.7rem; background: var(--bg-card); color: var(--ink); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; flex-shrink: 0; }
+    h1 { font-size: clamp(1.95rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 0.9rem; max-width: 34ch; }
+    .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.12rem, 1.8vw, 1.32rem); line-height: 1.62; color: var(--ink-muted); max-width: 76ch; margin-bottom: 1.3rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .card { background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem; }
+    .kpi-card { padding: 1.05rem 1.15rem; border-top: 5px solid var(--accent); }
+    .kpi-val { font-family: "Martian Mono", monospace; font-size: 1.38rem; font-weight: 700; color: var(--ink); }
+    .kpi-label { font-size: 0.85rem; font-weight: 700; margin-top: 0.25rem; color: var(--ink); }
+    .kpi-sub { font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.25rem; }
+
+    .pipeline-bar {
+      margin-top: 1.25rem; background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border); box-shadow: var(--shadow);
+      padding: 0.9rem 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+    }
+    .pipe-step { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; color: #F1F5F9; }
+    .pipe-num { font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700; background: #0369A1; color: #FFFFFF; padding: 0.14rem 0.42rem; border: 1.5px solid #38BDF8; }
+    .pipe-arrow { color: #38BDF8; font-family: "Martian Mono", monospace; font-weight: 700; }
+
+    /* Sections */
+    .section { padding: 3rem 0 1.65rem; scroll-margin-top: 118px; border-bottom: 1.5px dashed var(--border); }
+    .section:last-of-type { border-bottom: none; }
+    .section-kicker {
+      display: inline-flex; font-family: "Martian Mono", monospace; font-size: 0.71rem; font-weight: 700; text-transform: uppercase;
+      padding: 0.22rem 0.58rem; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 0.6rem;
+    }
+    .section h2 { font-size: clamp(1.48rem, 2.5vw, 1.98rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.48rem; }
+    .section-intro { font-family: "Newsreader", Georgia, serif; font-size: 1.07rem; color: var(--ink-muted); max-width: 76ch; margin-bottom: 1.3rem; }
+
+    .tag {
+      display: inline-flex; align-items: center; font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700;
+      padding: 0.16rem 0.48rem; border: 1.5px solid var(--border); background: var(--bg-subtle); color: var(--ink); white-space: nowrap;
+    }
+    .tag-pass { background: var(--pass-soft); color: var(--pass); }
+    .tag-fail { background: var(--fail-soft); color: var(--fail); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-violet { background: var(--violet-soft); color: var(--violet); }
+    .tag-accent { background: var(--accent-soft); color: var(--accent); }
+
+    .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.35rem; }
+    .subsys-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .subsys-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+      padding: 1rem; border-top: 4px solid var(--accent); display: flex; flex-direction: column; gap: 0.42rem;
+    }
+    .subsys-card h4 { font-size: 0.92rem; font-weight: 800; line-height: 1.3; color: var(--ink); }
+    .subsys-card p { font-size: 0.81rem; color: var(--ink-muted); line-height: 1.55; }
+
+    .problem-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem;
+      border-top: 6px solid var(--accent); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .problem-card h3 { font-size: 1.06rem; font-weight: 800; margin: 0.48rem 0 0.55rem; color: var(--ink); }
+    .problem-card p { font-size: 0.92rem; color: var(--ink-muted); margin-bottom: 1rem; }
+    .problem-stat {
+      font-family: "Martian Mono", monospace; font-size: 0.71rem; font-weight: 700;
+      padding: 0.5rem 0.68rem; background: var(--fail-soft); color: var(--fail); border: 1.5px solid var(--border);
+    }
+
+    .adr-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem;
+      border-top: 6px solid var(--accent); display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;
+    }
+    .adr-card h3 { font-size: 1.04rem; font-weight: 800; color: var(--ink); margin-top: 0.35rem; }
+    .adr-card p { font-size: 0.89rem; color: var(--ink-muted); line-height: 1.6; }
+    .adr-verdict {
+      font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 700;
+      padding: 0.48rem 0.65rem; background: var(--bg-subtle); color: var(--ink); border: 1.5px solid var(--border);
+    }
+
+    .callout-guide {
+      background: var(--bg-subtle); border: 2px solid var(--border); border-left: 6px solid var(--accent);
+      box-shadow: var(--shadow-sm); padding: 1rem 1.2rem; margin-bottom: 1.15rem; font-size: 0.89rem;
+    }
+    .callout-guide strong { color: var(--ink); }
+    .callout-guide ul { margin: 0.45rem 0 0 1.2rem; color: var(--ink-muted); }
+    .callout-guide li { margin-bottom: 0.25rem; }
+
+    /* Interactive Controls */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 0.85rem; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 0.85rem; }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field label {
+      font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700;
+      text-transform: uppercase; color: var(--ink-muted);
+    }
+    .input, .select, .textarea {
+      font-family: "Schibsted Grotesk", sans-serif; font-size: 0.87rem; padding: 0.5rem 0.72rem;
+      border: 2px solid var(--border); background: var(--bg-card); color: var(--ink); outline: none; width: 100%;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+    .check-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0.65rem 0 0.9rem; font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+    .check-row label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+    .range-wrap { display: flex; align-items: center; gap: 0.65rem; }
+    .range-wrap input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+    /* Split Layouts */
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); gap: 1.25rem; align-items: start; }
+    .grid-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+
+    /* Code Panels */
+    .code-panel {
+      background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border); padding: 0.95rem 1.05rem;
+      font-family: "Martian Mono", monospace; font-size: 0.72rem; line-height: 1.58; overflow-x: auto; white-space: pre;
+    }
+    .code-panel .kw { color: #38BDF8; font-weight: 600; }
+    .code-panel .fn { color: #2DD4BF; }
+    .code-panel .str { color: #FCD34D; }
+    .code-panel .cm { color: #94A3B8; font-style: italic; }
+    .code-panel .num { color: #A5B4FC; }
+
+    /* Architecture Viewport */
+    .arch-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      padding: 0.75rem 1rem; background: var(--bg-subtle); border: 2px solid var(--border); border-bottom: none;
+    }
+    .arch-viewport {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(3, 105, 161, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(3, 105, 161, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 2px solid var(--border); box-shadow: var(--shadow); overflow: auto; padding: 1.15rem;
+    }
+    .arch-img { display: block; width: 100%; height: auto; transform-origin: top left; transition: transform 0.2s ease; }
+
+    /* Mini KPI & Trace Widgets */
+    .mini-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.9rem; }
+    .mini-kpi {
+      background: var(--bg-subtle); border: 1.5px solid var(--border); padding: 0.65rem 0.75rem;
+    }
+    .mini-kpi-val { font-family: "Martian Mono", monospace; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+    .mini-kpi-lbl { font-family: "Martian Mono", monospace; font-size: 0.62rem; text-transform: uppercase; color: var(--ink-muted); margin-top: 0.18rem; }
+
+    .step-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .step-card {
+      background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.85rem 0.95rem;
+    }
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
+    .step-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.35rem; }
+    .failover-chip-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+
+    /* Circuit Breaker Grid */
+    .cb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.75rem; }
+    .cb-card {
+      background: var(--bg-subtle); border: 2px solid var(--border); padding: 0.75rem 0.85rem;
+      display: flex; flex-direction: column; gap: 0.3rem;
+    }
+    .cb-card.open { border-left: 5px solid var(--fail); }
+    .cb-card.closed { border-left: 5px solid var(--pass); }
+    .cb-card.half_open { border-left: 5px solid var(--warn-bar); }
+
+    .bar-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.7rem; }
+    .bar-track { flex: 1; height: 14px; background: var(--bg-subtle); border: 1.5px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+
+    /* Pareto Chart Box */
+    .chart-box {
+      background: var(--chart-bg); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1rem; overflow-x: auto;
+    }
+    .pareto-svg { width: 100%; height: auto; display: block; min-width: 640px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); box-shadow: var(--shadow); background: var(--bg-card); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    table.tbl th {
+      background: var(--bg-subtle); font-family: "Martian Mono", monospace; font-size: 0.67rem; text-transform: uppercase;
+      padding: 0.68rem 0.78rem; border-bottom: 2px solid var(--border); color: var(--ink);
+    }
+    table.tbl td { padding: 0.65rem 0.78rem; border-bottom: 1.5px solid var(--border); color: var(--ink); }
+    table.tbl tr:last-child td { border-bottom: none; }
+    table.tbl tr.best-row { background: var(--pass-soft); font-weight: 700; }
+    table.tbl tr.best-row td { color: var(--ink); }
+
+    .score-gauge {
+      display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1rem;
+      background: var(--bg-subtle); border: 2px solid var(--border); margin-bottom: 0.9rem;
+    }
+    .score-big {
+      font-family: "Martian Mono", monospace; font-size: 2rem; font-weight: 800; line-height: 1;
+      color: var(--accent);
+    }
+    .list-clean { list-style: none; display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.45rem; }
+    .list-clean li {
+      font-size: 0.82rem; padding: 0.48rem 0.65rem; border: 1.5px solid var(--border);
+      background: var(--bg-subtle); color: var(--ink);
+    }
+    .list-clean li.risk { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+
+    .wb-subhead {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      margin: 1.8rem 0 0.85rem; padding-top: 1.4rem; border-top: 1.5px dashed var(--border);
+    }
+    .wb-subhead h3 { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    details.otel-details { margin-top: 0.85rem; }
+    details.otel-details summary {
+      cursor: pointer; font-family: "Martian Mono", monospace; font-size: 0.72rem; font-weight: 700;
+      color: var(--accent); padding: 0.35rem 0;
+    }
+
+    @media (max-width: 1080px) {
+      .subsys-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .kpi-strip, .problem-grid, .grid-2, .grid-equal, .story-grid, .form-grid-3 { grid-template-columns: 1fr; }
+      .mini-kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .subsys-grid, .form-grid, .cb-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-badge">FINOPS</span>
+        FinOps AI Router
+      </a>
+      <div class="nav-links">
+        <a class="nav-pill" href="#problem">Problem</a>
+        <a class="nav-pill" href="#architecture">Architecture</a>
+        <a class="nav-pill" href="#implementation">Implementation</a>
+        <a class="nav-pill" href="#workbench">Live Workbench</a>
+        <a class="nav-pill" href="#benchmarks">Benchmarks</a>
+        <a class="nav-pill" href="https://github.com/ritwikareddykancharla/finops-ai-router" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button class="btn btn-secondary" id="theme-btn" onclick="toggleTheme()">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky-toc" aria-label="Section Navigation">
+    <div class="container sticky-toc-inner">
+      <span class="toc-label">Chapters:</span>
+      <a class="toc-chip" href="#problem">01 · Problem</a>
+      <a class="toc-chip" href="#architecture">02 · Architecture</a>
+      <a class="toc-chip" href="#implementation">03 · Implementation</a>
+      <a class="toc-chip" href="#tradeoffs">04 · Trade-Offs</a>
+      <a class="toc-chip" href="#workbench">05 · Live Workbench</a>
+      <a class="toc-chip" href="#benchmarks">06 · Benchmarks</a>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-top-row">
+        <span class="eyebrow">Multi-Provider LLM Gateway · Complexity Router · Hard Budget Caps · 429 Circuit Breaker</span>
+        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Connecting to AWS Lambda Function URL...</span>
+      </div>
+      <h1>Cut enterprise LLM spend by 76.5% without sacrificing frontier quality or SLA uptime.</h1>
+      <p class="hero-sub">
+        A production FinOps model router spanning <strong>AWS Bedrock</strong>, <strong>Google Vertex AI</strong>, <strong>OpenAI</strong>, and <strong>Open-Weight vLLM</strong>. Classifies every workflow step by complexity, enforces hard per-workflow USD &amp; token caps, recovers from <strong>HTTP 429</strong> bursts via circuit-breaker failover, and emits full <strong>OpenTelemetry + LangFuse</strong> cost telemetry.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#workbench">Run Live Router &amp; 429 Chaos Lab</a>
+        <a class="btn btn-blue" href="#intake-lab">Score Use-Case Feasibility</a>
+        <a class="btn btn-secondary" href="#benchmarks">Inspect 50-Task Benchmarks</a>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="card kpi-card">
+          <div class="kpi-val" id="kpi-cost">-76.55%</div>
+          <div class="kpi-label">Blended Cost Reduction</div>
+          <div class="kpi-sub" id="kpi-cost-sub">$20.38 → $4.78 per 1k workflows</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--blue);">
+          <div class="kpi-val" id="kpi-latency">-39.08%</div>
+          <div class="kpi-label">p95 Latency Reduction</div>
+          <div class="kpi-sub" id="kpi-latency-sub">5,774 ms → 3,517 ms vs frontier</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--pass);">
+          <div class="kpi-val" id="kpi-quality">95.27%</div>
+          <div class="kpi-label">Tiered Eval Quality Score</div>
+          <div class="kpi-sub" id="kpi-quality-sub">-1.13% delta vs 96.40% frontier</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--warn-bar);">
+          <div class="kpi-val" id="kpi-failover">100.0%</div>
+          <div class="kpi-label">429 Burst Failover Recovery</div>
+          <div class="kpi-sub" id="kpi-failover-sub">$61,638/mo projected enterprise savings</div>
+        </div>
+      </div>
+
+      <div class="pipeline-bar">
+        <div class="pipe-step"><span class="pipe-num">01</span>Step Complexity Classifier</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">02</span>Tier Policy &amp; Hard USD/Token Cap</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">03</span>Cross-Cloud Provider Chain</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">04</span>429 Circuit Breaker Failover</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">05</span>OTel + LangFuse Cost Ledger</div>
+      </div>
+
+      <div class="story-grid">
+        <div class="card" style="border-top:5px solid var(--fail);">
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without FinOps AI Router</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Every extraction &amp; triage step hits a $15/1M frontier model</h3>
+          <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
+            Enterprise agents typically hardcode a single frontier endpoint (Claude 3.5 Sonnet or GPT-4.1) for every prompt—whether parsing AP invoices, classifying ServiceNow tickets, or formatting JSON. Costs explode at scale (<strong>$20.38 / 1k workflows</strong>), runaway retry loops burn unchecked budgets, and a single provider's <strong>HTTP 429</strong> quota throttle halts production.
+          </p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--pass);">
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With FinOps AI Router</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Right-sized multi-cloud routing with hard caps &amp; zero-downtime failover</h3>
+          <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
+            <strong>FinOps AI Router</strong> decomposes every workflow into typed steps, routes 80.7% of routine triage/extraction steps to sub-cent lightweight models (<span class="mono" style="font-size:0.75rem;">amazon.nova-lite-v1:0</span>, <span class="mono" style="font-size:0.75rem;">gemini-2.5-flash</span>), reserves frontier reasoning for true complexity ≥ 0.74, caps spend per trace, and auto-fails over across 4 providers on <strong>HTTP 429</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- §01 PROBLEM -->
+    <section class="section" id="problem">
+      <div class="section-kicker">01 · Problem</div>
+      <h2>Three production failure modes killing enterprise GenAI unit economics</h2>
+      <p class="section-intro">
+        Moving an AI workflow from a 50-user pilot to 2.5M monthly enterprise requests exposes brutal cost, governance, and reliability cracks that naive single-SDK wrappers cannot absorb.
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div>
+            <span class="tag tag-fail">Failure 01 · Frontier Model Overkill</span>
+            <h3>50× Spend on Commodity Steps</h3>
+            <p>Routing invoice field extraction, GL classification, and JSON citation formatting to frontier models (<span class="mono">$3–$15 / 1M</span>) yields less than <strong>1.3%</strong> quality uplift over lightweight models (<span class="mono">$0.06–$0.24 / 1M</span>) while quadrupling p95 latency.</p>
+          </div>
+          <div class="problem-stat">Measured Impact: 98.2% wasted spend on extraction &amp; triage</div>
+        </div>
+        <div class="problem-card" style="border-top-color:var(--warn-bar);">
+          <div>
+            <span class="tag tag-warn">Failure 02 · Unbounded Token Spend</span>
+            <h3>Post-Hoc Billing Alerts Arrive Too Late</h3>
+            <p>Multi-step agents with tool retries and bloated RAG contexts can blow through monthly FinOps budgets in hours. CloudWatch billing alarms fire <em>after</em> the invoice is incurred instead of gating execution per workflow.</p>
+          </div>
+          <div class="problem-stat">Solved by: Hard per-workflow USD &amp; token caps + safe downgrade</div>
+        </div>
+        <div class="problem-card" style="border-top-color:var(--blue);">
+          <div>
+            <span class="tag tag-blue">Failure 03 · 429 Throttling Outages</span>
+            <h3>Single-Provider Rate-Limit Cascades</h3>
+            <p>Bedrock, Vertex, and OpenAI enforce strict RPM/TPM quotas. During quarter-end batch bursts, unguarded retries amplify <span class="mono">HTTP 429</span> retry storms and breach enterprise p95 SLAs.</p>
+          </div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">Solved by: Per-provider circuit breakers + cross-cloud fallback (100% recovery)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §02 ARCHITECTURE -->
+    <section class="section" id="architecture">
+      <div class="section-kicker">02 · Architecture</div>
+      <h2>Serverless Multi-Provider Routing, Budget Ledger &amp; Failover Topology</h2>
+      <p class="section-intro">
+        CloudFront SigV4 OAC serves the static workbench from private S3 and routes <span class="mono">/api/*</span> directly to a zero-bloat Python 3.12 AWS Lambda Function URL executing the FinOps routing engine, DynamoDB budget ledger, and cross-cloud model adapters.
+      </p>
+      <div class="arch-toolbar">
+        <span class="mono" style="font-size:0.74rem;font-weight:700;">Engineering Blueprint · Excalidraw Architecture Diagram</span>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.0)">100%</button>
+          <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.25)">125%</button>
+          <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.5)">150%</button>
+          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">Reset</button>
+          <span class="tag tag-accent" id="arch-pct">100%</span>
+          <a class="btn btn-primary btn-sm" href="./architecture.svg" download="finops-ai-router-architecture.svg">Download SVG</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/ritwikareddykancharla/finops-ai-router" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="arch-viewport">
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="FinOps AI Router Architecture Diagram" />
+      </div>
+    </section>
+
+    <!-- §03 IMPLEMENTATION -->
+    <section class="section" id="implementation">
+      <div class="section-kicker">03 · Implementation</div>
+      <h2>Five Core Subsystems in Pure Python &amp; Terraform IaC</h2>
+      <p class="section-intro">
+        Zero bloated gateway dependencies: the exact dataclasses and routing engine run identically in local FastAPI development and in the deployed AWS Lambda Function URL (<span class="mono">backend/lambda_handler.py</span>).
+      </p>
+
+      <div class="subsys-grid">
+        <div class="subsys-card">
+          <span class="tag tag-accent">A · Intake Classifier</span>
+          <h4>Complexity &amp; ROI Scorer</h4>
+          <p>Scores each step in <span class="mono">[0.08, 0.98]</span> via category priors, reasoning keywords, and token depth; also scores enterprise use-case intake feasibility (0–100) with wave &amp; SLA readiness.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--blue);">
+          <span class="tag tag-blue">B · Tiered FinOps Router</span>
+          <h4>Step Decomposition &amp; Caps</h4>
+          <p>Expands prompts into 3 typed steps (triage → core → format), enforces hard per-workflow USD &amp; token budgets, and optionally downgrades to affordable tiers before halting.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--violet);">
+          <span class="tag tag-violet">C · Cross-Cloud Adapters</span>
+          <h4>4 Providers · 8 Models</h4>
+          <p>Standardizes invocation, latency, and pricing across <strong>AWS Bedrock</strong> (live Converse ready), <strong>Vertex AI</strong>, <strong>OpenAI</strong>, and <strong>Open-Weight</strong> (<span class="mono">qwen3-32b</span>, <span class="mono">llama-3.3-70b</span>).</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--warn-bar);">
+          <span class="tag tag-warn">D · 429 Circuit Breaker</span>
+          <h4>CLOSED → OPEN → HALF_OPEN</h4>
+          <p>Trips after 2 consecutive <span class="mono">HTTP 429</span> throttles with a 15s cooldown, skipping saturated providers in O(1) while failing over down the tier chain with exponential backoff + jitter.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--pass);">
+          <span class="tag tag-pass">E · Terraform IaC</span>
+          <h4>Serverless Edge Stack</h4>
+          <p><span class="mono">infra/terraform/main.tf</span> provisions private S3 + SigV4 CloudFront OAC, Python 3.12 Lambda Function URL, DynamoDB PAY_PER_REQUEST budget ledger, and least-privilege Bedrock IAM.</p>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+            <span class="tag tag-accent">Python · backend/app/router.py</span>
+            <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">O(1) Tier Assignment &amp; Breaker</span>
+          </div>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Deterministic Complexity Classification &amp; 429 Circuit Breaker</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Assigns lightweight (<span class="mono">&lt;0.50</span>), balanced (<span class="mono">&lt;0.74</span>), or frontier (<span class="mono">≥0.74</span>) in microseconds and trips saturated providers after 2 consecutive 429s.</p>
+          <pre class="code-panel"><span class="kw">def</span> <span class="fn">classify_step_complexity</span>(step: WorkflowStep) -&gt; Tuple[float, ModelTier]:
+    score = CATEGORY_BASE[step.category]
+    text = f<span class="str">"{step.name} {step.prompt}"</span>.lower()
+    <span class="kw">if</span> any(kw <span class="kw">in</span> text <span class="kw">for</span> kw <span class="kw">in</span> HIGH_COMPLEXITY_KEYWORDS): score += <span class="num">0.14</span>
+    <span class="kw">if</span> any(kw <span class="kw">in</span> text <span class="kw">for</span> kw <span class="kw">in</span> LOW_COMPLEXITY_KEYWORDS):  score -= <span class="num">0.08</span>
+    <span class="kw">if</span> step.requires_strict_reasoning: score += <span class="num">0.15</span>
+    <span class="kw">if</span> step.input_tokens &gt; <span class="num">3200</span>:       score += <span class="num">0.07</span>
+
+    score = round(max(<span class="num">0.08</span>, min(<span class="num">0.98</span>, score)), <span class="num">3</span>)
+    tier = (
+        ModelTier.LIGHTWEIGHT <span class="kw">if</span> score &lt; <span class="num">0.50</span>
+        <span class="kw">else</span> ModelTier.BALANCED <span class="kw">if</span> score &lt; <span class="num">0.74</span>
+        <span class="kw">else</span> ModelTier.FRONTIER
+    )
+    <span class="kw">return</span> score, tier  <span class="cm"># Zero extra LLM call latency</span></pre>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+            <span class="tag tag-pass">HCL · infra/terraform/main.tf</span>
+            <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">DynamoDB + CloudFront OAC</span>
+          </div>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Per-Workflow Budget Ledger &amp; Dual-Origin CloudFront Routing</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Separates static frontend caching (<span class="mono">S3WebOrigin</span>) from uncached dynamic routing APIs (<span class="mono">/api/* → LambdaApiOrigin</span>) with PITR-enabled DynamoDB auditability.</p>
+          <pre class="code-panel"><span class="kw">resource</span> <span class="str">"aws_dynamodb_table"</span> <span class="str">"workflow_budgets"</span> {
+  name         = <span class="str">"${var.project_prefix}-workflow-budgets-${var.environment}"</span>
+  billing_mode = <span class="str">"PAY_PER_REQUEST"</span>
+  hash_key     = <span class="str">"workflow_id"</span>
+  range_key    = <span class="str">"span_id"</span>
+  ttl { attribute_name = <span class="str">"expires_at"</span>; enabled = <span class="num">true</span> }
+  point_in_time_recovery { enabled = <span class="num">true</span> }
+}
+
+<span class="kw">ordered_cache_behavior</span> {
+  path_pattern     = <span class="str">"/api/*"</span>
+  target_origin_id = <span class="str">"LambdaApiOrigin"</span>
+  allowed_methods  = [<span class="str">"GET"</span>, <span class="str">"HEAD"</span>, <span class="str">"OPTIONS"</span>, <span class="str">"POST"</span>]
+  cache_policy_id  = <span class="str">"4135ea2d-6df8-44a3-9df3-4b5a84be39ad"</span> <span class="cm"># CachingDisabled</span>
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- §04 TRADE-OFFS (ADRs) -->
+    <section class="section" id="tradeoffs">
+      <div class="section-kicker">04 · Trade-Offs</div>
+      <h2>Architectural Decision Records (ADRs)</h2>
+      <p class="section-intro">
+        Every FinOps gateway trades latency, routing fidelity, and operational overhead. These four ADRs document why each production mechanism was chosen over heavier alternatives.
+      </p>
+      <div class="grid-equal">
+        <div class="adr-card">
+          <div>
+            <span class="tag tag-accent">ADR-01 · Routing Intelligence</span>
+            <h3>Complexity Heuristics vs. Learned Neural Routers</h3>
+            <p>
+              <strong>Context:</strong> Learned routers (e.g., RouteLLM / BERT classifiers) require labeled enterprise preference pairs and GPU inference hosting, adding 30–120ms overhead and cold-start drift across new business units.<br/>
+              <strong>Decision:</strong> Start with auditable deterministic complexity scoring (category prior + reasoning keywords + token length + strict-reasoning flags) logged to OTel/LangFuse, creating the labeled eval corpus needed before graduating to a learned classifier.
+            </p>
+          </div>
+          <div class="adr-verdict">Outcome: &lt;0.2 ms routing overhead · 100% explainable tier audit trail</div>
+        </div>
+        <div class="adr-card" style="border-top-color:var(--warn-bar);">
+          <div>
+            <span class="tag tag-warn">ADR-02 · Spend Governance</span>
+            <h3>Hard Per-Workflow Budget Caps vs. Soft Billing Alerts</h3>
+            <p>
+              <strong>Context:</strong> Soft CloudWatch or FinOps dashboard alerts detect runaway agent loops hours after spend occurs, whereas abrupt hard failures can degrade user experience on non-critical steps.<br/>
+              <strong>Decision:</strong> Enforce hard per-workflow USD &amp; token ceilings pre-invocation with an opt-in <strong>safe downgrade policy</strong> (<span class="mono">allow_budget_downgrade</span>) that steps down to affordable models before halting with <span class="mono">budget_halted</span>.
+            </p>
+          </div>
+          <div class="adr-verdict">Outcome: Zero runaway loops · deterministic unit-economics ceiling</div>
+        </div>
+        <div class="adr-card" style="border-top-color:var(--blue);">
+          <div>
+            <span class="tag tag-blue">ADR-03 · High Availability</span>
+            <h3>Multi-Cloud Failover vs. Single-Cloud Retry Backoff</h3>
+            <p>
+              <strong>Context:</strong> Staying within a single cloud simplifies IAM and VPC peering, but provider-wide quota exhaustion or regional Bedrock/OpenAI 429 storms stall exponential retries for minutes.<br/>
+              <strong>Decision:</strong> Maintain ordered cross-cloud fallback chains per tier (<span class="mono">Bedrock → Vertex → Open-Weight → OpenAI</span>) guarded by per-provider circuit breakers; PII-flagged workloads restrict chains to zero-retention VPC endpoints.
+            </p>
+          </div>
+          <div class="adr-verdict">Outcome: 100.0% burst recovery across 112 injected 429 events</div>
+        </div>
+        <div class="adr-card" style="border-top-color:var(--pass);">
+          <div>
+            <span class="tag tag-pass">ADR-04 · Serverless Packaging</span>
+            <h3>Stdlib + Boto3 Lambda URL vs. Containerized Proxy Fleet</h3>
+            <p>
+              <strong>Context:</strong> Running a persistent ECS/Kubernetes LiteLLM fleet incurs idle compute cost even at low portfolio traffic and complicates CI packaging.<br/>
+              <strong>Decision:</strong> Share pure-stdlib dataclasses between FastAPI (local) and an AWS Lambda Function URL (<span class="mono">backend/lambda_handler.py</span>) behind CloudFront OAC, achieving sub-second cold starts and near-zero idle spend.
+            </p>
+          </div>
+          <div class="adr-verdict">Outcome: Zero wheel bloat · scale-to-zero API origin behind CloudFront</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §05 LIVE WORKBENCH -->
+    <section class="section" id="workbench">
+      <div class="section-kicker">05 · Live Workbench</div>
+      <h2>Test Live Multi-Cloud Routing, 429 Chaos Failover &amp; Enterprise Intake</h2>
+      <p class="section-intro">
+        Every button below calls the live AWS Lambda API (<span class="mono">POST /api/route</span>, <span class="mono">POST /api/failover-test</span>, <span class="mono">POST /api/intake</span>, <span class="mono">GET /api/benchmark</span>) with real request/response schemas and telemetry spans.
+      </p>
+
+      <div class="callout-guide">
+        <strong>Interactive Experiments to Run Live:</strong>
+        <ul>
+          <li><strong>1. Tiered vs. All-Frontier Routing:</strong> Click any preset below and toggle Policy between <span class="mono">tiered_finops</span> and <span class="mono">all_frontier</span> to inspect per-step complexity scores, model selection, and cost savings.</li>
+          <li><strong>2. Hard Budget Cap &amp; Downgrade:</strong> Lower <strong>Budget Cap (USD)</strong> to <span class="mono">0.001</span> on a Multi-Step Reasoning prompt—watch the router downgrade safely (or halt when downgrade is unchecked).</li>
+          <li><strong>3. 429 Burst Chaos Lab:</strong> Fire a 30-request burst at 65% simulated 429 throttling and watch circuit breakers trip <span class="mono">CLOSED → OPEN</span> while recovering 100% of requests via cross-cloud failover.</li>
+        </ul>
+      </div>
+
+      <!-- PRESETS -->
+      <div class="toolbar">
+        <span class="mono" style="font-size:0.7rem;font-weight:700;color:var(--ink-muted);">LOAD PRESET:</span>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('extraction')">AP Invoice Extraction</button>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('rag')">Multi-State Tax RAG</button>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('reasoning')">SOX Multi-Step Reasoning</button>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('budget_tight')">Tight $0.001 Budget Cap</button>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('chaos_route')">70% 429 Route Failover</button>
+      </div>
+
+      <!-- LIVE ROUTER + 429 CHAOS LAB -->
+      <div class="grid-2">
+        <!-- Left: Live Workflow Router -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <strong style="font-size:1rem;">A · Live Tiered Workflow Router</strong>
+            <span class="tag tag-accent">POST /api/route</span>
+          </div>
+
+          <div class="field" style="margin-bottom:0.75rem;">
+            <label for="rt-prompt">Enterprise Workflow Prompt</label>
+            <textarea id="rt-prompt" class="textarea">Synthesize multi-state sales tax nexus obligations across California, Texas, and New York with citations from our 2026 corporate tax policy handbook.</textarea>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="rt-category">Task Category</label>
+              <select id="rt-category" class="select">
+                <option value="extraction">extraction</option>
+                <option value="classification">classification</option>
+                <option value="rag_synthesis" selected>rag_synthesis</option>
+                <option value="code_sql">code_sql</option>
+                <option value="multi_step_reasoning">multi_step_reasoning</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rt-policy">Routing Policy</label>
+              <select id="rt-policy" class="select">
+                <option value="tiered_finops" selected>tiered_finops</option>
+                <option value="all_frontier">all_frontier</option>
+                <option value="lightweight_only">lightweight_only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rt-provider">Preferred Provider</label>
+              <select id="rt-provider" class="select">
+                <option value="" selected>Auto Multi-Cloud</option>
+                <option value="aws_bedrock">aws_bedrock</option>
+                <option value="google_vertex">google_vertex</option>
+                <option value="openai">openai</option>
+                <option value="open_weight">open_weight</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="rt-budget">Budget Cap (USD)</label>
+              <input id="rt-budget" class="input mono" type="number" step="0.0005" min="0.0001" value="0.02" />
+            </div>
+            <div class="field">
+              <label for="rt-tokens">Max Tokens Cap</label>
+              <input id="rt-tokens" class="input mono" type="number" step="256" min="256" value="8000" />
+            </div>
+            <div class="field">
+              <label for="rt-429">Simulated 429 Rate (<span id="rt-429-lbl">0%</span>)</label>
+              <div class="range-wrap">
+                <input id="rt-429" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('rt-429-lbl').textContent=this.value+'%'" />
+              </div>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <label><input type="checkbox" id="rt-downgrade" checked /> Allow safe budget downgrade</label>
+            <button class="btn btn-primary" id="rt-btn" onclick="runLiveRoute()">Route Workflow Live</button>
+          </div>
+
+          <div id="rt-warning" class="problem-stat" style="display:none;margin-bottom:0.85rem;"></div>
+
+          <div class="mini-kpis" id="rt-kpis">
+            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-cost">—</div><div class="mini-kpi-lbl">Actual vs Frontier</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-save">—</div><div class="mini-kpi-lbl">Cost Savings</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-lat">—</div><div class="mini-kpi-lbl">Total Latency</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="rt-kpi-qual">—</div><div class="mini-kpi-lbl">Avg Quality</div></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
+            <span class="mono" style="font-size:0.7rem;font-weight:700;color:var(--ink-muted);" id="rt-trace-meta">3-Step Execution Trace</span>
+            <span class="tag tag-pass" id="rt-status-tag">READY</span>
+          </div>
+
+          <div class="step-list" id="rt-steps"></div>
+
+          <details class="otel-details">
+            <summary>Inspect Raw OpenTelemetry + LangFuse Trace Payload (JSON)</summary>
+            <pre class="code-panel" id="rt-raw-json" style="max-height:280px;overflow-y:auto;margin-top:0.45rem;">Run a workflow to inspect live OTel &amp; LangFuse attributes.</pre>
+          </details>
+        </div>
+
+        <!-- Right: 429 Burst Chaos Lab -->
+        <div class="card" style="border-top:5px solid var(--fail);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <strong style="font-size:1rem;">B · 429 Burst Chaos &amp; Circuit Breaker Lab</strong>
+            <span class="tag tag-fail">POST /api/failover-test</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:0.85rem;">
+            Inject a controlled multi-request <span class="mono">HTTP 429</span> rate-limit storm into the live router to verify per-provider circuit opening and automated cross-cloud recovery.
+          </p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="ch-burst">Burst Workflows (5–100)</label>
+              <input id="ch-burst" class="input mono" type="number" min="5" max="100" step="5" value="30" />
+            </div>
+            <div class="field">
+              <label for="ch-rate">Injected 429 Rate (<span id="ch-rate-lbl">65%</span>)</label>
+              <div class="range-wrap">
+                <input id="ch-rate" type="range" min="10" max="100" step="5" value="65" oninput="document.getElementById('ch-rate-lbl').textContent=this.value+'%'" />
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar" style="margin-bottom:0.9rem;">
+            <button class="btn btn-danger" id="ch-btn" onclick="runFailoverChaos()">Run 429 Burst Chaos Test</button>
+            <span class="tag tag-blue" id="ch-source-tag">Benchmark Baseline Loaded</span>
+          </div>
+
+          <div class="mini-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-recovery" style="color:var(--pass);">100.0%</div><div class="mini-kpi-lbl" id="ch-recovery-sub">50 / 50 Recovered</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-429s">112</div><div class="mini-kpi-lbl">Injected 429 Events</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-skips">435</div><div class="mini-kpi-lbl">Circuit-Open Skips</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="ch-p95">1,795 ms</div><div class="mini-kpi-lbl">Failover p95 Latency</div></div>
+          </div>
+
+          <div class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin:0.8rem 0 0.45rem;">Traffic Distribution During 429 Storm</div>
+          <div id="ch-provider-bars"></div>
+
+          <div class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin:0.9rem 0 0.4rem;">Live Provider Circuit Breakers</div>
+          <div class="cb-grid" id="ch-breakers"></div>
+        </div>
+      </div>
+
+      <!-- USE-CASE FEASIBILITY INTAKE SCORER -->
+      <div class="wb-subhead" id="intake-lab">
+        <h3>C · Enterprise Use-Case Feasibility Intake Scorer</h3>
+        <span class="tag tag-blue">POST /api/intake</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="form-grid">
+            <div class="field">
+              <label for="in-name">Use-Case Name</label>
+              <input id="in-name" class="input" value="Global AP Invoice &amp; PO Extraction Copilot" />
+            </div>
+            <div class="field">
+              <label for="in-bu">Business Unit</label>
+              <input id="in-bu" class="input" value="Finance Ops" />
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="in-cat">Task Category</label>
+              <select id="in-cat" class="select">
+                <option value="extraction" selected>extraction</option>
+                <option value="classification">classification</option>
+                <option value="rag_synthesis">rag_synthesis</option>
+                <option value="code_sql">code_sql</option>
+                <option value="multi_step_reasoning">multi_step_reasoning</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="in-vol">Monthly Requests</label>
+              <input id="in-vol" class="input mono" type="number" min="100" step="10000" value="250000" />
+            </div>
+            <div class="field">
+              <label for="in-sla">Latency SLA (ms)</label>
+              <input id="in-sla" class="input mono" type="number" min="250" step="100" value="1800" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="in-tok-in">Avg Input Tokens</label>
+              <input id="in-tok-in" class="input mono" type="number" min="50" step="100" value="1400" />
+            </div>
+            <div class="field">
+              <label for="in-tok-out">Avg Output Tokens</label>
+              <input id="in-tok-out" class="input mono" type="number" min="20" step="50" value="450" />
+            </div>
+          </div>
+
+          <div class="check-row">
+            <label><input type="checkbox" id="in-pii" checked /> Contains PII / Regulated Data</label>
+            <label><input type="checkbox" id="in-audit" checked /> Requires Audit Trail</label>
+            <label><input type="checkbox" id="in-eval" checked /> Existing Golden Eval Dataset</label>
+          </div>
+
+          <button class="btn btn-blue" id="in-btn" onclick="runIntakeScorer()">Evaluate Feasibility &amp; ROI</button>
+        </div>
+
+        <div class="card" id="in-result-card">
+          <div class="score-gauge">
+            <div class="score-big" id="in-score">—</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                <strong id="in-readiness" style="font-size:1rem;">Evaluating...</strong>
+                <span class="tag tag-accent" id="in-wave">—</span>
+                <span class="tag tag-pass" id="in-sla-tag">SLA</span>
+              </div>
+              <div class="mono" style="font-size:0.7rem;color:var(--ink-muted);margin-top:0.25rem;" id="in-models">Primary: — · Fallback: —</div>
+            </div>
+          </div>
+
+          <div class="mini-kpis">
+            <div class="mini-kpi"><div class="mini-kpi-val" id="in-m-front">—</div><div class="mini-kpi-lbl">Frontier / Mo</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="in-m-tier">—</div><div class="mini-kpi-lbl">Tiered / Mo</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="in-m-save" style="color:var(--pass);">—</div><div class="mini-kpi-lbl">Monthly Savings</div></div>
+            <div class="mini-kpi"><div class="mini-kpi-val" id="in-p95">—</div><div class="mini-kpi-lbl">Est. p95 Latency</div></div>
+          </div>
+
+          <div class="mono" style="font-size:0.67rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-top:0.6rem;">Required Governance Controls</div>
+          <ul class="list-clean" id="in-controls"></ul>
+
+          <div class="mono" style="font-size:0.67rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-top:0.75rem;">Risk Flags</div>
+          <ul class="list-clean" id="in-risks"></ul>
+        </div>
+      </div>
+
+      <!-- LIVE SVG COST-VS-QUALITY PARETO CHART -->
+      <div class="wb-subhead">
+        <h3>D · Cost vs. Quality Pareto Frontier (Rendered Live from <span class="mono" style="font-size:0.9rem;">/api/benchmark</span>)</h3>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="pareto-mode-policy" onclick="setParetoMode('policy')">Policy &amp; Provider Frontier</button>
+          <button class="btn btn-secondary btn-sm" id="pareto-mode-tasks" onclick="setParetoMode('tasks')">50-Task Category Scatter</button>
+        </div>
+      </div>
+      <div class="chart-box">
+        <svg id="pareto-svg" class="pareto-svg" viewBox="0 0 960 370" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="pareto-caption" class="mono" style="font-size:0.71rem;color:var(--ink-muted);margin-top:0.55rem;">
+          Upper-left is optimal (lowest cost per 1k workflows, highest evaluation quality). Tiered FinOps captures 98.8% of frontier quality at 23.4% of frontier cost.
+        </div>
+      </div>
+    </section>
+
+    <!-- §06 BENCHMARKS -->
+    <section class="section" id="benchmarks">
+      <div class="section-kicker">06 · Benchmarks</div>
+      <h2>Measured 50-Task / 150-Step Enterprise Evaluation</h2>
+      <p class="section-intro">
+        Every number below is loaded directly from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>) across 5 enterprise workload categories, 3 routing policies, and 3 hyperscaler providers.
+      </p>
+
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">1. Routing Policy Comparison (50 Workflows · 150 Steps)</h3>
+      <div class="table-wrap" style="margin-bottom:1.5rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Routing Policy</th>
+              <th>Cost / 1k Workflows</th>
+              <th>Cost Reduction</th>
+              <th>Avg Latency</th>
+              <th>p95 Latency</th>
+              <th>Avg Quality</th>
+              <th>Min Quality</th>
+              <th>Tier Split (LW / BAL / FR)</th>
+            </tr>
+          </thead>
+          <tbody id="bench-policy-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">2. Per-Provider Breakdown (AWS Bedrock vs. Google Vertex AI vs. OpenAI)</h3>
+      <div class="table-wrap" style="margin-bottom:1.5rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Cloud Provider</th>
+              <th>Frontier / 1k</th>
+              <th>Tiered / 1k</th>
+              <th>Cost Reduction</th>
+              <th>Frontier p95</th>
+              <th>Tiered p95</th>
+              <th>p95 Speedup</th>
+              <th>Tiered Quality (Delta)</th>
+            </tr>
+          </thead>
+          <tbody id="bench-provider-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.55rem;">3. Workload Category Economics (10 Enterprise Tasks per Category)</h3>
+      <div class="table-wrap" style="margin-bottom:1.5rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Frontier Cost</th>
+              <th>Tiered Cost</th>
+              <th>Lightweight Cost</th>
+              <th>Cost Reduction</th>
+              <th>Tiered Quality (Delta)</th>
+              <th>Lightweight Quality</th>
+              <th>p95 Latency (FR → Tiered)</th>
+            </tr>
+          </thead>
+          <tbody id="bench-cat-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+        <h3 style="font-size:1.05rem;font-weight:800;">4. 50-Task Enterprise Savings Explorer (<span id="task-total-save">$61,638/mo</span> Total)</h3>
+        <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+          <label for="task-cat-filter" class="mono" style="font-size:0.69rem;color:var(--ink-muted);">FILTER:</label>
+          <select id="task-cat-filter" class="select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.8rem;" onchange="renderTasksTable()">
+            <option value="all">All 50 Enterprise Tasks</option>
+            <option value="extraction">extraction (10)</option>
+            <option value="classification">classification (10)</option>
+            <option value="rag_synthesis">rag_synthesis (10)</option>
+            <option value="code_sql">code_sql (10)</option>
+            <option value="multi_step_reasoning">multi_step_reasoning (10)</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Task ID</th>
+              <th>Enterprise Workflow</th>
+              <th>Business Unit</th>
+              <th>Routed Tier &amp; Model</th>
+              <th>Complexity</th>
+              <th>Savings %</th>
+              <th>Quality</th>
+              <th>Projected Monthly Savings</th>
+            </tr>
+          </thead>
+          <tbody id="bench-tasks-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STATE = {
+      health: null,
+      benchmark: null,
+      paretoMode: "policy",
+      archZoom: 1.0,
+    };
+
+    const PROVIDER_LABELS = {
+      aws_bedrock: "AWS Bedrock",
+      google_vertex: "Google Vertex AI",
+      openai: "OpenAI",
+      open_weight: "Open-Weight (vLLM)",
+    };
+
+    const CAT_COLORS = {
+      extraction: "#0369A1",
+      classification: "#0D9488",
+      rag_synthesis: "#4F46E5",
+      code_sql: "#D97706",
+      multi_step_reasoning: "#DC2626",
+    };
+
+    const PRESETS = {
+      extraction: {
+        prompt: "Extract vendor name, invoice number, PO line items, tax rate, and net payment terms into strict JSON schema from this enterprise AP PDF.",
+        category: "extraction",
+        policy: "tiered_finops",
+        provider: "",
+        budget: 0.02,
+        tokens: 8000,
+        rate429: 0,
+        downgrade: true,
+      },
+      rag: {
+        prompt: "Synthesize multi-state sales tax nexus obligations across California, Texas, and New York with citations from our 2026 corporate tax policy handbook.",
+        category: "rag_synthesis",
+        policy: "tiered_finops",
+        provider: "",
+        budget: 0.02,
+        tokens: 8000,
+        rate429: 0,
+        downgrade: true,
+      },
+      reasoning: {
+        prompt: "Reconcile cross-ledger SOX audit finding contradictions and synthesize a causal root cause migration plan with architecture trade-offs across AWS and GCP.",
+        category: "multi_step_reasoning",
+        policy: "tiered_finops",
+        provider: "",
+        budget: 0.05,
+        tokens: 8000,
+        rate429: 0,
+        downgrade: true,
+      },
+      budget_tight: {
+        prompt: "Reconcile multi-hop regulatory SOX audit findings and build a counterfactual portfolio optimization migration plan.",
+        category: "multi_step_reasoning",
+        policy: "all_frontier",
+        provider: "",
+        budget: 0.001,
+        tokens: 8000,
+        rate429: 0,
+        downgrade: true,
+      },
+      chaos_route: {
+        prompt: "Generate parameterized Snowflake SQL to reconcile Q4 ARR churn cohorts and detect billing anomalies across enterprise accounts.",
+        category: "code_sql",
+        policy: "tiered_finops",
+        provider: "aws_bedrock",
+        budget: 0.03,
+        tokens: 8000,
+        rate429: 70,
+        downgrade: true,
+      },
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtUsd(v, digits = 2) {
+      const n = Number(v || 0);
+      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    function fmtNum(v, digits = 0) {
+      return Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    async function api(path, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const r = await fetch(path, opts);
+      const data = await r.json();
+      if (!r.ok) {
+        throw new Error(data.error || ("HTTP " + r.status));
+      }
+      return data;
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      const nxt = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", nxt);
+      document.getElementById("theme-btn").textContent = nxt === "light" ? "Dark Mode" : "Light Mode";
+      if (STATE.benchmark) renderParetoSvg();
+    }
+
+    function setArchZoom(scale) {
+      STATE.archZoom = scale;
+      document.getElementById("arch-img").style.transform = "scale(" + scale + ")";
+      document.getElementById("arch-pct").textContent = Math.round(scale * 100) + "%";
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById("rt-prompt").value = p.prompt;
+      document.getElementById("rt-category").value = p.category;
+      document.getElementById("rt-policy").value = p.policy;
+      document.getElementById("rt-provider").value = p.provider;
+      document.getElementById("rt-budget").value = p.budget;
+      document.getElementById("rt-tokens").value = p.tokens;
+      document.getElementById("rt-429").value = p.rate429;
+      document.getElementById("rt-429-lbl").textContent = p.rate429 + "%";
+      document.getElementById("rt-downgrade").checked = p.downgrade;
+      runLiveRoute();
+    }
+
+    function tierTagClass(tier) {
+      if (tier === "lightweight") return "tag-pass";
+      if (tier === "balanced") return "tag-blue";
+      return "tag-violet";
+    }
+
+    async function loadHealth() {
+      try {
+        const h = await api("/api/health");
+        STATE.health = h;
+        const providers = (h.providers || []).length;
+        const models = Object.values(h.models_by_provider || {}).reduce((acc, arr) => acc + arr.length, 0);
+        document.getElementById("runtime-pill").innerHTML =
+          '<span class="pulse-dot"></span>Live on AWS Lambda (' + esc(h.version || "1.0.0") + ") · " + providers + " Providers · " + models + " Models";
+      } catch (e) {
+        document.getElementById("runtime-pill").innerHTML =
+          '<span class="pulse-dot" style="background:var(--warn-bar);"></span>API Check: ' + esc(e.message);
+      }
+    }
+
+    async function runLiveRoute() {
+      const btn = document.getElementById("rt-btn");
+      btn.disabled = true;
+      btn.textContent = "Routing...";
+      const warnEl = document.getElementById("rt-warning");
+      try {
+        const payload = {
+          workflow_id: "wf-ui-" + String(Date.now()).slice(-5),
+          prompt: document.getElementById("rt-prompt").value.trim(),
+          category: document.getElementById("rt-category").value,
+          policy: document.getElementById("rt-policy").value,
+          preferred_provider: document.getElementById("rt-provider").value || null,
+          budget_cap_usd: parseFloat(document.getElementById("rt-budget").value) || 0.02,
+          max_tokens: parseInt(document.getElementById("rt-tokens").value, 10) || 8000,
+          simulated_429_rate: (parseInt(document.getElementById("rt-429").value, 10) || 0) / 100.0,
+          allow_budget_downgrade: document.getElementById("rt-downgrade").checked,
+          seed: 42,
+        };
+        const res = await api("/api/route", "POST", payload);
+
+        document.getElementById("rt-kpi-cost").textContent =
+          "$" + Number(res.total_cost_usd).toFixed(5) + " / $" + Number(res.baseline_frontier_cost_usd).toFixed(4);
+        const saveEl = document.getElementById("rt-kpi-save");
+        saveEl.textContent = (res.cost_savings_pct >= 0 ? "-" : "+") + Math.abs(res.cost_savings_pct).toFixed(1) + "%";
+        saveEl.style.color = res.cost_savings_pct >= 0 ? "var(--pass)" : "var(--fail)";
+        document.getElementById("rt-kpi-lat").textContent = fmtNum(res.total_latency_ms, 0) + " ms";
+        document.getElementById("rt-kpi-qual").textContent = (Number(res.avg_quality_score) * 100).toFixed(2) + "%";
+
+        const st = document.getElementById("rt-status-tag");
+        st.textContent = String(res.status || "completed").toUpperCase() + (res.failover_count > 0 ? (" · " + res.failover_count + " FAILOVER") : "");
+        st.className = "tag " + (res.status === "completed" ? (res.failover_count > 0 ? "tag-warn" : "tag-pass") : "tag-fail");
+
+        document.getElementById("rt-trace-meta").textContent =
+          "Trace " + res.trace_id + " · Budget " + res.budget_utilization_pct + "% used · " +
+          fmtNum(res.total_input_tokens) + " in / " + fmtNum(res.total_output_tokens) + " out tok";
+
+        if (res.warning) {
+          warnEl.style.display = "block";
+          warnEl.textContent = "GUARDRAIL: " + res.warning;
+        } else {
+          warnEl.style.display = "none";
+        }
+
+        document.getElementById("rt-steps").innerHTML = (res.steps || []).map((s) => {
+          const foHtml = (s.failover_events || []).length
+            ? '<div class="failover-chip-list">' + s.failover_events.map((ev) =>
+                '<span class="tag ' + (ev.error_code === 429 ? "tag-fail" : "tag-warn") + '">' +
+                  "#" + ev.attempt + " " + esc(ev.provider) + " · " + esc(ev.action) +
+                  (ev.backoff_ms ? (" (" + ev.backoff_ms + "ms)") : "") +
+                "</span>"
+              ).join("") + "</div>"
+            : "";
+
+          return (
+            '<div class="step-card">' +
+              '<div class="step-head">' +
+                '<strong class="mono" style="font-size:0.78rem;">' + esc(s.step_id) + " · " + esc(s.step_name) + "</strong>" +
+                '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
+                  '<span class="tag ' + tierTagClass(s.assigned_tier) + '">' + esc(s.assigned_tier.toUpperCase()) + "</span>" +
+                  '<span class="tag tag-accent">' + esc(s.model_id) + "</span>" +
+                  (s.budget_downgraded ? '<span class="tag tag-warn">BUDGET DOWNGRADED</span>' : "") +
+                  (s.fallback_triggered ? '<span class="tag tag-fail">FAILOVER RECOVERED</span>' : "") +
+                "</div>" +
+              "</div>" +
+              '<div class="step-meta">' +
+                '<span>Provider: <strong>' + esc(PROVIDER_LABELS[s.provider] || s.provider) + "</strong></span>" +
+                '<span>Complexity: <strong>' + Number(s.complexity_score).toFixed(2) + "</strong></span>" +
+                '<span>Cost: <strong>$' + Number(s.cost_usd).toFixed(6) + "</strong></span>" +
+                '<span>Latency: <strong>' + fmtNum(s.latency_ms, 0) + " ms</strong></span>" +
+                '<span>Quality: <strong>' + (Number(s.quality_score) * 100).toFixed(1) + "%</strong></span>" +
+                '<span>Tokens: <strong>' + s.input_tokens + "→" + s.output_tokens + "</strong></span>" +
+              "</div>" +
+              foHtml +
+            "</div>"
+          );
+        }).join("") || '<div class="step-card mono" style="font-size:0.76rem;">Workflow halted before executing any steps.</div>';
+
+        document.getElementById("rt-raw-json").textContent = JSON.stringify(res, null, 2);
+      } catch (e) {
+        warnEl.style.display = "block";
+        warnEl.textContent = "Route error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Route Workflow Live";
+      }
+    }
+
+    function renderChaosPanel(data, sourceLabel) {
+      if (!data) return;
+      document.getElementById("ch-source-tag").textContent = sourceLabel;
+      document.getElementById("ch-recovery").textContent = Number(data.recovery_rate_pct || 0).toFixed(1) + "%";
+      document.getElementById("ch-recovery-sub").textContent =
+        (data.recovered_requests || 0) + " / " + (data.burst_requests || 0) + " Recovered";
+      document.getElementById("ch-429s").textContent = fmtNum(data.injected_429_events || 0);
+      document.getElementById("ch-skips").textContent = fmtNum(data.circuit_open_skips || 0);
+      document.getElementById("ch-p95").textContent = fmtNum(data.p95_latency_ms || 0, 0) + " ms";
+
+      const dist = data.provider_distribution || {};
+      const totalHits = Object.values(dist).reduce((a, b) => a + b, 0) || 1;
+      document.getElementById("ch-provider-bars").innerHTML = Object.entries(dist)
+        .sort((a, b) => b[1] - a[1])
+        .map(([prov, count]) => {
+          const pct = Math.round((count / totalHits) * 100);
+          return (
+            '<div class="bar-row">' +
+              '<span style="width:132px;white-space:nowrap;">' + esc(PROVIDER_LABELS[prov] || prov) + "</span>" +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
+              '<span style="width:70px;text-align:right;">' + count + " (" + pct + "%)</span>" +
+            "</div>"
+          );
+        }).join("") || '<span class="mono" style="font-size:0.72rem;color:var(--ink-muted);">No traffic recorded.</span>';
+
+      const cbs = data.circuit_breakers || {};
+      document.getElementById("ch-breakers").innerHTML = Object.values(cbs).map((cb) => {
+        const st = String(cb.state || "CLOSED").toUpperCase();
+        const cls = st === "OPEN" ? "open" : (st === "HALF_OPEN" ? "half_open" : "closed");
+        const tagCls = st === "OPEN" ? "tag-fail" : (st === "HALF_OPEN" ? "tag-warn" : "tag-pass");
+        return (
+          '<div class="cb-card ' + cls + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.35rem;">' +
+              '<strong style="font-size:0.8rem;">' + esc(PROVIDER_LABELS[cb.provider] || cb.provider) + "</strong>" +
+              '<span class="tag ' + tagCls + '">' + esc(st) + "</span>" +
+            "</div>" +
+            '<div class="mono" style="font-size:0.67rem;color:var(--ink-muted);">' +
+              "429s: <strong>" + cb.total_429s + "</strong> · Failovers: <strong>" + cb.total_failovers + "</strong> · Streak: " + cb.consecutive_failures +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    async function runFailoverChaos() {
+      const btn = document.getElementById("ch-btn");
+      btn.disabled = true;
+      btn.textContent = "Injecting 429 Storm...";
+      try {
+        const burst = parseInt(document.getElementById("ch-burst").value, 10) || 30;
+        const rate = (parseInt(document.getElementById("ch-rate").value, 10) || 65) / 100.0;
+        const res = await api("/api/failover-test", "POST", {
+          burst_requests: burst,
+          simulated_429_rate: rate,
+        });
+        renderChaosPanel(res, "Live Burst (" + burst + " req @ " + Math.round(rate * 100) + "% 429)");
+      } catch (e) {
+        document.getElementById("ch-source-tag").textContent = "Error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run 429 Burst Chaos Test";
+      }
+    }
+
+    async function runIntakeScorer() {
+      const btn = document.getElementById("in-btn");
+      btn.disabled = true;
+      btn.textContent = "Scoring...";
+      try {
+        const res = await api("/api/intake", "POST", {
+          use_case_name: document.getElementById("in-name").value.trim() || "Enterprise GenAI Pilot",
+          business_unit: document.getElementById("in-bu").value.trim() || "AI Transformation",
+          category: document.getElementById("in-cat").value,
+          monthly_requests: parseInt(document.getElementById("in-vol").value, 10) || 100000,
+          avg_input_tokens: parseInt(document.getElementById("in-tok-in").value, 10) || 1400,
+          avg_output_tokens: parseInt(document.getElementById("in-tok-out").value, 10) || 450,
+          latency_sla_ms: parseInt(document.getElementById("in-sla").value, 10) || 1800,
+          contains_pii: document.getElementById("in-pii").checked,
+          requires_audit_trail: document.getElementById("in-audit").checked,
+          existing_eval_dataset: document.getElementById("in-eval").checked,
+        });
+
+        document.getElementById("in-score").textContent = Number(res.feasibility_score).toFixed(0) + "/100";
+        document.getElementById("in-readiness").textContent = res.readiness_tier;
+        document.getElementById("in-wave").textContent = res.implementation_wave;
+        const slaEl = document.getElementById("in-sla-tag");
+        slaEl.textContent = res.sla_compliant ? "SLA COMPLIANT" : "SLA AT RISK";
+        slaEl.className = "tag " + (res.sla_compliant ? "tag-pass" : "tag-fail");
+
+        document.getElementById("in-models").textContent =
+          "Primary: " + res.recommended_primary_model + " · Fallback: " + res.recommended_fallback_model + " · Policy: " + res.recommended_policy;
+
+        document.getElementById("in-m-front").textContent = fmtUsd(res.estimated_monthly_frontier_usd, 0);
+        document.getElementById("in-m-tier").textContent = fmtUsd(res.estimated_monthly_tiered_usd, 0);
+        document.getElementById("in-m-save").textContent = fmtUsd(res.estimated_monthly_savings_usd, 0) + " (-" + res.estimated_savings_pct + "%)";
+        document.getElementById("in-p95").textContent = fmtNum(res.estimated_p95_latency_ms, 0) + " ms";
+
+        document.getElementById("in-controls").innerHTML = (res.governance_controls || [])
+          .map((c) => "<li>" + esc(c) + "</li>").join("");
+
+        const risks = res.risk_flags || [];
+        document.getElementById("in-risks").innerHTML = risks.length
+          ? risks.map((r) => '<li class="risk">' + esc(r) + "</li>").join("")
+          : '<li style="background:var(--pass-soft);color:var(--pass);font-weight:700;">No blocking intake risk flags detected.</li>';
+      } catch (e) {
+        document.getElementById("in-readiness").textContent = "Error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Evaluate Feasibility & ROI";
+      }
+    }
+
+    function setParetoMode(mode) {
+      STATE.paretoMode = mode;
+      document.getElementById("pareto-mode-policy").className = "btn btn-sm " + (mode === "policy" ? "btn-primary" : "btn-secondary");
+      document.getElementById("pareto-mode-tasks").className = "btn btn-sm " + (mode === "tasks" ? "btn-primary" : "btn-secondary");
+      renderParetoSvg();
+    }
+
+    function renderParetoSvg() {
+      const svg = document.getElementById("pareto-svg");
+      const b = STATE.benchmark;
+      if (!svg || !b) return;
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const axisCol = isDark ? "#94A3B8" : "#0F172A";
+      const gridCol = isDark ? "rgba(56,189,248,0.16)" : "rgba(3,105,161,0.13)";
+      const textCol = isDark ? "#E2E8F0" : "#0F172A";
+      const mutedCol = isDark ? "#B6C5D8" : "#334155";
+      const accentCol = isDark ? "#38BDF8" : "#0369A1";
+      const passCol = isDark ? "#34D399" : "#059669";
+      const warnCol = isDark ? "#FBBF24" : "#D97706";
+      const failCol = isDark ? "#F87171" : "#DC2626";
+      const badgeBg = isDark ? "#131C2A" : "#FFFFFF";
+
+      const W = 960, H = 370;
+      const pad = { l: 74, r: 36, t: 34, b: 54 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const xMax = 24; // USD per 1k workflows
+      const yMin = 91.0, yMax = 98.0; // Quality %
+      const xPos = (cost) => pad.l + (Math.min(xMax, Math.max(0, cost)) / xMax) * plotW;
+      const yPos = (qPct) => pad.t + ((yMax - Math.min(yMax, Math.max(yMin, qPct))) / (yMax - yMin)) * plotH;
+
+      let out = "";
+      // Grid lines
+      [0, 4, 8, 12, 16, 20, 24].forEach((xv) => {
+        const x = xPos(xv);
+        out += '<line x1="' + x + '" y1="' + pad.t + '" x2="' + x + '" y2="' + (H - pad.b) + '" stroke="' + gridCol + '" stroke-width="1"/>';
+        out += '<text x="' + x + '" y="' + (H - pad.b + 18) + '" text-anchor="middle" font-family="Martian Mono, monospace" font-size="10.5" fill="' + mutedCol + '">$' + xv + "</text>";
+      });
+      [91, 92, 93, 94, 95, 96, 97, 98].forEach((yv) => {
+        const y = yPos(yv);
+        out += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (W - pad.r) + '" y2="' + y + '" stroke="' + gridCol + '" stroke-width="1"/>';
+        out += '<text x="' + (pad.l - 10) + '" y="' + (y + 3.5) + '" text-anchor="end" font-family="Martian Mono, monospace" font-size="10.5" fill="' + mutedCol + '">' + yv + "%</text>";
+      });
+
+      // Optimal zone highlight (upper-left)
+      out += '<rect x="' + pad.l + '" y="' + yPos(97.5) + '" width="' + (xPos(6.5) - pad.l) + '" height="' + (yPos(94.5) - yPos(97.5)) + '" fill="' + (isDark ? "rgba(52,211,153,0.09)" : "rgba(5,150,105,0.08)") + '" stroke="' + passCol + '" stroke-dasharray="5 4" stroke-width="1.4"/>';
+      out += '<text x="' + (pad.l + 8) + '" y="' + (yPos(97.5) + 15) + '" font-family="Martian Mono, monospace" font-size="9.5" font-weight="700" fill="' + passCol + '">PARETO SWEET SPOT</text>';
+
+      // Axes
+      out += '<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (H - pad.b) + '" stroke="' + axisCol + '" stroke-width="2"/>';
+      out += '<line x1="' + pad.l + '" y1="' + (H - pad.b) + '" x2="' + (W - pad.r) + '" y2="' + (H - pad.b) + '" stroke="' + axisCol + '" stroke-width="2"/>';
+      out += '<text x="' + (pad.l + plotW / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-family="Martian Mono, monospace" font-size="11" font-weight="700" fill="' + textCol + '">COST PER 1,000 ENTERPRISE WORKFLOWS (USD) — LOWER IS BETTER →</text>';
+      out += '<text x="18" y="' + (pad.t + plotH / 2) + '" text-anchor="middle" transform="rotate(-90 18 ' + (pad.t + plotH / 2) + ')" font-family="Martian Mono, monospace" font-size="11" font-weight="700" fill="' + textCol + '">EVAL QUALITY SCORE (%)</text>';
+
+      const pol = b.policies || {};
+      const lw = pol.lightweight_only;
+      const tf = pol.tiered_finops;
+      const fr = pol.all_frontier;
+
+      if (STATE.paretoMode === "policy" && lw && tf && fr) {
+        const pts = [
+          { x: xPos(lw.cost_per_1k_workflows_usd), y: yPos(lw.avg_quality_score * 100), label: "Lightweight-Only", sub: "$" + lw.cost_per_1k_workflows_usd.toFixed(2) + " · " + (lw.avg_quality_score * 100).toFixed(2) + "%", col: warnCol, dx: 12, dy: 24 },
+          { x: xPos(tf.cost_per_1k_workflows_usd), y: yPos(tf.avg_quality_score * 100), label: "★ Tiered FinOps (Optimal)", sub: "$" + tf.cost_per_1k_workflows_usd.toFixed(2) + " · " + (tf.avg_quality_score * 100).toFixed(2) + "% (-76.55%)", col: passCol, dx: 14, dy: -16, star: true },
+          { x: xPos(fr.cost_per_1k_workflows_usd), y: yPos(fr.avg_quality_score * 100), label: "All-Frontier Baseline", sub: "$" + fr.cost_per_1k_workflows_usd.toFixed(2) + " · " + (fr.avg_quality_score * 100).toFixed(2) + "%", col: failCol, dx: -175, dy: -18 },
+        ];
+
+        // Pareto frontier curve connecting LW -> Tiered -> Frontier
+        out += '<polyline fill="none" stroke="' + accentCol + '" stroke-width="2.6" stroke-dasharray="6 4" points="' +
+          pts.map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") + '"/>';
+
+        // Per-provider tiered points
+        (b.provider_comparison || []).forEach((pr, idx) => {
+          const px = xPos(pr.tiered_cost_per_1k_usd);
+          const py = yPos(pr.tiered_quality_pct);
+          const fx = xPos(pr.frontier_cost_per_1k_usd);
+          const fy = yPos(pr.frontier_quality_pct);
+          out += '<line x1="' + fx + '" y1="' + fy + '" x2="' + px + '" y2="' + py + '" stroke="' + mutedCol + '" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>';
+          out += '<circle cx="' + fx + '" cy="' + fy + '" r="4.5" fill="none" stroke="' + mutedCol + '" stroke-width="1.6"/>';
+          out += '<circle cx="' + px + '" cy="' + py + '" r="6" fill="' + accentCol + '" stroke="' + axisCol + '" stroke-width="1.6"/>';
+          const lblY = idx === 1 ? py + 17 : (idx === 2 ? py - 11 : py + 17);
+          out += '<text x="' + (px + 9) + '" y="' + lblY + '" font-family="Martian Mono, monospace" font-size="9.5" font-weight="600" fill="' + mutedCol + '">' +
+            esc((PROVIDER_LABELS[pr.provider] || pr.provider) + " Tiered ($" + pr.tiered_cost_per_1k_usd.toFixed(2) + ")") + "</text>";
+        });
+
+        // Main policy nodes + callouts
+        pts.forEach((p) => {
+          out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.star ? 10 : 7.5) + '" fill="' + p.col + '" stroke="' + axisCol + '" stroke-width="2.2"/>';
+          if (p.star) {
+            out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="15" fill="none" stroke="' + p.col + '" stroke-width="1.6" stroke-dasharray="3 3"/>';
+          }
+          const bx = p.x + p.dx, by = p.y + p.dy;
+          out += '<rect x="' + (bx - 4) + '" y="' + (by - 13) + '" width="205" height="33" fill="' + badgeBg + '" stroke="' + axisCol + '" stroke-width="1.5"/>';
+          out += '<text x="' + (bx + 2) + '" y="' + by + '" font-family="Schibsted Grotesk, sans-serif" font-size="11.5" font-weight="800" fill="' + textCol + '">' + esc(p.label) + "</text>";
+          out += '<text x="' + (bx + 2) + '" y="' + (by + 14) + '" font-family="Martian Mono, monospace" font-size="9.5" fill="' + p.col + '">' + esc(p.sub) + "</text>";
+        });
+
+        document.getElementById("pareto-caption").textContent =
+          "Solid circles = Routing policies & per-provider Tiered FinOps endpoints; hollow circles = single-provider All-Frontier baselines. Tiered FinOps sits on the knee of the Pareto frontier (-76.55% cost, -1.13% quality delta).";
+      } else {
+        // 50-Task Category Scatter (cost_usd * 1000 vs quality_score * 100)
+        const tasks = b.tasks || [];
+        tasks.forEach((t) => {
+          const cx = xPos(t.cost_usd * 1000);
+          const cy = yPos(t.quality_score * 100);
+          const col = CAT_COLORS[t.category] || accentCol;
+          out += '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + col + '" fill-opacity="0.86" stroke="' + axisCol + '" stroke-width="1.2">' +
+            "<title>" + esc(t.task_id + " · " + t.title + " | $" + (t.cost_usd * 1000).toFixed(2) + "/1k | Quality " + (t.quality_score * 100).toFixed(1) + "% | Tier: " + t.core_tier) + "</title></circle>";
+        });
+        // Legend
+        let lx = W - pad.r - 195, ly = pad.t + 16;
+        out += '<rect x="' + (lx - 10) + '" y="' + (ly - 14) + '" width="198" height="106" fill="' + badgeBg + '" stroke="' + axisCol + '" stroke-width="1.5"/>';
+        Object.entries(CAT_COLORS).forEach(([cat, col], i) => {
+          const ry = ly + i * 19;
+          out += '<circle cx="' + lx + '" cy="' + (ry - 3) + '" r="4.5" fill="' + col + '" stroke="' + axisCol + '" stroke-width="1"/>';
+          out += '<text x="' + (lx + 11) + '" y="' + ry + '" font-family="Martian Mono, monospace" font-size="9.5" fill="' + textCol + '">' + esc(cat) + "</text>";
+        });
+        document.getElementById("pareto-caption").textContent =
+          "Each dot represents one of the 50 enterprise benchmark tasks (hover for details). Extraction, Classification, RAG, and Code/SQL cluster below $2/1k workflows at 94–96.5% quality; Multi-Step Reasoning escalates to frontier only when complexity ≥ 0.74.";
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function renderBenchmarks(b) {
+      if (!b) return;
+      const hm = b.headline_metrics || {};
+      const pol = b.policies || {};
+      const fr = pol.all_frontier || {};
+      const tf = pol.tiered_finops || {};
+      const lw = pol.lightweight_only || {};
+
+      // Hydrate Hero KPIs
+      if (hm.blended_cost_reduction_pct != null) {
+        document.getElementById("kpi-cost").textContent = "-" + Number(hm.blended_cost_reduction_pct).toFixed(2) + "%";
+        document.getElementById("kpi-cost-sub").textContent =
+          fmtUsd(fr.cost_per_1k_workflows_usd, 2) + " → " + fmtUsd(tf.cost_per_1k_workflows_usd, 2) + " per 1k workflows";
+      }
+      if (hm.p95_latency_reduction_pct != null) {
+        document.getElementById("kpi-latency").textContent = "-" + Number(hm.p95_latency_reduction_pct).toFixed(2) + "%";
+        document.getElementById("kpi-latency-sub").textContent =
+          fmtNum(fr.p95_latency_ms, 0) + " ms → " + fmtNum(tf.p95_latency_ms, 0) + " ms p95";
+      }
+      if (hm.tiered_avg_quality_pct != null) {
+        document.getElementById("kpi-quality").textContent = Number(hm.tiered_avg_quality_pct).toFixed(2) + "%";
+        document.getElementById("kpi-quality-sub").textContent =
+          Number(hm.quality_delta_pct).toFixed(2) + "% delta vs " + Number(hm.frontier_avg_quality_pct).toFixed(2) + "% frontier";
+      }
+      if (hm.failover_429_recovery_rate_pct != null) {
+        document.getElementById("kpi-failover").textContent = Number(hm.failover_429_recovery_rate_pct).toFixed(1) + "%";
+        document.getElementById("kpi-failover-sub").textContent =
+          fmtNum(hm.injected_429_events_recovered) + " 429s recovered · " + fmtUsd(hm.projected_enterprise_monthly_savings_usd, 0) + "/mo saved";
+      }
+      document.getElementById("task-total-save").textContent = fmtUsd(hm.projected_enterprise_monthly_savings_usd, 0) + "/mo";
+
+      // 1. Policy Table
+      const policyRows = [
+        { key: "all_frontier", name: "All-Frontier Baseline", data: fr, best: false },
+        { key: "tiered_finops", name: "Tiered FinOps Router ★", data: tf, best: true },
+        { key: "lightweight_only", name: "Lightweight-Only", data: lw, best: false },
+      ];
+      document.getElementById("bench-policy-tbody").innerHTML = policyRows.map((r) => {
+        const d = r.data || {};
+        const td = d.tier_distribution || {};
+        const red = d.cost_reduction_vs_frontier_pct != null ? ("-" + Number(d.cost_reduction_vs_frontier_pct).toFixed(2) + "%") : "Baseline (0%)";
+        return (
+          '<tr class="' + (r.best ? "best-row" : "") + '">' +
+            "<td><strong>" + esc(r.name) + "</strong></td>" +
+            '<td class="mono">' + fmtUsd(d.cost_per_1k_workflows_usd, 3) + "</td>" +
+            '<td class="mono">' + esc(red) + "</td>" +
+            '<td class="mono">' + fmtNum(d.avg_latency_ms, 0) + " ms</td>" +
+            '<td class="mono">' + fmtNum(d.p95_latency_ms, 0) + " ms</td>" +
+            '<td class="mono">' + (Number(d.avg_quality_score || 0) * 100).toFixed(2) + "%</td>" +
+            '<td class="mono">' + (Number(d.min_quality_score || 0) * 100).toFixed(2) + "%</td>" +
+            '<td class="mono">' + (td.lightweight || 0) + " / " + (td.balanced || 0) + " / " + (td.frontier || 0) + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      // 2. Per-Provider Table (highlight highest cost reduction / lowest tiered cost)
+      const provs = b.provider_comparison || [];
+      const bestCost = Math.min(...provs.map((p) => p.tiered_cost_per_1k_usd));
+      document.getElementById("bench-provider-tbody").innerHTML = provs.map((p) => {
+        const isBest = p.tiered_cost_per_1k_usd === bestCost;
+        return (
+          '<tr class="' + (isBest ? "best-row" : "") + '">' +
+            "<td><strong>" + esc(PROVIDER_LABELS[p.provider] || p.provider) + (isBest ? " ★" : "") + "</strong></td>" +
+            '<td class="mono">' + fmtUsd(p.frontier_cost_per_1k_usd, 3) + "</td>" +
+            '<td class="mono">' + fmtUsd(p.tiered_cost_per_1k_usd, 3) + "</td>" +
+            '<td class="mono">-' + Number(p.cost_reduction_pct).toFixed(2) + "%</td>" +
+            '<td class="mono">' + fmtNum(p.frontier_p95_latency_ms, 0) + " ms</td>" +
+            '<td class="mono">' + fmtNum(p.tiered_p95_latency_ms, 0) + " ms</td>" +
+            '<td class="mono">-' + Number(p.p95_latency_reduction_pct).toFixed(2) + "%</td>" +
+            '<td class="mono">' + Number(p.tiered_quality_pct).toFixed(2) + "% (" + Number(p.quality_delta_pct).toFixed(2) + "%)</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      // 3. Category Breakdown Table
+      document.getElementById("bench-cat-tbody").innerHTML = (b.category_breakdown || []).map((c) => {
+        const isHighSave = c.cost_reduction_pct >= 96;
+        return (
+          '<tr class="' + (isHighSave ? "best-row" : "") + '">' +
+            '<td class="mono"><strong>' + esc(c.category) + "</strong></td>" +
+            '<td class="mono">' + fmtUsd(c.frontier_cost_usd, 4) + "</td>" +
+            '<td class="mono">' + fmtUsd(c.tiered_cost_usd, 4) + "</td>" +
+            '<td class="mono">' + fmtUsd(c.lightweight_cost_usd, 4) + "</td>" +
+            '<td class="mono">-' + Number(c.cost_reduction_pct).toFixed(2) + "%</td>" +
+            '<td class="mono">' + Number(c.tiered_quality_pct).toFixed(2) + "% (" + Number(c.quality_delta_pct).toFixed(2) + "%)</td>" +
+            '<td class="mono">' + Number(c.lightweight_quality_pct).toFixed(2) + "%</td>" +
+            '<td class="mono">' + fmtNum(c.frontier_p95_ms, 0) + " → " + fmtNum(c.tiered_p95_ms, 0) + " ms</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      // Seed Chaos Lab with measured 50-burst stress test baseline
+      if (b.failover_stress_test) {
+        renderChaosPanel(b.failover_stress_test, "Measured 50-Req Benchmark Baseline");
+      }
+
+      renderTasksTable();
+      renderParetoSvg();
+    }
+
+    function renderTasksTable() {
+      const b = STATE.benchmark;
+      if (!b || !b.tasks) return;
+      const filter = document.getElementById("task-cat-filter").value;
+      const list = (filter === "all" ? b.tasks : b.tasks.filter((t) => t.category === filter))
+        .slice()
+        .sort((a, b2) => b2.projected_monthly_savings_usd - a.projected_monthly_savings_usd);
+
+      document.getElementById("bench-tasks-tbody").innerHTML = list.slice(0, 15).map((t) =>
+        "<tr>" +
+          '<td class="mono"><strong>' + esc(t.task_id) + "</strong></td>" +
+          "<td>" + esc(t.title) + "</td>" +
+          '<td style="font-size:0.78rem;color:var(--ink-muted);">' + esc(t.business_unit) + "</td>" +
+          '<td><span class="tag ' + tierTagClass(t.core_tier) + '">' + esc(t.core_tier) + '</span> <span class="mono" style="font-size:0.69rem;">' + esc(t.core_model) + "</span></td>" +
+          '<td class="mono">' + Number(t.complexity_score).toFixed(2) + "</td>" +
+          '<td class="mono" style="color:var(--pass);font-weight:700;">-' + Number(t.cost_savings_pct).toFixed(1) + "%</td>" +
+          '<td class="mono">' + (Number(t.quality_score) * 100).toFixed(1) + "%</td>" +
+          '<td class="mono" style="font-weight:700;">' + fmtUsd(t.projected_monthly_savings_usd, 0) + "/mo</td>" +
+        "</tr>"
+      ).join("");
+    }
+
+    async function init() {
+      await loadHealth();
+      try {
+        STATE.benchmark = await api("/api/benchmark");
+        renderBenchmarks(STATE.benchmark);
+      } catch (e) {
+        document.getElementById("bench-policy-tbody").innerHTML =
+          '<tr><td colspan="8" class="mono">Failed to load /api/benchmark: ' + esc(e.message) + "</td></tr>";
+      }
+      await Promise.all([runLiveRoute(), runIntakeScorer()]);
+    }
+
+    init();
+  </script>
+</body>
+</html>

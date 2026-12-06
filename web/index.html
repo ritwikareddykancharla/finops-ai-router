@@ -195,13 +195,13 @@
 
     .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
     .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.35rem; }
-    .subsys-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .subsys-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.35rem; }
     .subsys-card {
       background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
-      padding: 1rem; border-top: 4px solid var(--accent); display: flex; flex-direction: column; gap: 0.42rem;
+      padding: 1.1rem; border-top: 4px solid var(--accent); display: flex; flex-direction: column; gap: 0.45rem;
     }
-    .subsys-card h4 { font-size: 0.92rem; font-weight: 800; line-height: 1.3; color: var(--ink); }
-    .subsys-card p { font-size: 0.81rem; color: var(--ink-muted); line-height: 1.55; }
+    .subsys-card h4 { font-size: 0.98rem; font-weight: 800; line-height: 1.35; color: var(--ink); }
+    .subsys-card p { font-size: 0.9rem; color: var(--ink-muted); line-height: 1.62; }
 
     .problem-card {
       background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem;
@@ -218,8 +218,8 @@
       background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem;
       border-top: 6px solid var(--accent); display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;
     }
-    .adr-card h3 { font-size: 1.04rem; font-weight: 800; color: var(--ink); margin-top: 0.35rem; }
-    .adr-card p { font-size: 0.89rem; color: var(--ink-muted); line-height: 1.6; }
+    .adr-card h3 { font-size: 1.08rem; font-weight: 800; color: var(--ink); margin-top: 0.35rem; }
+    .adr-card p { font-size: 0.94rem; color: var(--ink-muted); line-height: 1.65; }
     .adr-verdict {
       font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 700;
       padding: 0.48rem 0.65rem; background: var(--bg-subtle); color: var(--ink); border: 1.5px solid var(--border);
@@ -312,12 +312,12 @@
 
     /* Tables */
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); box-shadow: var(--shadow); background: var(--bg-card); }
-    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; line-height: 1.55; }
     table.tbl th {
-      background: var(--bg-subtle); font-family: "Martian Mono", monospace; font-size: 0.67rem; text-transform: uppercase;
-      padding: 0.68rem 0.78rem; border-bottom: 2px solid var(--border); color: var(--ink);
+      background: var(--bg-subtle); font-family: "Martian Mono", monospace; font-size: 0.69rem; text-transform: uppercase;
+      padding: 0.78rem 0.9rem; border-bottom: 2px solid var(--border); color: var(--ink);
     }
-    table.tbl td { padding: 0.65rem 0.78rem; border-bottom: 1.5px solid var(--border); color: var(--ink); }
+    table.tbl td { padding: 0.78rem 0.9rem; border-bottom: 1.5px solid var(--border); color: var(--ink); }
     table.tbl tr:last-child td { border-bottom: none; }
     table.tbl tr.best-row { background: var(--pass-soft); font-weight: 700; }
     table.tbl tr.best-row td { color: var(--ink); }
@@ -380,12 +380,12 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">TECHNICAL DESIGN DOCUMENT · MULTI-CLOUD FINOPS GATEWAY · BEDROCK · VERTEX · OPENAI · POSTGRESQL</span>
+        <span class="eyebrow">Architecture Dossier · Multi-Cloud FinOps · AWS Bedrock · Vertex AI · OpenAI</span>
         <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span>Live API Online</span>
       </div>
-      <h1 style="max-width:30ch;">Multi-Provider FinOps LLM Gateway: Tiered Complexity Routing, Atomic PostgreSQL Spend Ceilings &amp; 60s Sliding-Window Failover</h1>
+      <h1 style="max-width:28ch;">Multi-Provider FinOps LLM Gateway &amp; Intake Workbench</h1>
       <p class="hero-sub">
-        A production multi-cloud inference control plane normalizing structured JSON execution across <strong>AWS Bedrock</strong> (Converse), <strong>Google Vertex AI</strong> (<span class="mono" style="font-size:0.84rem;">google-genai</span>), and <strong>OpenAI</strong> behind FastAPI <span class="mono" style="font-size:0.84rem;">/v1/run</span>. Combines use-case feasibility intake, deterministic tiered routing with 1× <span class="mono" style="font-size:0.84rem;">jsonschema</span> flagship escalation, atomic PostgreSQL conditional <span class="mono" style="font-size:0.84rem;">UPDATE</span> budget caps (<strong>HTTP 402</strong>), and 60-second cross-cloud circuit breaking — cutting blended cost <strong>40.41%</strong> (<strong>-98.27%</strong> on fast tasks) and p50 latency <strong>19.93%</strong> across 100 live AWS Bedrock calls.
+        Normalizes structured JSON inference across AWS Bedrock, Google Vertex AI, and OpenAI behind a single FastAPI gateway. Routes simple extraction and triage to fast, low-cost models with automatic JSON Schema escalation, backed by atomic PostgreSQL spend ceilings and 60-second cross-cloud failover.
       </p>
       <div class="hero-caps" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:-0.35rem 0 1.25rem;"><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Use-case intake & feasibility</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Bedrock · Vertex AI · OpenAI</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Tiered routing + schema escalation</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Atomic Postgres budget (HTTP 402)</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">60s sliding-window circuit breaker</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Langfuse v3 + OpenTelemetry</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Terraform · Docker</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">3 Excalidraw handoff diagrams</span></div>
       <div class="hero-actions">
@@ -559,36 +559,36 @@
     <!-- §03 IMPLEMENTATION -->
     <section class="section" id="implementation">
       <div class="section-kicker">03 · Implementation</div>
-      <h2>Five Production Subsystems: FastAPI, PostgreSQL, Multi-Cloud Adapters, Langfuse v3 &amp; Terraform</h2>
+      <h2>How the Five Subsystems Work Together</h2>
       <p class="section-intro">
-        Every control-plane component is implemented as a cleanly testable Python module shared across the Dockerized FastAPI ASGI service (<span class="mono">backend/app/main.py</span>) and the AWS Lambda edge origin (<span class="mono">backend/lambda_handler.py</span>).
+        Every routing, spend-control, and failover guarantee lives in a cleanly testable Python module shared across the Dockerized FastAPI service and the AWS Lambda edge origin.
       </p>
 
       <div class="subsys-grid">
         <div class="subsys-card">
-          <span class="tag tag-accent">A · FastAPI Gateway</span>
-          <h4>/v1/run &amp; /api/intake</h4>
-          <p>Pydantic-validated structured JSON proxy normalizing <strong>AWS Bedrock</strong> (Converse), <strong>Google Vertex AI</strong> (<span class="mono">google-genai</span>), and <strong>OpenAI</strong> plus upfront enterprise use-case feasibility scoring.</p>
+          <span class="tag tag-accent">A · main.py + providers.py</span>
+          <h4>Unified Multi-Cloud Gateway</h4>
+          <p>Exposes one structured JSON proxy across AWS Bedrock, Google Vertex AI, and OpenAI, paired with an upfront intake scorer that models monthly ROI and SLA feasibility.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
-          <span class="tag tag-blue">B · Tiered + jsonschema</span>
-          <h4>1× Flagship Escalation</h4>
-          <p>Routes <span class="mono">extract</span>, <span class="mono">classify</span>, <span class="mono">triage</span>, and <span class="mono">format</span> to the fast tier (Nova Lite) and complex analysis to the flagship tier (Claude Sonnet), escalating any fast-tier schema violation once automatically.</p>
+          <span class="tag tag-blue">B · router.py</span>
+          <h4>Tiered Routing &amp; Schema Escalation</h4>
+          <p>Sends extraction, classification, and triage to Nova Lite and complex analysis to Claude Sonnet. Any fast-tier JSON Schema violation automatically escalates once to flagship.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--violet);">
-          <span class="tag tag-violet">C · workflow_budgets</span>
-          <h4>Atomic HTTP 402 Gate</h4>
-          <p>PostgreSQL conditional <span class="mono">UPDATE ... WHERE spent + reserved + est &lt;= cap RETURNING</span> (<span class="mono">psycopg</span>) with <span class="mono">BEGIN IMMEDIATE</span> SQLite parity; reconciles actual token spend post-call.</p>
+          <span class="tag tag-violet">C · budget_store.py</span>
+          <h4>Atomic PostgreSQL Budget Caps</h4>
+          <p>Reserves estimated spend via a single conditional SQL update before calling any provider, returning HTTP 402 at the ceiling and reconciling actual token cost afterward.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--warn-bar);">
-          <span class="tag tag-warn">D · Sliding-Window CB</span>
-          <h4>60s Window · 20% Err</h4>
-          <p>Tracks rolling 60-second outcome <span class="mono">deque</span> per provider (<span class="mono">min_calls=10</span>, <span class="mono">cooldown=30s</span>), tripping <span class="mono">CLOSED → OPEN → HALF_OPEN</span> across <strong>Bedrock → Vertex AI → OpenAI</strong>.</p>
+          <span class="tag tag-warn">D · circuit_breaker.py</span>
+          <h4>60-Second Cross-Cloud Breaker</h4>
+          <p>Tracks rolling 60-second error rates per provider and trips open for 30 seconds when errors exceed 20% across at least 10 calls, failing over cleanly across clouds.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--pass);">
-          <span class="tag tag-pass">E · Langfuse v3 &amp; IaC</span>
-          <h4>OTel + Docker + Terraform</h4>
-          <p>Emits <strong>Langfuse v3</strong> generation spans &amp; OpenTelemetry <span class="mono">gen_ai.*</span> telemetry; packaged in <span class="mono">Dockerfile</span> with <strong>Terraform</strong> (<span class="mono">infra/main.tf</span>) managing CloudFront OAC, S3, Lambda, and Bedrock IAM.</p>
+          <span class="tag tag-pass">E · telemetry.py + infra/</span>
+          <h4>Langfuse v3, Docker &amp; Terraform</h4>
+          <p>Logs every call's cost, latency, and tier to Langfuse and OpenTelemetry, packaged with Docker, Terraform IaC, and 3 Excalidraw handoff diagrams.</p>
         </div>
       </div>
 
